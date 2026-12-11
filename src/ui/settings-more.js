@@ -49,7 +49,7 @@ async function renderUpdate(st) {
   const msg = {
     dev: `${v}. Running from source (start.bat), so updates don't apply – pull the new files instead.`,
     portable: state && state.platform === 'linux'
-      ? `${v}. Only the AppImage updates itself – download PoE-Upgrade-Checker.AppImage from the releases page to get updates.`
+      ? `${v}. Only the AppImage updates itself – download PoE-Upgrade-Checker-Fork.AppImage from the releases page to get updates.`
       : `${v}. The portable .exe can't update itself – install the Setup version from the releases page to get updates.`,
     unavailable: `${v}. The updater isn't installed in this copy.`,
     idle: `${v}.`,
