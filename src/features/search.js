@@ -13,7 +13,7 @@ module.exports = function (C) {
   // ---------- trade search ----------
 
   // an identifiable User-Agent, as GGG and poe.ninja ask of tools
-  const UA = `PoE-Upgrade-Checker/${app.getVersion()} (contact: support@poe2upgrade.com)`;
+  const UA = `PoE-Upgrade-Checker-Fork/${app.getVersion()} (+https://github.com/drunkbad/poe2-upgrade-checker)`; // fork: not upstream's contact
   // pathofexile.com pages the app opens (search fallback, sign-in) share this
   // cookie store, so if you sign in, searches and "Travel to hideout" use it.
   const POE_PARTITION = 'persist:poe';
