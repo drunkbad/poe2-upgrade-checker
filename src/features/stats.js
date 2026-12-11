@@ -25,7 +25,7 @@ const URL = 'https://poe2upgrade.com/api/ping';
 const EVERY = 3 * 3600 * 1000;
 
 module.exports = function (C) {
-  const on = () => C.store.settings.usageStats !== false;
+  const on = () => C.store.settings.usageStats === true; // fork: off unless turned on
   const today = () => new Date().toISOString().slice(0, 10);
   function installId() {
     let id = C.store.data.installId;
