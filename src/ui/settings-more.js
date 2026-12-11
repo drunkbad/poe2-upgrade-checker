@@ -115,7 +115,7 @@ renderAccount();
   $('#autoUpdate').checked = s.autoUpdate !== false;
   $('#autoUpdate').addEventListener('change', () => window.api.setSetting('autoUpdate', $('#autoUpdate').checked));
   $('#betaUpdates').checked = s.betaUpdates === true;
-  $('#usageStats').checked = s.usageStats !== false;
+  $('#usageStats').checked = s.usageStats === true;
   $('#usageStats').addEventListener('change', () => window.api.setSetting('usageStats', $('#usageStats').checked));
   const info = window.api.updateInfo ? await window.api.updateInfo() : null;
   if (info && info.beta) $('#betaNote').textContent = `You're on a beta (${info.current}), so you get the next betas and then the full release. Untick to stay on full releases from the next one on.`;
