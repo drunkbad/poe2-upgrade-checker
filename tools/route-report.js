@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const args = process.argv.slice(2);
-const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--since') || path.join(process.env.APPDATA || '', 'PoE2 Upgrade Checker', 'route-run.jsonl');
+const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--since') || path.join(process.env.APPDATA || '', 'PoE Upgrade Checker Fork', 'route-run.jsonl');
 const since = args.includes('--since') ? args[args.indexOf('--since') + 1] : null;
 const all = args.includes('--all');
 const lines = [];
