@@ -19,8 +19,8 @@ param(
   [switch]$Yes,
   [switch]$NoWait,
   [switch]$Beta,
-  [string]$Remote = 'https://github.com/ets-public/poe2-upgrade-checker.git',
-  [string]$Repo = 'ets-public/poe2-upgrade-checker',
+  [string]$Remote = 'https://github.com/drunkbad/poe2-upgrade-checker.git',
+  [string]$Repo = 'drunkbad/poe2-upgrade-checker',
   [string]$ApiBase = 'https://api.github.com',
   [int]$PollSeconds = 30,
   [int]$TimeoutMinutes = 25
@@ -102,7 +102,7 @@ if (Test-Path 'ci\release.yml') {
   New-Item -ItemType Directory -Force -Path '.github\workflows' | Out-Null
   Copy-Item 'ci\release.yml' '.github\workflows\release.yml' -Force
 }
-$identity = @('-c', 'user.name=ets-public', '-c', 'user.email=ets-public@users.noreply.github.com')
+$identity = @('-c', 'user.name=drunkbad', '-c', 'user.email=drunkbad@users.noreply.github.com')
 
 $wip = $false
 Say 'Checking GitHub for changes...'
@@ -262,7 +262,7 @@ if ($credCode -ne 0) { Say "Couldn't credit contributors in the changelog: check
 Run-Git add -A | Out-Null
 if (@(Run-Git status --porcelain).Count) { Run-Git @identity commit -q -m "Release $ver" | Out-Null }
 Run-Git branch -M main | Out-Null
-Say 'Uploading to GitHub... (if a sign-in window opens, sign in as ets-public)'
+Say 'Uploading to GitHub... (if a sign-in window opens, sign in as drunkbad)'
 $push = Run-Git -Soft push -u origin main
 if ($script:GitCode -ne 0) {
   # someone changed GitHub in the meantime: merge once more and retry

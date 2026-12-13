@@ -422,7 +422,7 @@ app.whenReady().then(() => {
   setInterval(C.pollClipboard, 250);
   setInterval(C.watchCursor, 200);
   setInterval(() => runAlerts(false).catch((e) => log('alerts: ' + e.message)), 60000);
-  try { app.setAppUserModelId('local.poe2.upgradechecker'); } catch (_) { /* ignore */ }
+  try { app.setAppUserModelId('local.drunkbad.poeupgradechecker'); } catch (_) { /* ignore */ }
   C.refreshDivineRate(false).catch(() => {});
   setInterval(() => C.refreshDivineRate(false).catch(() => {}), C.HOUR);
   // the trade site's stat list, read before the first F2 / F3 needs it (it's cached on disk for a day)

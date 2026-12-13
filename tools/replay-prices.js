@@ -15,7 +15,7 @@ const { priceStats } = require('../src/core/price');
 const { sameItem } = require('../src/core/listing');
 
 const args = process.argv.slice(2);
-const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--item') || path.join(process.env.APPDATA || '', 'PoE2 Upgrade Checker', 'price-checks.jsonl');
+const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--item') || path.join(process.env.APPDATA || '', 'PoE Upgrade Checker Fork', 'price-checks.jsonl');
 const only = args.includes('--item') ? String(args[args.indexOf('--item') + 1] || '').toLowerCase() : '';
 // the trade site's stat list, as the app keeps it next to the file (gear mods are matched with it)
 const trade = require('../src/core/trade');

@@ -101,9 +101,9 @@ module.exports = function (C) {
   // mouse and sending Ctrl+C to the game (an X11 window under Proton) all need it.
   if (process.platform === 'linux') app.commandLine.appendSwitch('ozone-platform', 'x11');
 
-  // The app was called "PoE2 Upgrade Checker" before PoE1 support. Its settings, builds and log stay in that
-  // folder (%APPDATA%\PoE2 Upgrade Checker, ~/.config/PoE2 Upgrade Checker), so nothing is lost by the rename.
-  const DATA_DIR_NAME = 'PoE2 Upgrade Checker';
+  // Upstream keeps its data in "PoE2 Upgrade Checker" (its name before PoE1 support). This fork uses its own
+  // folder (%APPDATA%\PoE Upgrade Checker Fork, ~/.config/PoE Upgrade Checker Fork) so the two never share settings.
+  const DATA_DIR_NAME = 'PoE Upgrade Checker Fork'; // fork: kept apart from an official install's settings
   if (app.isPackaged && path.basename(app.getPath('userData')) === app.getName() && app.getName() !== DATA_DIR_NAME) {
     app.setPath('userData', path.join(app.getPath('appData'), DATA_DIR_NAME));
   }
