@@ -63,14 +63,16 @@ const WIZ = [
   {
     title: 'Your build',
     body: () => (state.pobOn ? `<p class="ok-line">✓ Your Path of Building build is loaded for this character, so every item is judged with it.</p><p class="help">To use another build, paste its export or pobb.in link:</p>` : '') + `<p${state.pobOn ? ' class="hidden"' : ''}><b>Best:</b> paste your <b>Path of Building</b> export (in Path of Building: Import/Export Build → Generate; Path of Building 2 for PoE2, Path of Building Community for PoE1) or a pobb.in link. The app then judges every item with Path of Building's own calculations for <b>your</b> build – any class, any skill – and loads your gear.</p>
-      <div class="row"><input id="wizPob" class="grow" placeholder="https://pobb.in/…  or  eNrt…"><button id="wizPobBtn" class="primary gilded">Import</button></div><div class="note" id="wizPobMsg"></div>
+      <div class="row"><input id="wizPob" class="grow" placeholder="https://pobb.in/…  or  eNrt…"><button id="wizPobBtn" class="primary gilded">Import</button></div>
+      <div class="row"><button id="wizPobFile" class="link" title="Pick a guide's .build file (Documents\\My Games\\Path of Exile 2\\BuildPlanner) or the build file Path of Building saves (Documents\\Path of Building\\Builds). The app reads it again whenever it changes.">Or load a build file (a guide's .build, or PoB's .xml)…</button></div><div class="note" id="wizPobMsg"></div>
       ${state.pobOn ? '' : state.game === 'poe1' ? '<p class="help">Path of Exile 1 items are judged by Path of Building only, so this step is what makes the popup work. You can also do it later on <b>My gear</b>.</p>'
     : `<p class="help">No PoB? Pick the closest profile for a rough gear score instead, and save your gear in the next steps:</p>
       <div id="wizPicker"></div>
-      <p class="help">Following a league starter or a guide? Paste its pobb.in link or Path of Building code above instead: every item is then judged with that exact build.</p>`}`,
+      <p class="help">Following a league starter or a guide? Paste its pobb.in link or Path of Building code above, or load the guide's <b>.build</b> file, instead: every item is then judged with that exact build.</p>`}`,
     after: () => {
       const u = () => { if ($('#wizPicker')) window.renderProfilePicker($('#wizPicker'), { after: async () => { await load(); u(); } }); };
       u();
+      $('#wizPobFile').addEventListener('click', async () => { $('#wizPobMsg').textContent = 'Pick your build file…'; const r = await window.api.linkPobFile(); $('#wizPobMsg').textContent = r.canceled ? '' : r.ok ? r.message : r.error; if (r.ok) { await load(); state = await window.api.getState(); u(); } });
       $('#wizPobBtn').addEventListener('click', async () => { $('#wizPobMsg').textContent = 'Importing… (the first time, Path of Building takes a few seconds to start)'; const r = await window.api.importPob($('#wizPob').value.trim()); $('#wizPobMsg').textContent = r.ok ? r.message : r.error; if (r.ok) { await load(); state = await window.api.getState(); u(); } });
     },
   },
