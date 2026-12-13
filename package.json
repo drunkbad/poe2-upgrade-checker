@@ -13,11 +13,11 @@
     "dist:linux": "node tools/get-pob.js && npx electron-builder@26.18.0 --linux AppImage --publish never"
   },
   "devDependencies": {
-    "electron": "45.3.4"
+    "electron": "45.7.0"
   },
   "build": {
-    "appId": "local.poe2.upgradechecker",
-    "productName": "PoE Upgrade Checker",
+    "appId": "local.drunkbad.poeupgradechecker",
+    "productName": "PoE Upgrade Checker Fork",
     "electronFuses": {
       "runAsNode": false,
       "enableCookieEncryption": true,
@@ -52,7 +52,7 @@
       ]
     },
     "portable": {
-      "artifactName": "PoE-Upgrade-Checker-Portable-${version}.exe"
+      "artifactName": "PoE-Upgrade-Checker-Fork-Portable-${version}.exe"
     },
     "extraResources": [
       {
@@ -97,13 +97,13 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "artifactName": "PoE-Upgrade-Checker-Setup-${version}.exe",
-      "shortcutName": "PoE Upgrade Checker"
+      "artifactName": "PoE-Upgrade-Checker-Fork-Setup-${version}.exe",
+      "shortcutName": "PoE Upgrade Checker Fork"
     },
     "publish": [
       {
         "provider": "github",
-        "owner": "ets-public",
+        "owner": "drunkbad",
         "repo": "poe2-upgrade-checker",
         "releaseType": "release"
       }
@@ -124,7 +124,7 @@
           ]
         }
       ],
-      "artifactName": "PoE-Upgrade-Checker.AppImage",
+      "artifactName": "PoE-Upgrade-Checker-Fork.AppImage",
       "synopsis": "Is this item an upgrade for your Path of Exile build?"
     }
   },
@@ -134,5 +134,5 @@
   "author": {
     "name": "ets-public"
   },
-  "homepage": "https://github.com/ets-public/poe2-upgrade-checker"
+  "homepage": "https://github.com/drunkbad/poe2-upgrade-checker"
 }
