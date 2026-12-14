@@ -218,7 +218,7 @@ function fitProfile(b) {
   let off;
   if (b.dpsKey === 'MinionDPS' || k.minion) off = 'minion';
   else if (k.spell && !k.attack) off = 'spell';
-  else if (k.attack) off = k.projectile || /^(Bow|Crossbow)$/i.test(w) ? 'ranged' : 'melee';
+  else if (k.attack) off = k.projectile || /^(Bow|Crossbow|Trap)$/i.test(w) ? 'ranged' : 'melee';
   else if (/^(Wand|Staff)$/i.test(w)) off = 'spell';
   else off = 'any';
   const life = Number(b.life) || 0; const es = Number(b.es) || 0; const ar = Number(b.armour) || 0; const ev = Number(b.evasion) || 0;

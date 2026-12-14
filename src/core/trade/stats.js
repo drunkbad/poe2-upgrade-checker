@@ -34,7 +34,7 @@ const CATEGORY_FALLBACK = {
   'bucklers': 'armour.buckler', 'quivers': 'armour.quiver', 'rings': 'accessory.ring',
   'amulets': 'accessory.amulet', 'belts': 'accessory.belt',
   'jewels': 'jewel', 'charms': 'flask.charm', 'life flasks': 'flask.life', 'mana flasks': 'flask.mana',
-  'bows': 'weapon.bow', 'crossbows': 'weapon.crossbow', 'talismans': 'weapon.talisman', 'quarterstaves': 'weapon.warstaff',
+  'bows': 'weapon.bow', 'crossbows': 'weapon.crossbow', 'traps': 'weapon.trap', 'talismans': 'weapon.talisman', 'quarterstaves': 'weapon.warstaff',
   'staves': 'weapon.staff', 'two hand swords': 'weapon.twosword', 'two hand axes': 'weapon.twoaxe', 'two hand maces': 'weapon.twomace',
   'one hand swords': 'weapon.onesword', 'spears': 'weapon.spear', 'flails': 'weapon.flail', 'one hand axes': 'weapon.oneaxe',
   'one hand maces': 'weapon.onemace', 'sceptres': 'weapon.sceptre', 'wands': 'weapon.wand', 'daggers': 'weapon.dagger', 'claws': 'weapon.claw',
@@ -135,7 +135,7 @@ function matchStat(key, statIndex, opts) {
 // armour pieces, shields and foci the defence stats (armour, evasion, ES, ward, block) do. On
 // anything else (gloves accuracy/attack speed, quivers, jewellery) the mod is global.
 const ARMOUR_CLASSES = ['helmets', 'body armours', 'gloves', 'boots', 'shields', 'foci', 'bucklers'];
-const WEAPON_CLASS = /\b(mace|sword|axe|bow|crossbow|quarterstaff|quarterstaves|staff|staves|warstaff|warstaves|wand|sceptre|spear|flail|dagger|claw|talisman)s?\b/i;
+const WEAPON_CLASS = /\b(mace|sword|axe|bow|crossbow|quarterstaff|quarterstaves|staff|staves|warstaff|warstaves|wand|sceptre|spear|flail|dagger|claw|talisman|trap)s?\b/i;
 // whole mods, not words: "Critical Hit Chance for Spells", "Global Physical Damage", "#% of Armour also
 // applies to Elemental Damage" or "Chance to Block Spell Damage" are global wherever they are
 const WEAPON_LOCAL = /^(#% increased Attack Speed|# to Accuracy Rating|#% increased Accuracy Rating|#% (to|increased) Critical (Hit|Strike) Chance|Culling Strike|Adds # to # \w+ Damage|#% increased Physical Damage|#% increased Reload Time)$/i;
