@@ -33,8 +33,9 @@ test('release: publishes to the fork with the fork\'s file names', () => {
   assert.strictEqual(`${pub.owner}/${pub.repo}`, 'drunkbad/poe2-upgrade-checker');
   assert.ok(!/-/.test(pkg.version), 'a version with a hyphen is published as a beta');
   const y = fs.readFileSync(path.join(__dirname, '..', 'ci', 'release.yml'), 'utf8');
-  for (const t of [pkg.build.nsis.artifactName, pkg.build.portable.artifactName, pkg.build.linux.artifactName]) {
-    const stem = t.replace(/\$\{version\}.*$/, '').replace(/\.AppImage$/, '');
-    assert.ok(y.includes(stem), `release notes name ${stem}`);
+  for (const t of [pkg.build.nsis.artifactName, pkg.build.portable.artifactName]) {
+    const stem = t.replace(/\$\{version\}.*$/, '');
+    assert.ok(y.includes(stem + '" + v + "'), `release notes name ${stem}<version>`);
   }
+  assert.ok(y.includes(pkg.build.linux.artifactName), `release notes name ${pkg.build.linux.artifactName}`);
 });
