@@ -44,6 +44,10 @@ const CLASS_TO_SLOT = {
   'amulets': 'Amulet',
   'rings': 'Ring',
   'shields': 'Offhand',
+  // PoE2 1.0 split shields into three classes (bucklers stay their own)
+  'tower shields': 'Offhand',
+  'crest shields': 'Offhand',
+  'targes': 'Offhand',
   'bucklers': 'Offhand',
   'foci': 'Offhand',
   'quivers': 'Offhand',

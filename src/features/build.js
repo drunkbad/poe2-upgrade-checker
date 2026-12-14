@@ -285,6 +285,7 @@ module.exports = function (C) {
     Crossbow: 'Crossbows', Spear: 'Spears', Flail: 'Flails', Dagger: 'Daggers', Claw: 'Claws', Talisman: 'Talismans', Trap: 'Traps', Focus: 'Foci',
     Quiver: 'Quivers', Shield: 'Shields', 'Fishing Rod': 'Fishing Rods',
   };
+  const POE2_SHIELD_CLASS = { Armour: 'Tower Shields', 'Armour/Energy Shield': 'Crest Shields', 'Armour/Evasion': 'Targes', Evasion: 'Bucklers' };
   // the item class of each imported weapon and offhand, from what Path of Building says it is (the
   // import guesses from the base's name: a PoE2 Smithing Hammer or Morning Star would be a sceptre)
   function fixPobWeapons(info) {
@@ -303,6 +304,8 @@ module.exports = function (C) {
       if (poe1 && t.type === 'One Handed Sword' && /thrust/i.test(t.subType || '')) cls = 'Thrusting One Hand Swords';
       if (poe1 && t.type === 'Dagger' && /rune/i.test(t.subType || '')) cls = 'Rune Daggers';
       if (t.type === 'Staff' && /warstaff/i.test(t.subType || '')) cls = poe1 ? 'Warstaves' : 'Quarterstaves';
+      // PoE2 1.0: PoB's one Shield type is four item classes in game, told apart by defence type
+      if (!poe1 && t.type === 'Shield') cls = POE2_SHIELD_CLASS[t.subType] || cls;
       if (!poe1 && cls === 'Shields' && it.itemClass === 'Bucklers') continue; // PoB calls bucklers shields
       if (!cls || cls === it.itemClass) continue;
       it.itemClass = cls; it.twoHanded = isTwoHanded(cls);
