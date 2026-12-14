@@ -30,7 +30,7 @@ const EQUIPMENT_FILTERS = {
 // Fallback category ids if the filters endpoint can't be read.
 const CATEGORY_FALLBACK = {
   'helmets': 'armour.helmet', 'body armours': 'armour.chest', 'gloves': 'armour.gloves',
-  'boots': 'armour.boots', 'shields': 'armour.shield', 'foci': 'armour.focus',
+  'boots': 'armour.boots', 'shields': 'armour.shield', 'tower shields': 'armour.shield', 'crest shields': 'armour.shield', 'targes': 'armour.shield', 'foci': 'armour.focus',
   'bucklers': 'armour.buckler', 'quivers': 'armour.quiver', 'rings': 'accessory.ring',
   'amulets': 'accessory.amulet', 'belts': 'accessory.belt',
   'jewels': 'jewel', 'charms': 'flask.charm', 'life flasks': 'flask.life', 'mana flasks': 'flask.mana',
@@ -134,7 +134,7 @@ function matchStat(key, statIndex, opts) {
 // (accuracy, attack speed, crit, added damage, culling strike) apply to the weapon itself; on
 // armour pieces, shields and foci the defence stats (armour, evasion, ES, ward, block) do. On
 // anything else (gloves accuracy/attack speed, quivers, jewellery) the mod is global.
-const ARMOUR_CLASSES = ['helmets', 'body armours', 'gloves', 'boots', 'shields', 'foci', 'bucklers'];
+const ARMOUR_CLASSES = ['helmets', 'body armours', 'gloves', 'boots', 'shields', 'tower shields', 'crest shields', 'targes', 'foci', 'bucklers'];
 const WEAPON_CLASS = /\b(mace|sword|axe|bow|crossbow|quarterstaff|quarterstaves|staff|staves|warstaff|warstaves|wand|sceptre|spear|flail|dagger|claw|talisman|trap)s?\b/i;
 // whole mods, not words: "Critical Hit Chance for Spells", "Global Physical Damage", "#% of Armour also
 // applies to Elemental Damage" or "Chance to Block Spell Damage" are global wherever they are
