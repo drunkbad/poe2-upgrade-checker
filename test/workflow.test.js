@@ -17,3 +17,24 @@ test('release workflow: no single quotes inside node -e scripts', () => {
     assert.deepStrictEqual(bad, [], 'single quote in a node -e script');
   }
 });
+
+// release.ps1 copies ci/release.yml over .github/workflows/release.yml before each release, so the
+// two must match: an edit to only one of them is lost (or undone) at the next release.
+test('release workflow: ci/release.yml and .github/workflows/release.yml are the same', () => {
+  const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8').replace(/\r/g, '');
+  assert.strictEqual(read('ci', 'release.yml'), read('.github', 'workflows', 'release.yml'));
+});
+
+// The fork publishes its own releases: the updater, the release notes and the artifact names must
+// all point at the fork, or installed copies look for updates in the wrong place.
+test('release: publishes to the fork with the fork\'s file names', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  const pub = pkg.build.publish[0];
+  assert.strictEqual(`${pub.owner}/${pub.repo}`, 'drunkbad/poe2-upgrade-checker');
+  assert.ok(!/-/.test(pkg.version), 'a version with a hyphen is published as a beta');
+  const y = fs.readFileSync(path.join(__dirname, '..', 'ci', 'release.yml'), 'utf8');
+  for (const t of [pkg.build.nsis.artifactName, pkg.build.portable.artifactName, pkg.build.linux.artifactName]) {
+    const stem = t.replace(/\$\{version\}.*$/, '').replace(/\.AppImage$/, '');
+    assert.ok(y.includes(stem), `release notes name ${stem}`);
+  }
+});
