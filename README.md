@@ -9,6 +9,8 @@
 
 <p align="center"><b><a href="https://poe2upgrade.com">poe2upgrade.com</a> · <a href="https://discord.gg/Vgu7XMuaBj">Discord</a> · <a href="https://ko-fi.com/akwhitesoftware">Ko-fi</a></b></p>
 
+> **This is a fork** of [ets-public/poe2-upgrade-checker](https://github.com/ets-public/poe2-upgrade-checker). Download it from [this fork's releases](https://github.com/drunkbad/poe2-upgrade-checker/releases/latest): it installs as *PoE Upgrade Checker Fork* and updates itself from there. Report its problems on [this fork's issues](https://github.com/drunkbad/poe2-upgrade-checker/issues).
+
 **PoE Upgrade Checker** is a small overlay that sits in your system tray while you play Path of Exile 2, or Path of Exile 1 (since 0.5.1, more [below](#path-of-exile-1)). It answers two questions in game:
 
 | | |

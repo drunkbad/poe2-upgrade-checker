@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 - 2026-12-13
+The first release of this fork (drunkbad/poe2-upgrade-checker). It is a separate app from PoE Upgrade Checker: it installs next to it, keeps its own settings, and updates itself from this fork's GitHub releases. Quit or uninstall the original app first, because both use F2. It has everything in 0.5.10, plus:
+- **PoE2 1.0 trap weapons are recognised.** Items with the item class *Traps* are two-handed weapons in the weapon slot. Before, the popup didn't know the slot, so it gave no verdict. Price checks search the trade site's trap category.
+- **PoE2 1.0 shields are recognised.** 1.0 splits shields into *Tower Shields*, *Crest Shields* and *Targes*. All three now go in the off-hand slot and are price-checked as shields. Shields from a 1.0 build file get the right class, and loot filter rules made for "Shields" cover all three.
+- **The setup guide loads a build file.** The *Your build* step has a button for a guide's `.build` file or a Path of Building `.xml`.
+- **Usage statistics are off unless you turn them on.**
+- **Electron 45.7.0.**
+
 ## 0.5.10 - 2026-12-14
 - **From contributors:** **Ready for PoE2 1.0.** The app bundled Path of Building 0.23.1 (patch 0.5), so a 1.0 guide's Build Planner file (`.build`) was turned down with *Unknown ascendancy "Shadow2"*, and Shadow, Duelist, their ascendancies and 1.0 skills such as the traps were unknown when items were judged. The app now bundles Path of Building's 1.0 data (a copy from 12 December with its first 1.0 fixes, as no Path of Building release has 1.0 yet), so 1.0 builds load on the 1.0 passive tree, items, Find upgrades and Where to spend are judged with 1.0 skills, and a `.build` imports with its class, ascendancy, passives, gems and gear (thanks Nickanet12, #45).
 - **Electron 45.7.0.** The app runs on the newest Electron 45 release, with its security fixes.
