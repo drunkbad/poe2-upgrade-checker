@@ -282,7 +282,7 @@ module.exports = function (C) {
   const POE2_WEAPON_CLASS = {
     'One Hand Mace': 'One Hand Maces', 'Two Hand Mace': 'Two Hand Maces', 'One Hand Sword': 'One Hand Swords', 'Two Hand Sword': 'Two Hand Swords',
     'One Hand Axe': 'One Hand Axes', 'Two Hand Axe': 'Two Hand Axes', Sceptre: 'Sceptres', Wand: 'Wands', Staff: 'Staves', Bow: 'Bows',
-    Crossbow: 'Crossbows', Spear: 'Spears', Flail: 'Flails', Dagger: 'Daggers', Claw: 'Claws', Talisman: 'Talismans', Focus: 'Foci',
+    Crossbow: 'Crossbows', Spear: 'Spears', Flail: 'Flails', Dagger: 'Daggers', Claw: 'Claws', Talisman: 'Talismans', Trap: 'Traps', Focus: 'Foci',
     Quiver: 'Quivers', Shield: 'Shields', 'Fishing Rod': 'Fishing Rods',
   };
   // the item class of each imported weapon and offhand, from what Path of Building says it is (the
