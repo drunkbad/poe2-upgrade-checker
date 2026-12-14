@@ -11,6 +11,9 @@
 const games = require('./games');
 
 const q = (s) => `"${String(s).replace(/"/g, '')}"`;
+// PoE2 1.0 has no "Shields" class any more, so a rule that names it never matches: a shield saved
+// before 1.0, or one Path of Building didn't say the kind of, matches all three shield classes
+const classes = (cls, g) => (g.id === 'poe2' && /^shields$/i.test(cls) ? ['Tower Shields', 'Crest Shields', 'Targes'] : [cls]);
 const STYLE_MODS = ['\tSetFontSize 45', '\tSetTextColor 255 255 255 255', '\tSetBorderColor 230 190 110 255', '\tSetBackgroundColor 70 20 20 240', '\tPlayAlertSound 2 300', '\tPlayEffect Yellow', '\tMinimapIcon 0 Yellow Star'];
 const STYLE_BASE = ['\tSetFontSize 40', '\tSetBorderColor 201 164 99 255', '\tPlayEffect Yellow Temp', '\tMinimapIcon 2 Yellow Diamond'];
 
@@ -47,7 +50,7 @@ function build(plan, opts = {}) {
   for (const p of plan) {
     const aff = [...new Set(p.affixes || [])].filter(Boolean);
     if (aff.length >= 2 && p.cls) {
-      lines.push('', `# ${p.slot}: identified magic and rare items with 2+ of the mods your build values most here`, 'Show', '\tIdentified True', '\tRarity Magic Rare', `\tClass == ${q(p.cls)}`, `\tHasExplicitMod >=2 ${aff.map(q).join(' ')}`, ...STYLE_MODS);
+      lines.push('', `# ${p.slot}: identified magic and rare items with 2+ of the mods your build values most here`, 'Show', '\tIdentified True', '\tRarity Magic Rare', `\tClass == ${classes(p.cls, g).map(q).join(' ')}`, `\tHasExplicitMod >=2 ${aff.map(q).join(' ')}`, ...STYLE_MODS);
       blocks++;
     }
   }
