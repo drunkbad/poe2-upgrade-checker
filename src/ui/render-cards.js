@@ -96,6 +96,8 @@
     const g = r.gear;
     // a unique with a gear score gets the normal verdict; without one (no gear score build) just the badge
     const gearRated = r.scoreMode === 'gear' && !!g && g.score != null;
+    // the equipped item is a unique scored on its stats: its special effects aren't in this verdict
+    const eqUniqueNote = r.scoreMode === 'gear' && !r.pob && r.gearEquipped && r.gearEquipped.unique ? ' <span title="Your equipped unique is scored on its stats only, not its special effects">(unique, stats only)</span>' : '';
     const yours = r.gearEquipped && r.gearEquipped.score != null ? r.gearEquipped.score : null;
     const gearChip = g && g.score != null ? `<span class="gs g-${R.esc(g.grade)}" title="Gear score for ${R.esc(g.buildName || 'your build')}">${g.score} ${R.esc(g.grade)}</span>` : '';
     const gearLine = !g || r.pob || checking ? '' : g.unrated === 'unidentified' ? '<div class="dim">Unidentified – identify it to see its gear score.</div>'
@@ -133,7 +135,7 @@
           : `<div class="verdict ${v.cls}">
           <span class="badge">${v.text}</span>
           ${r.isEquipped || emptySlot || checking ? '' : R.scoreHtml(R.pointsLabel(r))}
-          ${r.isEquipped ? '' : r.replacing.length ? `<span class="dim">vs ${R.esc(r.replacing.join(' + '))}</span>` : r.verdict === 'unjudged' ? '' : it.slot === 'Flask' ? (r.pobPending ? '<span class="dim">trying it in your flask slots</span>' : '') : `<span class="dim">${R.esc(r.targetSlot)} slot is empty</span>`}
+          ${r.isEquipped ? '' : r.replacing.length ? `<span class="dim">vs ${R.esc(r.replacing.join(' + '))}${eqUniqueNote}</span>` : r.verdict === 'unjudged' ? '' : it.slot === 'Flask' ? (r.pobPending ? '<span class="dim">trying it in your flask slots</span>' : '') : `<span class="dim">${R.esc(r.targetSlot)} slot is empty</span>`}
         </div>`}
         ${r.savedAs ? `<div class="auto-saved small">${r.savedAs.same ? `✓ Already saved as your ${R.esc(r.savedAs.slot)}` : `✓ Saved as your ${R.esc(r.savedAs.slot)}${r.savedAs.was ? ` (was ${R.esc(r.savedAs.was)})` : ''} <button class="link" id="equipUndo">Undo</button>`}</div>` : ''}
         ${r.savePick ? `<div class="auto-saved small">Which one is it? Click <b>Set as …</b> below (both slots hold other items).</div>` : ''}
