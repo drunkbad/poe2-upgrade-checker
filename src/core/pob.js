@@ -47,6 +47,7 @@ const SLOT_CLASS = {
   'Charm 1': 'Charms', 'Charm 2': 'Charms', 'Charm 3': 'Charms',
 };
 const WEAPON_CLASSES = [
+  [/\btrap\b/i, 'Traps'],
   [/sceptre/i, 'Sceptres'], [/wand/i, 'Wands'], [/quarterstaff|warstaff/i, 'Quarterstaves'], [/staff/i, 'Staves'],
   [/crossbow/i, 'Crossbows'], [/bow/i, 'Bows'], [/spear/i, 'Spears'], [/flail/i, 'Flails'], [/dagger/i, 'Daggers'],
   [/claw/i, 'Claws'], [/talisman/i, 'Talismans'], [/focus/i, 'Foci'], [/buckler/i, 'Bucklers'], [/quiver/i, 'Quivers'],
