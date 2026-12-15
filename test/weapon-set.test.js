@@ -41,3 +41,12 @@ test('two-handed in set II: compared with set II weapon + offhand', () => {
   assert.equal(r.targetSlot, 'Weapon 2');
   assert.deepStrictEqual(r.replacing, [trap.name, offDagger.name]);
 });
+
+test('an item already saved in set II shows as equipped', () => {
+  const quiver = weapon('Quivers', 'Broadhead Quiver', ['+10 to Dexterity']);
+  const r = compare(weapon('Quivers', 'Broadhead Quiver', ['+10 to Dexterity']), { Weapon: dagger, Offhand: offDagger, 'Offhand 2': quiver }, W);
+  assert.equal(r.targetSlot, 'Offhand 2');
+  assert.equal(r.isEquipped, true);
+  const r2 = compare(weapon('Traps', 'Clay Trap', ['+15 to Dexterity']), { Weapon: dagger, 'Weapon 2': trap }, W);
+  assert.equal(r2.isEquipped, true);
+});
