@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-15
 - **Uniques get a gear score.** Without a Path of Building build, a unique used to show only a UNIQUE badge. It is now scored on its stats (Life, resistances, damage) like any other item, so it gets an UPGRADE or DOWNGRADE verdict and ranks in trade results. The score says *(stats only)*, because special effects aren't counted. A rare compared with a unique you wear says *(unique, stats only)*.
 - **Weapons are compared with the matching weapon set.** A trap is compared with the trap in your weapon set II, not with the daggers in set I. The app picks set II when it holds the same kind of item and set I doesn't. Path of Building only gets your active weapon set, so set II is judged by gear score.
 - **"Wearing it now? Set as …" in the popup.** The button that saves the item as your gear in the slot it was compared with is now in the popup's main row (the other slots stay under *More*).

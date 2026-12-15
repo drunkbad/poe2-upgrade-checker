@@ -60,7 +60,7 @@ module.exports = function (C) {
     // what changes on your character if you equip it
     if (!r.isEquipped && r.targetSlot) {
       const slots = [r.targetSlot];
-      if (/ 2$/.test(r.targetSlot) && C.pobOn()) r.notes.push('Path of Building only gets your active weapon set, so weapon set II is judged by gear score.');
+      if (/^(Weapon|Offhand) 2$/.test(r.targetSlot) && C.pobOn()) r.notes.push('Path of Building only gets your active weapon set, so weapon set II is judged by gear score.');
       const off = r.targetSlot === 'Weapon 2' ? 'Offhand 2' : 'Offhand';
       if (item.twoHanded && /^Weapon( 2)?$/.test(r.targetSlot) && C.store.equipped[off]) slots.push(off);
       try {
