@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.3 - 2026-12-15
 - **Trade results look like the trade site.** Each listing shows the item as its tooltip: name and base on a header in the rarity's colour, properties, item level, requirements and sockets, then the mods in their groups. Every mod that changes something for you has a marker on its line (▲ better or ▼ worse than what you wear), and stats you'd lose that no line names are listed under the item. The price, seller, how long ago it was listed and the buttons sit on the right. All mods are shown, so the *Show N mods* option is gone.
 
 ## 1.0.2 - 2026-12-15
