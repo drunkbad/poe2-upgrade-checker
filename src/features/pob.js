@@ -246,6 +246,8 @@ module.exports = function (C) {
   function pobCanJudge(item, slot) {
     if (!item) return false;
     if (item.unidentified) return false; // its mods are hidden: any verdict would only be about the base
+    // weapon set II: the app doesn't give Path of Building that set, so it's judged by gear score
+    if (slot === 'Weapon 2' || slot === 'Offhand 2') return false;
     if (tg() === 'poe1' && (isClusterJewel(item) || isTimelessJewel(item))) return false;
     if (item.slot === 'Flask') return tg() === 'poe1';
     if (item.slot === 'Jewel' || /^Jewel \d+$/.test(slot || '')) return true;

@@ -123,7 +123,7 @@ module.exports = function (C) {
   }
 
   async function pobListings(list) {
-    const fresh = list.filter((x) => x.item && x.compare);
+    const fresh = list.filter((x) => x.item && x.compare && C.pobCanJudge(x.item, x.compare.targetSlot));
     if (!fresh.length || !C.pobOn()) return;
     try {
       const t0 = Date.now();

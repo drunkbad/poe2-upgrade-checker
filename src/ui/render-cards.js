@@ -156,7 +156,7 @@
     : '<div class="dim small">For exact verdicts, paste your Path of Building export on <b>My gear</b>.</div>') : ''}
         ${r.isEquipped ? '' : r.pob || r.pobPending || r.pobError ? window.pobBlock(r.pob, { pending: r.pobPending, error: r.pobError, compact: !full, noBanner: true, lossShown: true, flask: it.slot === 'Flask' }) : window.characterBlock(r.character, { compact: !full, risks: r.risks, noBanner: true })}
         ${r.notes.filter((n) => !/^Nothing saved/.test(n) || (!emptySlot && it.slot !== 'Flask')).filter((n) => full || /unidentified|two-handed|Two-handed/i.test(n)).map((n) => `<div class="note">${R.esc(n)}</div>`).join('')}
-        ${emptySlot ? `<div class="actions">${R.equipButtons(r)}</div>` : ''}
+        ${emptySlot ? `<div class="actions">${R.equipButtons(r)}</div>` : r.isEquipped || it.slot === 'Flask' ? '' : `<div class="actions equip-row"><span class="dim small">Wearing it now?</span>${R.equipButtons(r, 'first')}</div>`}
         <div class="actions main-actions">${primary}</div>
         ${r.league ? `<div class="dim small league-line">League: <b>${R.esc(r.league)}</b> · <button class="link" id="leagueChange" title="Searches and prices use this league (each game has its own)">change</button></div>` : ''}
         <div class="price-pick hidden" id="pricePickBox"></div>
@@ -168,7 +168,7 @@
           ${(it.lines || []).some((l) => l.tier != null) ? `<div class="mods-tiers"><div class="dim small">Mods and tiers</div>${window.modsHtml(it.lines)}</div>` : ''}
           ${r.isEquipped ? '' : rows ? `<table class="rows"><thead><tr><th>Change</th>${gearMode ? '' : '<th>Weight</th><th>Score</th>'}<th></th></tr></thead><tbody>${rows}</tbody></table>`
             : '<div class="note">No stat differences.</div>'}
-          ${r.isEquipped || emptySlot || it.slot === 'Flask' ? '' : `<div class="actions">${R.equipButtons(r)}</div>`}
+          ${r.isEquipped || emptySlot || it.slot === 'Flask' || !R.equipButtons(r, 'rest') ? '' : `<div class="actions">${R.equipButtons(r, 'rest')}</div>`}
           <div class="more-searches"><span class="dim small">More searches:</span>
             ${r.replacing.length && !r.isEquipped && !unique ? '<button class="link" id="likeFind2" title="Listings with the stats of the item you just copied">Like this item</button>' : ''}
             ${r.replacing.length && !unique ? `<button class="link" id="sameFind" title="Listings with every stat of your equipped item at your value or higher">As good as my ${R.esc(r.targetSlot || 'item')}</button>` : ''}

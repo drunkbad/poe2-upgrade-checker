@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-15
+- **Uniques get a gear score.** Without a Path of Building build, a unique used to show only a UNIQUE badge. It is now scored on its stats (Life, resistances, damage) like any other item, so it gets an UPGRADE or DOWNGRADE verdict and ranks in trade results. The score says *(stats only)*, because special effects aren't counted. A rare compared with a unique you wear says *(unique, stats only)*.
+- **Weapons are compared with the matching weapon set.** A trap is compared with the trap in your weapon set II, not with the daggers in set I. The app picks set II when it holds the same kind of item and set I doesn't. Path of Building only gets your active weapon set, so set II is judged by gear score.
+- **"Wearing it now? Set as …" in the popup.** The button that saves the item as your gear in the slot it was compared with is now in the popup's main row (the other slots stay under *More*).
+
 ## 1.0.0 - 2026-12-13
 The first release of this fork (drunkbad/poe2-upgrade-checker). It is a separate app from PoE Upgrade Checker: it installs next to it, keeps its own settings, and updates itself from this fork's GitHub releases. Quit or uninstall the original app first, because both use F2. It has everything in 0.5.10, plus:
 - **PoE2 1.0 trap weapons are recognised.** Items with the item class *Traps* are two-handed weapons in the weapon slot. Before, the popup didn't know the slot, so it gave no verdict. Price checks search the trade site's trap category.
