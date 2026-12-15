@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Path of Building 0.26.0.** The bundled Path of Building moves from a 0.25.0 development build to the 0.26.0 release. It counts more 1.0 passives and items: attack area of effect, Prospero's Blade and Prospero's Coins, the new 1.0 passive wording, hazard (trap) trigger passives, Guard, and new bases, mods and skills.
+
 ## 1.0.1 - 2026-12-15
 - **Uniques get a gear score.** Without a Path of Building build, a unique used to show only a UNIQUE badge. It is now scored on its stats (Life, resistances, damage) like any other item, so it gets an UPGRADE or DOWNGRADE verdict and ranks in trade results. The score says *(stats only)*, because special effects aren't counted. A rare compared with a unique you wear says *(unique, stats only)*.
 - **Weapons are compared with the matching weapon set.** A trap is compared with the trap in your weapon set II, not with the daggers in set I. The app picks set II when it holds the same kind of item and set I doesn't. Path of Building only gets your active weapon set, so set II is judged by gear score.

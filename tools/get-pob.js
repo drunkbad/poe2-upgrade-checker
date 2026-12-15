@@ -20,9 +20,7 @@ const ROOT = path.join(__dirname, '..');
 // update the commit together with a test run against a real build (npm test runs PoB's own test builds)
 const TARGETS = [
   {
-    // dev, not a release: v0.25.0 was tagged before PoB's "1.0 Export" commit (d6633d6424), so its
-    // Gems.lua has no 1.0 skills (trap gems among them). Pin the tested commit and move it on.
-    name: 'Path of Building (PoE2)', repo: 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git', tag: 'dev', commit: '868135ae474ee4014a32e3bd6a4a1d7a6e1ad4e9', since: 'v0.25.0',
+    name: 'Path of Building (PoE2)', repo: 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git', tag: 'v0.26.0', commit: '3d6df1a6600976d50131baa5698e606f31e51db5',
     dest: path.join(ROOT, 'vendor', 'pob'),
     paths: ['/src/**/*.lua', '/src/**/*.json', '!/src/Export/',
       '/runtime/lua/', '/runtime/lua51.dll', '/runtime/lua-utf8.dll', '/runtime/zlib1.dll', '/runtime/vcruntime140.dll', '/LICENSE.md', '/manifest.xml'],
