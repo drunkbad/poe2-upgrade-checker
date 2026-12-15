@@ -124,7 +124,7 @@ function renderSlots() {
     const it = state.equipped[s];
     const g = gs[s];
     const gcell = !it ? '' : !g ? '' : g.score == null ? `<span class="dim">${g.unique ? 'unique' : g.unrated === 'unidentified' ? 'unidentified' : 'not rated'}</span>`
-      : `<span class="gs g-${esc(g.grade)}" title="${esc((g.missing || []).length ? 'Missing: ' + g.missing.join(', ') : '')}">${g.score} ${esc(g.grade)}</span>`;
+      : `<span class="gs g-${esc(g.grade)}" title="${esc(g.unique ? 'Unique: scored on its stats only, not its special effects' : (g.missing || []).length ? 'Missing: ' + g.missing.join(', ') : '')}">${g.score} ${esc(g.grade)}${g.unique ? '*' : ''}</span>`;
     return `<tr class="slotrow"><td>${esc(s)}</td><td>${gcell}</td>
       <td class="item-cell">${it ? `<b class="rar-${esc(String(it.rarity || '').toLowerCase())}">${esc(it.name)}</b> <span class="dim">${esc(it.baseType !== it.name ? it.baseType : '')}</span>${it.fromPob ? ' <span class="dim small">· from PoB</span>' : ''}<div class="dim mods-line" title="${esc(summary(it))}">${esc(summary(it).replace(/\(-?\d+(?:\.\d+)?-\d+(?:\.\d+)?\)/g, ''))}</div>`
         : '<span class="empty">not set</span>'}</td>
