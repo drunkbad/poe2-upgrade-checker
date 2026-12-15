@@ -1,0 +1,62 @@
+/* Results window: each listing laid out like a trade site result. The item on the left as its
+   in-game tooltip (name and base on a header in the rarity's colour, then properties, requirements
+   and mod groups split by lines), the verdict, price, seller and buttons on the right. Scoped to
+   body.results: the F2 popup shares the other style sheets. */
+body.results .listing.tt-row { padding: 10px; }
+body.results .tt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; align-items: start; }
+@media (max-width: 620px) { body.results .tt-grid { grid-template-columns: 1fr; } }
+
+/* the tooltip */
+body.results .tt { background: #000; border: 1px solid #3a3a3a; text-align: center; font-size: 13.5px; line-height: 1.45; }
+body.results .tt-head { padding: 5px 8px 6px; border-bottom: 1px solid #3a3a3a; }
+body.results .tt-name { font-size: 17px; line-height: 1.25; }
+body.results .tt-base { font-size: 15px; line-height: 1.25; }
+body.results .tt.normal .tt-head { background: #1e1e1e; color: #c8c8c8; border-color: #5a5a5a; }
+body.results .tt.magic .tt-head { background: #14142b; color: #8888ff; border-color: #3c3c7a; }
+body.results .tt.rare .tt-head { background: #2a2611; color: #ffff77; border-color: #6e6430; }
+body.results .tt.unique .tt-head { background: #2b1a0c; color: #af6025; border-color: #6e4222; }
+body.results .tt.gem .tt-head { background: #0f2827; color: #1ba29b; border-color: #1f5a57; }
+body.results .tt.currency .tt-head { background: #222019; color: #aa9e82; border-color: #554e3e; }
+body.results .tt.normal { border-color: #5a5a5a; } body.results .tt.magic { border-color: #3c3c7a; }
+body.results .tt.rare { border-color: #6e6430; } body.results .tt.unique { border-color: #6e4222; }
+
+body.results .tt-sec { padding: 5px 10px; }
+body.results .tt-sec + .tt-sec { border-top: 1px solid #3d3324; margin: 0 14px; padding-left: 0; padding-right: 0; }
+body.results .tt-prop { color: #7f7f7f; }
+body.results .tt-val { color: #fff; }
+body.results .tt-val.aug { color: #8888ff; }
+
+/* mods: the trade site's blue, runes and enchants lighter, crafted and desecrated their own */
+body.results .tt-mod { color: #8888ff; position: relative; }
+body.results .tt-mod.rune, body.results .tt-mod.enchant { color: #b4b4ff; }
+body.results .tt-mod.implicit { color: #8888ff; }
+body.results .tt-mod.crafted { color: #b4b4ff; }
+body.results .tt-mod.desecrated { color: #c58adf; }
+body.results .tt-mod.fractured { color: #a29162; }
+body.results .tt-mod .tier { margin-right: 5px; }
+body.results .tt-roll { margin-left: 5px; color: #6a6a6a; font-size: 11px; }
+body.results .tt-corrupt { color: #d20000; }
+
+/* what a line does for you, next to it */
+body.results .tt-chg { display: inline-block; margin-left: 6px; padding: 0 5px; font-size: 11.5px; line-height: 1.5; border: 1px solid; white-space: nowrap; vertical-align: 1px; }
+body.results .tt-chg.pos { color: #8fe08f; border-color: #3f7a3f; background: rgba(63, 122, 63, .18); }
+body.results .tt-chg.neg { color: #ff8a7a; border-color: #8a3a30; background: rgba(138, 58, 48, .2); }
+body.results .tt-chg.flat { color: #8a857c; border-color: #3a3530; }
+body.results .tt-rest { text-align: left; line-height: 1.9; }
+body.results .tt-rest-h { color: #7f7f7f; font-size: 12px; }
+body.results .tt-rest .tt-chg { margin-left: 0; margin-right: 4px; }
+/* colour-blind palette: blue for better, orange for worse (the arrows say it too) */
+body.results.cb .tt-chg.pos { color: #8fc8f2; border-color: #2f5f86; background: rgba(47, 95, 134, .2); }
+body.results.cb .tt-chg.neg { color: #ffb066; border-color: #8a5a20; background: rgba(138, 90, 32, .2); }
+
+/* the right-hand column: verdict, price, seller, buttons */
+body.results .tt-side { display: flex; flex-direction: column; gap: 6px; }
+body.results .tt-side .verdict { margin: 0; }
+body.results .tt-side .gear { margin: 0; }
+body.results .tt-price { border-top: 1px solid var(--iron); padding-top: 6px; }
+body.results .tt-ask { color: #7f7f7f; font-size: 12px; }
+body.results .tt-price .price { font-size: 20px; color: #fff; }
+body.results .tt-seller { font-size: 13px; }
+body.results .tt-side .actions { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin-top: 2px; }
+body.results .tt-side .actions button.link { align-self: flex-start; }
+body.results .listing.tt-row .chgs { margin-top: 8px; }

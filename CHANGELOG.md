@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Trade results look like the trade site.** Each listing shows the item as its tooltip: name and base on a header in the rarity's colour, properties, item level, requirements and sockets, then the mods in their groups. Every mod that changes something for you has a marker on its line (▲ better or ▼ worse than what you wear), and stats you'd lose that no line names are listed under the item. The price, seller, how long ago it was listed and the buttons sit on the right. All mods are shown, so the *Show N mods* option is gone.
+
 ## 1.0.2 - 2026-12-15
 - **Path of Building 0.26.0.** The bundled Path of Building moves from a 0.25.0 development build to the 0.26.0 release. It counts more 1.0 passives and items: attack area of effect, Prospero's Blade and Prospero's Coins, the new 1.0 passive wording, hazard (trap) trigger passives, Guard, and new bases, mods and skills.
 

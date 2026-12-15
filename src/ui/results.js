@@ -85,48 +85,106 @@ function pickBest(list) {
   const v = top((x) => x.valuePerDiv); const u = top((x) => x.compare.delta);
   best = { value: v && v.id, up: u && u.id };
 }
+// "3 hours ago", as the trade site says how long ago a listing went up
+function ago(iso) {
+  const t = Date.parse(iso || '');
+  if (!(t > 0)) return '';
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} minute${m === 1 ? '' : 's'} ago`;
+  const h = Math.round(m / 60);
+  if (h < 48) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  const d = Math.round(h / 24);
+  return `${d} day${d === 1 ? '' : 's'} ago`;
+}
+
+// the item as the trade site draws it: name and base on a header in the rarity's colour, then
+// properties, requirements and the mod groups, each block split by a line. What it does for you is
+// written on the mod lines themselves (▲ better / ▼ worse than what you wear).
+const MOD_GROUP = { enchant: 0, rune: 0, implicit: 1, fractured: 2, explicit: 2, desecrated: 2, crafted: 2 };
+function tooltip(x, c, gearMode) {
+  const it = x.item || {};
+  const d = x.display || { props: [], reqs: null, sockets: 0 };
+  const rows = c ? c.rows.filter((r) => r.diff) : [];
+  const usedRows = new Set();
+  const chip = (r) => {
+    const useful = gearMode ? r.useful > 0 : !!r.weight;
+    const good = gearMode ? r.diff > 0 : r.impact > 0;
+    const cls = !useful ? 'flat' : good ? 'pos' : 'neg';
+    const tip = `${label(r.key, r.diff)} compared with what you wear${useful ? '' : ' (your build doesn\'t use this stat)'}`;
+    return ` <span class="tt-chg ${cls}" title="${esc(tip)}">${useful ? (good ? '▲' : '▼') : '•'} ${esc(fmt(r.diff))}</span>`;
+  };
+  const modLine = (l) => {
+    const r = l.key ? rows.find((row) => row.key === l.key && !usedRows.has(row)) : null;
+    if (r) usedRows.add(r);
+    const tier = l.tier != null ? `<span class="tier ${l.tier <= 2 ? 'tier-top' : l.tier <= 4 ? 'tier-mid' : 'tier-low'}" title="${esc(l.affix ? `"${l.affix}", ` : '')}tier ${esc(l.tier)} (T1 is the best)">T${esc(l.tier)}</span>` : '';
+    const roll = l.roll != null ? `<span class="tt-roll" title="How high in its range it rolled">${esc(l.roll)}%</span>` : '';
+    const text = String(l.text || '').replace(/\s*\((implicit|rune|enchant|crafted|desecrated|fractured)\)\s*$/i, '');
+    return `<div class="tt-mod ${esc(l.tag)}">${tier}<span class="tt-text">${esc(text)}</span>${roll}${r ? chip(r) : ''}</div>`;
+  };
+  const mods = (it.lines || []).filter((l) => l.tag !== 'info' && l.tag !== 'base');
+  const groups = [[], [], [], []];
+  for (const l of mods) groups[MOD_GROUP[l.tag] != null ? MOD_GROUP[l.tag] : 3].push(l);
+  // properties: the trade site's own lines when the listing has them, else the parsed base lines
+  const props = d.props.length ? d.props.map((p) => (p.name
+    ? `<div class="tt-prop">${esc(p.name)}: <span class="tt-val ${p.augmented ? 'aug' : ''}">${esc(p.value)}</span></div>`
+    : `<div class="tt-prop">${esc(p.text)}</div>`)).join('')
+    : (it.lines || []).filter((l) => l.tag === 'base').map((l) => `<div class="tt-prop">${esc(l.text)}</div>`).join('');
+  const reqs = d.reqs || it.itemLevel ? `<div class="tt-sec">${it.itemLevel ? `<div class="tt-prop">Item Level: <span class="tt-val">${esc(it.itemLevel)}</span></div>` : ''}${d.reqs ? `<div class="tt-prop">Requires: <span class="tt-val">${esc(d.reqs)}</span></div>` : ''}${d.sockets ? `<div class="tt-prop">Sockets: <span class="tt-val">${'◇ '.repeat(d.sockets).trim()}</span></div>` : ''}</div>` : '';
+  // the mod lines first: they claim the changes they name, so the rest is what no line names
+  const modSecs = groups.filter((g) => g.length).map((g) => `<div class="tt-sec">${g.map(modLine).join('')}</div>`).join('');
+  // stats you'd lose or gain that no line here names (a mod on your item this one doesn't have)
+  const rest = rows.filter((r) => !usedRows.has(r));
+  const restHtml = rest.length ? `<div class="tt-sec tt-rest"><span class="tt-rest-h">Also changes vs yours:</span> ${rest.map((r) => {
+    const useful = gearMode ? r.useful > 0 : !!r.weight;
+    const good = gearMode ? r.diff > 0 : r.impact > 0;
+    return `<span class="tt-chg ${!useful ? 'flat' : good ? 'pos' : 'neg'}">${!useful ? '•' : good ? '▲' : '▼'} ${esc(label(r.key, r.diff))}</span>`;
+  }).join(' ')}</div>` : '';
+  const rarity = String(it.rarity || 'normal').toLowerCase();
+  return `<div class="tt ${esc(rarity)}">
+      <div class="tt-head"><div class="tt-name">${esc(it.name || 'Unreadable listing')}</div>${it.baseType && it.baseType !== it.name ? `<div class="tt-base">${esc(it.baseType)}</div>` : ''}</div>
+      ${props ? `<div class="tt-sec">${props}</div>` : ''}
+      ${reqs}
+      ${modSecs}
+      ${it.corrupted ? '<div class="tt-sec"><div class="tt-corrupt" title="Corrupted: it can\'t be changed with currency any more">Corrupted</div></div>' : ''}
+      ${restHtml}
+    </div>`;
+}
+
 function card(x) {
-  const it = x.item;
   const c = x.compare;
   const [vt, vc] = c ? (VERDICT[c.verdict] || VERDICT.same) : ['?', 'same'];
-  const lines = (it ? it.lines : []).filter((l) => l.tag !== 'info');
-  const mods = window.modsHtml ? window.modsHtml(lines) : lines.map((l) => `<div class="mod ${esc(l.tag)}">${esc(l.text)}</div>`).join('');
   const gearMode = c && (c.scoreMode === 'gear' || c.scoreMode === 'pob');
-  const n = modCount();
-  const changed = c ? c.rows.filter((r) => r.diff) : [];
-  const rows = c ? changed.slice(0, n).map((r) => {
-    const useful = gearMode ? r.useful > 0 : !!r.weight;
-    const cls = !useful ? 'unweighted' : (gearMode ? r.diff > 0 : r.impact > 0) ? 'pos' : 'neg';
-    return `<span class="chg ${cls}">${esc(label(r.key, r.diff))}</span>`;
-  }).join('') : '';
   const loss = c && (c.verdict === 'dmgloss' || c.verdict === 'resloss');
   const value = x.valuePerDiv != null && Math.abs(x.valuePerDiv) >= 0.05 && c && c.delta > 0 && !loss ? `<span class="value" title="${c && c.scoreMode === 'pob' ? 'Path of Building points for your build' : gearMode ? 'Gear score points gained' : 'Upgrade score'} per divine spent">${fmt(x.valuePerDiv, 1)} / div</span>` : '';
   const rr = c ? c.resRank || 0 : 0;
   const offline = !x.instant && !x.online;
   const ribbons = [data && data.focusId === x.id ? '<span class="ribbon pick">You picked this</span>' : '', best.up === x.id ? '<span class="ribbon">Biggest upgrade</span>' : '', best.value === x.id ? '<span class="ribbon">Best value</span>' : ''].filter(Boolean).join('');
-  return `<article class="listing ${rr < 0 ? 'res-loss' : rr === 2 ? 'res-cap-item' : ''} ${offline ? 'offline' : ''}">${ribbons ? `<div class="ribbons">${ribbons}</div>` : ''}
-    <div class="l-top">
-      <div>
-        <div class="name ${esc(((it && it.rarity) || '').toLowerCase())}">${esc(it ? it.name : 'Unreadable listing')}</div>
-        <div class="dim">${esc(it && it.baseType !== it.name ? it.baseType : '')}${it && it.itemLevel ? ` · ilvl ${it.itemLevel}` : ''}${it && it.corrupted ? ' · <span class="corrupt-tag" title="Corrupted: it can\'t be changed with currency any more">Corrupted</span>' : ''}</div>
-      </div>
-      <div class="l-price">
-        <div class="price">${esc(x.priceText)}</div>
-        ${x.price && dual(x.price, x.priceEx) ? `<div class="dim">${esc(dual(x.price, x.priceEx))}</div>` : ''}
-        <div class="dim">${x.instant ? 'Instant buyout' : `${x.online ? '<span class="dot on"></span>online' : '<span class="dot"></span>offline'} · ${esc(x.seller)}`}</div>
-      </div>
+  const listed = ago(x.indexed);
+  const score = c ? (c.verdict === 'new' || c.delta == null || (loss && c.delta > 0) ? '' : c.scoreMode === 'pob' ? `<span title="${window.POB_SCORE_TIP || ''}">${esc(fmt(c.delta, 1))} pts <small>for your build</small></span>` : gearMode ? `${esc(fmt(c.delta, 0))} <small>gear score</small>` : esc(fmt(c.delta))) + (!gearMode && c.pct != null && c.verdict !== 'equipped' ? ` <small>(${esc(fmt(c.pct))}%)</small>` : '') : '';
+  return `<article class="listing tt-row ${rr < 0 ? 'res-loss' : rr === 2 ? 'res-cap-item' : ''} ${offline ? 'offline' : ''}">${ribbons ? `<div class="ribbons">${ribbons}</div>` : ''}
+    <div class="tt-grid">
+      ${tooltip(x, c, gearMode)}
+      <aside class="tt-side">
+        ${c ? `<div class="verdict ${vc}"><span class="badge">${vt}</span><span class="score">${score}</span></div>
+        <div class="dim small">vs ${esc((c.replacing || []).join(' + ') || c.targetSlot)}${c.scoreMode === 'gear' && x.gearEquippedDetail && x.gearEquippedDetail.unique ? ' <span title="Your equipped unique is scored on its stats only, not its special effects">(unique, stats only)</span>' : ''}${value ? ` · ${value}` : ''}</div>` : ''}
+        ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear"><span class="gs g-${esc(x.gear.grade)}" title="Gear score: how good it is for your build in this slot, 0–100">${x.gear.score} ${esc(x.gear.grade)}</span> <span>Gear score${x.gear.unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${x.gearEquipped != null ? ` · yours ${x.gearEquipped} <b class="${x.gear.score > x.gearEquipped ? 'pos' : x.gear.score < x.gearEquipped ? 'neg' : ''}">(${x.gear.score - x.gearEquipped > 0 ? '+' : ''}${x.gear.score - x.gearEquipped})</b>` : ''}</span> <button class="link gear-why" data-why="${esc(x.id)}">why?</button>${x.gear.missing && x.gear.missing.length ? `<div class="dim small">missing ${esc(x.gear.missing.join(', '))}</div>` : ''}</div>` : ''}
+        <div class="tt-price">
+          <div class="tt-ask">Asking price</div>
+          <div class="price">${esc(x.priceText)}</div>
+          ${x.price && dual(x.price, x.priceEx) ? `<div class="dim small">${esc(dual(x.price, x.priceEx))}</div>` : ''}
+        </div>
+        <div class="tt-seller">${x.instant ? '<span class="dot on"></span>Instant buyout' : `<span class="dot ${x.online ? 'on' : ''}"></span>${x.online ? 'Online' : 'Offline'} · ${esc(x.seller)}`}</div>
+        ${listed ? `<div class="dim small" title="${esc(x.indexed)}">Listed ${esc(listed)}</div>` : ''}
+        <div class="actions">
+          ${x.instant ? `<button class="primary gilded" data-hideout="${esc(x.id)}" title="${data.signedIn ? 'Asks the trade site to take you to the seller\'s hideout, straight from here' : 'Takes you to the seller\'s hideout from here – you sign in to pathofexile.com once the first time'}">Travel to hideout</button>` : ''}
+          ${x.whisper ? `<button class="${offline ? '' : 'primary gilded'}" data-whisper="${esc(x.id)}" title="${offline ? 'The seller is offline: they won\'t see a whisper until they come back' : 'Copies the seller\'s whisper – paste it in game chat with Enter, Ctrl+V'}">${offline ? 'Copy whisper (seller offline)' : 'Copy whisper'}</button>` : ''}
+          <button class="link" data-listing="${esc(x.id)}" title="Opens the trade site in your browser on just this seller's listing">on trade site ↗</button>
+        </div>
+      </aside>
     </div>
-    ${c ? `<div class="verdict ${vc}"><span class="badge">${vt}</span><span class="score">${c.verdict === 'new' || c.delta == null || (loss && c.delta > 0) ? '' : c.scoreMode === 'pob' ? `<span title="${window.POB_SCORE_TIP || ''}">${esc(fmt(c.delta, 1))} pts <small>for your build</small></span>` : gearMode ? `${esc(fmt(c.delta, 0))} <small>gear score</small>` : esc(fmt(c.delta))}${!gearMode && c.pct != null && c.verdict !== 'equipped' ? ` <small>(${esc(fmt(c.pct))}%)</small>` : ''}</span>${value}<span class="dim">vs ${esc((c.replacing || []).join(' + ') || c.targetSlot)}${c.scoreMode === 'gear' && x.gearEquippedDetail && x.gearEquippedDetail.unique ? ' <span title="Your equipped unique is scored on its stats only, not its special effects">(unique, stats only)</span>' : ''}</span></div>` : ''}
-    ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear"><span class="gs g-${esc(x.gear.grade)}" title="Gear score: how good it is for your build in this slot, 0–100">${x.gear.score} ${esc(x.gear.grade)}</span> <span>Gear score${x.gear.unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${x.gearEquipped != null ? ` · yours ${x.gearEquipped} <b class="${x.gear.score > x.gearEquipped ? 'pos' : x.gear.score < x.gearEquipped ? 'neg' : ''}">(${x.gear.score - x.gearEquipped > 0 ? '+' : ''}${x.gear.score - x.gearEquipped})</b>` : ''}</span>${x.gear.missing && x.gear.missing.length ? ` <span class="dim">missing ${esc(x.gear.missing.join(', '))}</span>` : ''} <button class="link gear-why" data-why="${esc(x.id)}">why?</button></div>
-      <div class="gear-detail hidden" data-whybox="${esc(x.id)}">${window.gearCompareHtml ? window.gearCompareHtml(x.gear, x.gearEquippedDetail) : ''}</div>` : ''}
-    ${rows ? `<div class="chgs">${rows}${changed.length > n ? `<span class="dim">+${changed.length - n} more</span>` : ''}</div>` : ''}
+    ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear-detail hidden" data-whybox="${esc(x.id)}">${window.gearCompareHtml ? window.gearCompareHtml(x.gear, x.gearEquippedDetail) : ''}</div>` : ''}
     ${c && c.pob && window.pobBlock ? window.pobBlock(c.pob) : c && window.characterBlock ? window.characterBlock(c.character, { risks: c.risks }) : ''}
-    <details><summary>Item mods</summary>${mods}</details>
-    <div class="actions">
-      ${x.instant ? `<button class="primary gilded" data-hideout="${esc(x.id)}" title="${data.signedIn ? 'Asks the trade site to take you to the seller\'s hideout, straight from here' : 'Takes you to the seller\'s hideout from here – you sign in to pathofexile.com once the first time'}">Travel to hideout</button>` : ''}
-      ${x.whisper ? `<button class="${offline ? '' : 'primary gilded'}" data-whisper="${esc(x.id)}" title="${offline ? 'The seller is offline: they won\'t see a whisper until they come back' : 'Copies the seller\'s whisper – paste it in game chat with Enter, Ctrl+V'}">${offline ? 'Copy whisper (seller offline)' : 'Copy whisper'}</button>` : ''}
-      <button class="link" data-listing="${esc(x.id)}" title="Opens the trade site in your browser on just this seller's listing">on trade site ↗</button>
-    </div>
   </article>`;
 }
 
@@ -214,9 +272,6 @@ try { $('#noCorrupt').checked = localStorage.getItem('noCorrupt') === '1'; } cat
 try { $('#onePerSeller').checked = localStorage.getItem('onePerSeller') === '1'; } catch (_) { /* ignore */ }
 $('#onePerSeller').addEventListener('change', () => { try { localStorage.setItem('onePerSeller', $('#onePerSeller').checked ? '1' : '0'); } catch (_) { /* ignore */ } render(); });
 $('#noCorrupt').addEventListener('change', () => { try { localStorage.setItem('noCorrupt', $('#noCorrupt').checked ? '1' : '0'); } catch (_) { /* ignore */ } render(); });
-function modCount() { const v = $('#modCount').value; return v === 'all' ? 1e9 : Number(v) || 4; }
-try { const v = localStorage.getItem('modCount'); if (v && [...$('#modCount').options].some((o) => o.value === v)) $('#modCount').value = v; else $('#modCount').value = '4'; } catch (_) { $('#modCount').value = '4'; }
-$('#modCount').addEventListener('change', () => { try { localStorage.setItem('modCount', $('#modCount').value); } catch (_) {} render(); });
 $('#site').addEventListener('click', () => data && window.api.openUrl(data.url));
 $('#save').addEventListener('click', async () => {
   const r = await window.api.saveSearch(data.title);
