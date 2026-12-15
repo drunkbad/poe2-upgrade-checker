@@ -20,8 +20,8 @@
   </header>
   <!-- only the controls stay on screen while you scroll; the title and notes scroll away -->
   <div class="res-head">
-    <div class="toolbar">
-      <label>Sort <select id="sort">
+    <div class="toolbar res-filters">
+      <label class="res-sort">Sort <select id="sort">
         <option value="res">Resistances first</option>
         <option value="upgrade">Best upgrade</option>
         <option value="gear">Best gear score</option>
@@ -29,9 +29,11 @@
         <option value="price">Cheapest</option>
         <option value="site">Trade site order</option>
       </select></label>
-      <label><input type="checkbox" id="onlyUp"> Upgrades only</label>
-      <label title="Hide corrupted listings"><input type="checkbox" id="noCorrupt"> Hide corrupted</label>
-      <label title="Show only each seller's first listing in this order (some sellers list many near-copies)"><input type="checkbox" id="onePerSeller"> One per seller</label>
+      <div class="res-filter-group" role="group" aria-label="Listing filters">
+        <label><input type="checkbox" id="onlyUp"> Upgrades only</label>
+        <label title="Hide corrupted listings"><input type="checkbox" id="noCorrupt"> Hide corrupted</label>
+        <label title="Show only each seller's first listing in this order (some sellers list many near-copies)"><input type="checkbox" id="onePerSeller"> One per seller</label>
+      </div>
     </div>
     <div class="toolbar res-actions">
       <button id="site">Open on trade site</button>

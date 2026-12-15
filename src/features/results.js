@@ -143,7 +143,7 @@ module.exports = function (C) {
     return JSON.parse(JSON.stringify({
       title: ctx.title || 'Trade results', mode: ctx.mode, league: r.league, total: r.total, url: r.url,
       itemName: ctx.item && ctx.item.name, itemClass: ctx.item && ctx.item.itemClass,
-      note: ctx.note || null, priceSummary: ctx.priceSummary || null, focusId: ctx.focusId || null,
+      note: ctx.note || null, noteKind: ctx.noteKind || null, priceSummary: ctx.priceSummary || null, focusId: ctx.focusId || null,
       shown: listings.length, more: resultsState.next < r.ids.length,
       divineRate: resultsState.divineRate, chaosRate: r.game === 'poe2' ? C.chaosRate() : null, unit: C.G(r.game).baseShort, game: r.game || C.tg(), gameBeta: !!C.G(r.game).beta, gameShort: C.G(r.game).short,
       otherGame: r.game && r.game !== C.tg() ? `These are ${C.G(r.game).name} results, kept as they were. Press F2 in ${C.G(r.game).short} (or pick your ${C.G(r.game).short} character) to check them with that character again.` : null,

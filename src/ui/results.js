@@ -4,6 +4,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n, d = 1) => { const r = Math.round(n * 10 ** d) / 10 ** d; return (r > 0 ? '+' : '') + r; };
 let data = null;
+let rankingNoteOpen = false;
 
 function label(key, diff) {
   key = String(key).replace(/^\[(Base|Weapon)\]\s*/, '').replace(/\s*\(Local\)\s*$/i, ''); // internal tags, not game text
@@ -200,7 +201,31 @@ function render() {
   const dmgLosing = (data.listings || []).filter((x) => x.compare && x.compare.pob && x.compare.pob.dmgLoss).length;
   const capping = (data.listings || []).filter((x) => x.compare && x.compare.resRank === 2).length;
   $('#sub').textContent = data.total == null ? (data.league || '') : `${data.league} · ${data.total} listing${data.total === 1 ? '' : 's'} · showing ${data.shown}${data.listings && data.listings.length ? ` · ${ups} upgrade${ups === 1 ? '' : 's'} for you${capping ? ` · ${capping} cap a resistance` : ''}${losing ? ` · ${losing} lose resistance` : ''}${dmgLosing ? ` · ${dmgLosing} lose damage` : ''}` : ''}${data.divineRate ? ` · 1 div ≈ ${data.divineRate} ${data.unit || 'ex'}` : ''}`;
-  $('#note').textContent = [data.otherGame, data.note].filter(Boolean).join(' ');
+  const noteEl = $('#note');
+  noteEl.replaceChildren();
+  if (data.otherGame) {
+    const gameNote = document.createElement('div');
+    gameNote.textContent = data.otherGame;
+    noteEl.append(gameNote);
+  }
+  if (data.note) {
+    if (data.noteKind === 'ranking') {
+      const details = document.createElement('details');
+      details.className = 'ranking-note';
+      details.open = rankingNoteOpen;
+      const summary = document.createElement('summary');
+      summary.textContent = 'How listings are ranked';
+      const explanation = document.createElement('div');
+      explanation.textContent = data.note;
+      details.append(summary, explanation);
+      details.addEventListener('toggle', () => { rankingNoteOpen = details.open; });
+      noteEl.append(details);
+    } else {
+      const searchNote = document.createElement('div');
+      searchNote.textContent = data.note;
+      noteEl.append(searchNote);
+    }
+  }
   if (data.priceSummary) {
     $('#priceBanner').classList.remove('hidden');
     const ps = data.priceSummary;
@@ -258,6 +283,7 @@ applyColorblind();
 
 window.api.onResults((d) => {
   data = d || { error: 'No results.' };
+  rankingNoteOpen = false;
   applyColorblind();
   $('#moreMsg').textContent = '';
   // price checks read best cheapest-first; upgrade searches best-upgrade-first
