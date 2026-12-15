@@ -5,6 +5,15 @@
 
 const { SLOT_GROUPS, WEAKEST_OF } = require('./slots');
 
+// Which weapon set a weapon or offhand is compared with: set II when its slot there holds the same
+// kind of item (a trap in set II, daggers in set I) and set I's doesn't; otherwise set I.
+function weaponSet(item, equipped) {
+  const kind = (it) => String((it && it.itemClass) || '').toLowerCase();
+  const one = equipped[item.slot];
+  const two = equipped[`${item.slot} 2`];
+  return two && kind(two) === kind(item) && kind(one) !== kind(item) ? 2 : 1;
+}
+
 function score(item, weights) {
   if (!item) return 0;
   let total = 0;
@@ -83,8 +92,16 @@ function compare(item, equipped, weightsIn, opts) {
     else if (empty) result = compareOne(item, [null], weights, group[0], ignore);
     else result = group.map((s) => compareOne(item, [equipped[s]], weights, s, ignore)).sort((a, b) => b.delta - a.delta)[0];
   } else if (item.slot === 'Weapon' && item.twoHanded) {
-    result = compareOne(item, [equipped['Weapon'], equipped['Offhand']], weights, 'Weapon', ignore);
-    if (equipped['Offhand']) notes.push('Two-handed: compared against your weapon + offhand together.');
+    const set = weaponSet(item, equipped);
+    const [w, o] = set === 2 ? ['Weapon 2', 'Offhand 2'] : ['Weapon', 'Offhand'];
+    result = compareOne(item, [equipped[w], equipped[o]], weights, w, ignore);
+    if (equipped[o]) notes.push(`Two-handed: compared against your ${set === 2 ? 'weapon set II ' : ''}weapon + offhand together.`);
+    if (set === 2) notes.push(`Compared with your weapon set II: it holds the same kind of item (${equipped[w].itemClass}).`);
+  } else if (item.slot === 'Weapon' || item.slot === 'Offhand') {
+    const set = weaponSet(item, equipped);
+    const slot = set === 2 ? `${item.slot} 2` : item.slot;
+    result = compareOne(item, [equipped[slot]], weights, slot, ignore);
+    if (set === 2) notes.push(`Compared with your weapon set II: it holds the same kind of item (${equipped[slot].itemClass}).`);
   } else {
     result = compareOne(item, [equipped[item.slot]], weights, item.slot, ignore);
     if (item.slot === 'Offhand' && equipped['Weapon'] && equipped['Weapon'].twoHanded
@@ -114,4 +131,4 @@ function compare(item, equipped, weightsIn, opts) {
   return { ok: true, item, verdict, notes, isEquipped, ...result };
 }
 
-module.exports = { score, compare, diffStats, mergeStats };
+module.exports = { score, compare, diffStats, mergeStats, weaponSet };

@@ -51,13 +51,18 @@
     unjudged: { text: 'NOT JUDGED', cls: 'same' },
   };
 
-  function equipButtons(r) {
+  // first: only the slot it was compared with (the popup's main row); rest: the other slots it fits
+  function equipButtons(r, part) {
     const item = r.item;
     let slots;
     const groups = (r.slots && r.slotGroups) || {};
     if (groups[item.slot]) slots = groups[item.slot];
     else if (item.slot === 'Ring') slots = ['Ring 1', 'Ring 2'];
     else slots = [item.slot];
+    // the slot it was compared with first (a trap compared with weapon set II: "Set as Weapon 2")
+    if (r.targetSlot && slots.includes(r.targetSlot)) slots = [r.targetSlot, ...slots.filter((s) => s !== r.targetSlot)];
+    if (part === 'first') slots = slots.slice(0, 1);
+    else if (part === 'rest') slots = slots.slice(1);
     return slots.map((s) => `<button class="equip" data-slot="${esc(s)}">Set as ${esc(s)}</button>`).join('');
   }
 
