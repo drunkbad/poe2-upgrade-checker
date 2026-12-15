@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2 - 2026-12-15
 - **Path of Building 0.26.0.** The bundled Path of Building moves from a 0.25.0 development build to the 0.26.0 release. It counts more 1.0 passives and items: attack area of effect, Prospero's Blade and Prospero's Coins, the new 1.0 passive wording, hazard (trap) trigger passives, Guard, and new bases, mods and skills.
 
 ## 1.0.1 - 2026-12-15
