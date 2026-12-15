@@ -96,3 +96,23 @@ test('sameItem: your own listing of the item you checked is found, a similar ite
   const two = parseItem('Item Class: Rings\nRarity: Magic\nRuby Ring of Fire\nRuby Ring\n--------\nItem Level: 81\n--------\n+25% to Fire Resistance (implicit)\n--------\n+30% to Cold Resistance');
   assert.strictEqual(sameItem(two, two), false); // too few rolled mods to tell
 });
+
+test('summary: the trade-site tooltip parts (properties, requirements, sockets)', () => {
+  const r = { ...RESULT, item: { ...RESULT.item,
+    properties: [
+      { name: 'Quality', values: [['+20%', 1]] },
+      { name: '[Physical|Physical] Damage', values: [['105-200', 1]] },
+      { name: 'Attacks per Second', values: [['1.70', 0]] },
+      { name: 'Grants Skill: {0}', values: [['Shrapnel Trap', 0]] },
+    ],
+    requirements: [{ name: 'Level', values: [['61', 0]] }, { name: '[Dexterity|Dex]', values: [['54', 0]] }, { name: 'Intelligence', values: [['64', 0]] }],
+    sockets: [{ type: 'rune' }, { type: 'rune' }] } };
+  const d = L.summarise(r, 'Traps', { divine: 700 }).display;
+  assert.deepEqual(d.props.map((p) => p.text), ['Quality: +20%', 'Physical Damage: 105-200', 'Attacks per Second: 1.70', 'Grants Skill: Shrapnel Trap']);
+  assert.equal(d.props[1].augmented, true);
+  assert.equal(d.props[2].augmented, false);
+  assert.equal(d.reqs, 'Level 61, 54 Dex, 64 Int');
+  assert.equal(d.sockets, 2);
+  // a listing with none of it still gives an empty, safe shape
+  assert.deepEqual(L.summarise({ listing: {} }, 'Rings', {}).display, { props: [], reqs: null, sockets: 0 });
+});

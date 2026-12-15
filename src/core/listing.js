@@ -159,6 +159,30 @@ function formatPrice(price) {
   return `${Number(price.amount)} ${names[cur.toLowerCase()] || cur}`;
 }
 
+// What the trade site shows above the mods, for the results window's tooltip-style card:
+// properties ("Physical Damage: 105-200", augmented when quality or mods raised it), the
+// requirements in one line ("Level 61, 54 Dex, 64 Int") and how many sockets it has.
+function displayOf(it) {
+  const props = arr(it && it.properties).map((p) => {
+    if (!p || !p.name) return null;
+    const name = clean(p.name);
+    const vals = arr(p.values).map((v) => (Array.isArray(v) ? v : [v, 0]));
+    const texts = vals.map((v) => clean(v[0])).filter(Boolean);
+    const augmented = vals.some((v) => Number(v[1]) === 1);
+    if (!texts.length) return { text: name, name: null, value: null, augmented: false };
+    if (name.includes('{0}')) return { text: texts.reduce((t, v, i) => t.replace(`{${i}}`, v), name), name: null, value: null, augmented };
+    return { text: `${name}: ${texts.join(', ')}`, name, value: texts.join(', '), augmented };
+  }).filter(Boolean);
+  const reqs = arr(it && it.requirements).map((p) => {
+    const name = clean(p && p.name);
+    const v = clean(arr(p && p.values).map((x) => (Array.isArray(x) ? x[0] : x))[0]);
+    if (!name || !v) return null;
+    return /^level$/i.test(name) ? `Level ${v}` : `${v} ${name.replace(/^(Strength|Dexterity|Intelligence)$/i, (m) => m.slice(0, 3))}`;
+  }).filter(Boolean);
+  const sockets = arr(it && it.sockets).length;
+  return { props, reqs: reqs.length ? reqs.join(', ') : null, sockets };
+}
+
 function summarise(result, itemClass, rates, base) {
   const listing = (result && result.listing) || {};
   const item = listingToItem(result, itemClass);
@@ -176,6 +200,7 @@ function summarise(result, itemClass, rates, base) {
     whisper: typeof listing.whisper === 'string' && !/\{\d\}/.test(listing.whisper) ? listing.whisper : null,
     indexed: listing.indexed || null,
     hideoutToken: listing.hideout_token || null,
+    display: displayOf(result && result.item),
   };
 }
 
