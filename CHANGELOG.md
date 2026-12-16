@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.4 - 2026-12-15
 - **Weapon set II gets a Path of Building verdict, skill by skill.** A weapon is now judged with the weapon set it goes in held, including that set's passives. Before, set II was judged by gear score only. F2 lists up to 3 of the set's skills with their damage change, for example *Weapon set II: Shadow Assault +2.3% · Blade of Night +3.4%*, plus one line for the other set. A skill usable with both sets counts for the set where it deals more damage. Default attacks and skills under 5% of the set's best are left out. The verdict follows the main skill you picked in the app, or else the set's best skill. Trade results show the verdict as fast as before, and the other skills fill in a moment later. Builds that add skills up in Path of Building's Full DPS keep that number for weapon set I.
 - **Fix:** builds saved on weapon set II with Path of Building 0.26 are read as set II again.
 - **More detail is available when you ask for it.** The popup and trade results now fold away full item mods, secondary build stats and score explanations behind labeled disclosures. Verdicts, critical warnings, prices and primary actions stay visible, and each disclosure remembers its state while the same item or search updates. Optional hotkeys and advanced clipboard settings are grouped in Settings.
