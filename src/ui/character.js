@@ -62,7 +62,8 @@
     // the first skill that matches your pick, by name and slot, else by name: like Path of Building's side does it
     let picked = r.pick && !r.missing ? r.list.findIndex((c) => c.name === r.pick.name && (!r.pick.slot || c.slot === r.pick.slot)) : -1;
     if (picked < 0 && r.pick && !r.missing) picked = r.list.findIndex((c) => c.name === r.pick.name);
-    sel.innerHTML = `<option value="">As in Path of Building${pobMain ? ` (${esc(pobMain.name)})` : ''}</option>`
+    // with no pick, weapons are judged per weapon set on each set's best skill (not PoB's main skill)
+    sel.innerHTML = `<option value="" title="Armour, jewellery and the rest: the main skill in your Path of Building build. Weapons: each weapon set's highest-damage skill.">As in Path of Building${pobMain ? ` (${esc(pobMain.name)})` : ''} · weapons: each set's best skill</option>`
       + r.list.map((c, i) => `<option value="${i}" ${i === picked ? 'selected' : ''}>${esc(label(c))}</option>`).join('');
     if (!r.pick || r.missing) sel.value = '';
     sel.disabled = false;
