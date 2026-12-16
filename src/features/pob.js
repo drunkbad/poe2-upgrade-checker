@@ -10,6 +10,7 @@ const gamesLib = require('../core/games');
 const { SLOT_GROUPS } = require('../core/slots');
 const resLib = require('../core/resists');
 const pobLib = require('../core/pob');
+const nearBest = require('../core/nearbest');
 const ROOT = path.join(__dirname, '..'); // src
 
 module.exports = function (C) {
@@ -405,6 +406,21 @@ module.exports = function (C) {
     if (rounds) learnedMin.set(key, { min: wOf(body).value.min, base, budget: JSON.stringify(body0.query.filters && body0.query.filters.trade_filters), at: Date.now() });
     return { r, body, rounds, widened };
   }
+  // Best value: the PoB search again with a lower highest price, once per band -> [{ r, max }]
+  async function searchBands(league, firstBody, budget, maxes, slot, key) {
+    const out = [];
+    for (const max of maxes) {
+      try {
+        const bb = JSON.parse(JSON.stringify(firstBody));
+        trade.applyBudget(bb, { ...budget, max }, tg());
+        const br = await C.runSearch(league, bb, `pob ${slot} up to ${max}`, { maxWait: 15000 });
+        if (!br || !br.ok) continue;
+        const bt = await narrowWeighted(league, bb, br, slot, `${key}|band${max}`);
+        if (bt.r && bt.r.ok && bt.r.ids && bt.r.ids.length) out.push({ r: bt.r, max });
+      } catch (err) { C.log(`pob search: the up-to-${max} band failed: ${err.message || err}`); }
+    }
+    return out;
+  }
   async function pobSearch(item, slot, league, budget, opts) {
     const pq = await pobQueryFor(slot, item);
     const all = JSON.parse(JSON.stringify(pq.query));
@@ -472,6 +488,7 @@ module.exports = function (C) {
     // its "best first" order only covers what it counted, so the best listings can be missing.
     // Raise the minimum score halfway to the best listing's and search again, until it's under the
     // cap; with too few listings, halve it (TradeQueryRequests.lua, SearchWithQueryWeightAdjusted).
+    const firstBody = body; // before the minimum score is raised: the cheaper bands start from here
     const tuned = await narrowWeighted(league, body, r, slot, ck(slot, item));
     r = tuned.r; body = tuned.body;
     const used = body.query.stats.find((x) => x.type === 'weight').filters.length;
@@ -483,6 +500,15 @@ module.exports = function (C) {
       note: `Path of Building weighted this search by what each stat does to your build (${used} stats${used < wg.filters.length ? `, the trade site allowed ${used} of ${wg.filters.length}` : ''})${boosted.length ? ', with extra weight on the resistances you still need' : ''}${narrowed}. Every listing below is then checked with your build: items that lose resistance, damage or movement speed are marked and go to the bottom.`,
     };
     if (opts.noOpen) return { ok: true, r, body, ctx, filters: used }; // "where to spend" looks at the listings itself
+    // Best value (Find upgrades): the same search in cheaper price bands too, so the listings that are
+    // nearly as good for far less are judged as well (the top of the full-budget search is mostly the
+    // priciest). The results open sorted near-best, cheapest first.
+    const bandMaxes = C.store.settings.valueBands === true && budget && budget.max > 0 ? nearBest.bands(budget.max).filter((m) => !(Number(budget.min) > 0) || m > Number(budget.min)) : [];
+    if (bandMaxes.length) {
+      ctx.bands = await searchBands(league, firstBody, budget, bandMaxes, slot, ck(slot, item));
+      ctx.valueMode = true;
+      ctx.note += ` Best value: also searched up to ${bandMaxes.join(' and ')} ${budget.currency === 'divine' ? 'div' : budget.currency || ''}; listings within 80% of the best upgrade come first, cheapest first.`;
+    }
     const res = await C.openIfAny(r, ctx);
     return { ...res, mode: 'pob', filters: used };
   }
@@ -581,6 +607,7 @@ module.exports = function (C) {
     try { return await bestUniques(slot); } catch (err) { C.log('pob uniques: ' + err.message); return { ok: false, error: err.message }; } });
 
   return {
+    searchBands,
     perSetOn, perSetDefault,
     gameCtx,
     tg,
