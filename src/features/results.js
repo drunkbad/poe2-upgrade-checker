@@ -196,14 +196,18 @@ module.exports = function (C) {
     st.next += ids.length - (raw.failed || 0); // the ones not read are fetched again by the next "Load more"
     if (st.r.game && st.r.game !== C.store.activeGame()) throw new Error('you changed game'); // never judged against the other game's character
     const rates = st.rates;
+    const have = new Set(st.listings.map((x) => x.id)); // Best value's bands may have shown some already
+    let added = 0;
     for (const res of raw) {
+      if (have.has(res.id)) continue;
+      have.add(res.id); added++;
       const s = listingLib.summarise(res, st.ctx.item && st.ctx.item.itemClass, rates, C.G(st.r.game).base);
       s.pos = st.r.ids.indexOf(res.id) + 1; // where it sits on the trade site page
       if (s.item) C.rememberListing(s.item);
       st.listings.push(scoreListing(s));
     }
     // judge the new ones with Path of Building (one request for all of them)
-    if (raw.length) await pobListings(st.listings.slice(-raw.length));
+    if (added) await pobListings(st.listings.slice(-added));
   }
 
   // the first listings of one of Best value's cheaper searches, added to the results (judged as usual)

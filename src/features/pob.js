@@ -507,6 +507,9 @@ module.exports = function (C) {
     if (bandMaxes.length) {
       ctx.bands = await searchBands(league, firstBody, budget, bandMaxes, slot, ck(slot, item));
       ctx.valueMode = true;
+      // nothing at the full budget (e.g. a divine budget only matches divine-priced listings) but a
+      // cheaper band found some: open with that band as the main search
+      if (!(r.total > 0) && ctx.bands.length) { const b = ctx.bands.pop(); r = b.r; }
       ctx.note += ` Best value: also searched up to ${bandMaxes.join(' and ')} ${budget.currency === 'divine' ? 'div' : budget.currency || ''}; listings within 80% of the best upgrade come first, cheapest first.`;
     }
     const res = await C.openIfAny(r, ctx);
