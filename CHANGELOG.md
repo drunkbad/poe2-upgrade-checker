@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **The F2 popup reads like an item tooltip again.** No headed boxes ("Build impact", "Price & advice"): thin lines split the groups. EQUIP / KEEP / CRAFT is an unboxed coloured word under the verdict, centred. One main button; *What's it worth?*, *Price by chosen stats* and *Set as …* are links. Crafting, More and *Why this score?* are plain toggles, and CRAFT no longer repeats the open slots in the Crafting line. Check an item gets the same look.
 - **What to do with an item, in one word.** Under the verdict, F2 now says **EQUIP**, **KEEP**, **CRAFT**, **SELL**, **VENDOR** or **CHECK**, each in its own colour, with the reason after it.
   - EQUIP: an upgrade you can wear now. KEEP: an upgrade you can't wear yet (it names the level or attribute you're missing), or a risky one.
   - CRAFT: a rare, uncorrupted base with open affixes that's within 10% of what you wear. It names the open slots, for example "1 open prefix, 2 open suffixes – try an Exalted Orb".

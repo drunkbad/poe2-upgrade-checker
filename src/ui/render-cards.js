@@ -152,22 +152,22 @@
       ? window.pobBlock(r.pob, { pending: r.pobPending, error: r.pobError, compact: !full, discloseSecondary: true, noBanner: true, noRisks: true, lossShown: true, flask: it.slot === 'Flask' })
       : window.characterBlock(r.character, { compact: !full, discloseSecondary: true, risks: [], noBanner: true }));
     const impactContent = [window.atQualityHtml(r), gearLine, buildBlock].filter(Boolean).join('');
-    const impactBlock = impactContent ? `<div class="decision-group decision-impact"><h3 class="decision-heading">Build impact</h3>${impactContent}</div>` : '';
+    const impactBlock = impactContent ? `<div class="decision-group decision-impact">${impactContent}</div>` : '';
     const changesBlock = top && !r.isEquipped
-      ? `<div class="decision-group decision-changes"><h3 class="decision-heading">Main changes</h3><div class="chgs">${top}</div></div>` : '';
+      ? `<div class="decision-group decision-changes"><div class="chgs">${top}</div></div>` : '';
     const priceContent = `${r.ninja ? window.ninjaLine(r.ninja, advWord) : ''}${adviceBlock}${window.sellHtml(r)}`;
     const hasPriceContent = !!(r.ninja || r.sellNote);
     const priceBlock = hasPriceContent
-      ? `<div class="decision-group decision-price"><h3 class="decision-heading">Price &amp; advice</h3>${priceContent}</div>`
+      ? `<div class="decision-group decision-price">${priceContent}</div>`
       : `${adviceBlock}${window.sellHtml(r)}`;
-    const craftPreview = it.affixes && it.affixes.known
+    const craftPreview = adv && adv.action === 'craft' ? '' : it.affixes && it.affixes.known
       ? it.affixes.openPrefix || it.affixes.openSuffix
         ? ` · ${it.affixes.openPrefix} prefix${it.affixes.openPrefix === 1 ? '' : 'es'}, ${it.affixes.openSuffix} suffix${it.affixes.openSuffix === 1 ? '' : 'es'} open`
         : ' · all affixes taken'
       : '';
     const craftBlock = craft ? `<details class="decision-disclosure" data-disclosure="craft"><summary>Crafting${craftPreview}</summary>${craft}</details>` : '';
     el.innerHTML = `
-      <div class="card ${lossRows.length || dmgLoss ? 'res-loss' : ''}">
+      <div class="card cmp ${lossRows.length || dmgLoss ? 'res-loss' : ''}">
         <div class="name ${R.esc(rarity)}">${R.esc(it.name || '')}</div>
         <div class="meta">${it.baseType && it.baseType !== it.name ? `${R.esc(it.baseType)} · ` : ''}${R.esc(it.itemClass || '')}${it.itemLevel ? ` · ilvl ${it.itemLevel}` : ''}</div>
         ${opts.closable ? '<button class="x" id="closeBtn" title="Close">×</button>' : ''}
@@ -195,13 +195,13 @@
         ${priceBlock}
         ${craftBlock}
         ${r.notes.filter((n) => !/^Nothing saved/.test(n) || (!emptySlot && it.slot !== 'Flask')).filter((n) => full || /unidentified|two-handed|Two-handed/i.test(n)).map((n) => `<div class="note">${R.esc(n)}</div>`).join('')}
-        ${emptySlot ? `<div class="actions">${R.equipButtons(r)}</div>` : r.isEquipped || it.slot === 'Flask' ? '' : `<div class="actions equip-row"><span class="dim small">Wearing it now?</span>${R.equipButtons(r, 'first')}</div>`}
         <div class="actions main-actions">${primary}</div>
+        ${emptySlot ? `<div class="actions">${R.equipButtons(r)}</div>` : r.isEquipped || it.slot === 'Flask' ? '' : `<div class="actions equip-row"><span class="dim small">Wearing it now?</span>${R.equipButtons(r, 'first')}</div>`}
         ${r.league ? `<div class="dim small league-line">League: <b>${R.esc(r.league)}</b> · <button class="link" id="leagueChange" title="Searches and prices use this league (each game has its own)">change</button></div>` : ''}
         <div class="price-pick hidden" id="pricePickBox"></div>
         <div class="note" id="findMsg"></div>
         <details class="more-box decision-disclosure" id="moreBox" data-disclosure="more" ${full ? 'open' : ''}>
-          <summary id="moreBtn">More · full stat table, item mods and searches</summary>
+          <summary id="moreBtn" title="Full stat table, item mods and more searches">More · stats, mods, searches</summary>
           <div class="more-content">
           ${r.ignoring && r.ignoring.length ? `<div class="dim">Ignoring: ${R.esc(r.ignoring.join(', '))} <button class="link" id="ignoreChange">change</button></div>` : ''}
           ${!full ? r.notes.filter((n) => !/unidentified|two-handed/i.test(n) && !(it.slot === 'Flask' && /^Nothing saved/.test(n))).map((n) => `<div class="note">${R.esc(n)}</div>`).join('') : ''}
