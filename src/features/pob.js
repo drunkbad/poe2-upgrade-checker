@@ -421,6 +421,7 @@ module.exports = function (C) {
     const ctx = {
       item, mode: 'pob', body, searchKey: C.searchKey(body),
       title: `Best for your build: ${item.slot === 'Ring' ? 'rings' : slot === 'Jewel' ? (tg() !== 'poe1' && isRadiusJewel(item) ? 'radius jewels' : item.abyss ? 'abyss jewels' : 'jewels') : slot}`,
+      noteKind: 'ranking',
       note: `Path of Building weighted this search by what each stat does to your build (${used} stats${used < wg.filters.length ? `, the trade site allowed ${used} of ${wg.filters.length}` : ''})${boosted.length ? ', with extra weight on the resistances you still need' : ''}${narrowed}. Every listing below is then checked with your build: items that lose resistance, damage or movement speed are marked and go to the bottom.`,
     };
     if (opts.noOpen) return { ok: true, r, body, ctx, filters: used }; // "where to spend" looks at the listings itself

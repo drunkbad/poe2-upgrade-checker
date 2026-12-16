@@ -119,6 +119,15 @@ button.link.spend-pick.b { font-weight: 700; color: var(--stone); }
 /* results window: actions on their own row, a price banner that leads with the price, a calm empty state */
 .res-head .toolbar { margin-bottom: 6px; }
 .res-head .res-actions { margin-bottom: 0; }
+.res-filters { align-items: center; gap: 8px 14px; }
+.res-sort select { min-width: 190px; }
+.res-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-left: 14px; border-left: 1px solid var(--iron); }
+.ranking-note { display: inline-block; margin: 2px 0 0; }
+.ranking-note summary { color: var(--bronze-text); text-decoration: underline; text-underline-offset: 2px; }
+.ranking-note > div { max-width: 1000px; margin-top: 5px; color: var(--stone); line-height: 1.45; }
+@media (max-width: 700px) {
+  .res-filter-group { flex-basis: 100%; padding-left: 0; border-left: 0; }
+}
 .price-banner { padding: 10px 14px; }
 .pb-main { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .pb-label { color: var(--bronze-text); font-family: var(--f-carved); }

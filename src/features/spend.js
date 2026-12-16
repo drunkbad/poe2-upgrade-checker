@@ -45,7 +45,7 @@ module.exports = function (C) {
   const keepSearch = (sr) => {
     if (!sr || !sr.r) return null;
     const { r, ctx } = sr;
-    return { r: { ok: true, total: r.total, url: r.url, league: r.league, game: r.game, searchId: r.searchId, ids: (r.ids || []).slice(0, 100), body: r.body }, ctx: ctx ? { mode: ctx.mode, title: ctx.title, note: ctx.note, body: ctx.body, searchKey: ctx.searchKey, item: ctx.item ? { name: ctx.item.name, itemClass: ctx.item.itemClass, slot: ctx.item.slot, baseType: ctx.item.baseType, rarity: ctx.item.rarity } : null } : null };
+    return { r: { ok: true, total: r.total, url: r.url, league: r.league, game: r.game, searchId: r.searchId, ids: (r.ids || []).slice(0, 100), body: r.body }, ctx: ctx ? { mode: ctx.mode, title: ctx.title, note: ctx.note, noteKind: ctx.noteKind, body: ctx.body, searchKey: ctx.searchKey, item: ctx.item ? { name: ctx.item.name, itemClass: ctx.item.itemClass, slot: ctx.item.slot, baseType: ctx.item.baseType, rarity: ctx.item.rarity } : null } : null };
   };
   function saveRuns() {
     try {
@@ -104,8 +104,8 @@ module.exports = function (C) {
       const name = pick ? pick.name : 'That listing';
       if (ids.includes(listingId)) {
         r = { ...r, ids: [listingId, ...ids.filter((x) => x !== listingId)] };
-        ctx = { ...ctx, note: `${name} first (the one you clicked), then the rest of the search.`, focusId: listingId };
-      } else ctx = { ...ctx, note: `${name} isn't listed any more (sold or taken down): here's the same search now.` };
+        ctx = { ...ctx, noteKind: null, note: `${name} first (the one you clicked), then the rest of the search.`, focusId: listingId };
+      } else ctx = { ...ctx, noteKind: null, note: `${name} isn't listed any more (sold or taken down): here's the same search now.` };
     }
     const shown = await C.showResults(r, ctx);
     return shown === true ? { ok: true, inApp: true } : shown ? { ok: false, error: 'Another search took its place.' } : { ok: false, error: 'Could not show the listings.' };
