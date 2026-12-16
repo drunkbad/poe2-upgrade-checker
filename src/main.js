@@ -161,7 +161,7 @@ const C = {
   get pobLastSummary() { return M.build.pobLastSummary; },
   get pobListings() { return M.results.pobListings; },
   get pobOn() { return M.pob.pobOn; },
-  get pobPerSetOn() { return M.pob.perSetOn; },
+  get pobPerSetDefault() { return M.pob.perSetDefault; },
   get pobPriorities() { return M.pob.pobPriorities; },
   get pobQueries() { return M.pob.pobQueries; },
   get pobQueryFor() { return M.pob.pobQueryFor; },
