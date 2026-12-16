@@ -208,6 +208,7 @@ function loadBudget() {
   const lv = state.settings.leveling || {};
   $('#levelOn').checked = !!lv.on;
   $('#noCorrupted').checked = state.settings.noCorrupted === true;
+  $('#valueBands').checked = state.settings.valueBands === true;
   $('#levelCap').value = lv.level || state.charLevel || '';
   $('#levelFromPob').classList.toggle('hidden', !state.charLevel || Number(lv.level) === state.charLevel);
   budgetHelp();
@@ -246,6 +247,7 @@ async function saveLeveling() {
 $('#levelOn').addEventListener('change', () => { if ($('#levelOn').checked && !$('#levelCap').value && state.charLevel) $('#levelCap').value = state.charLevel; saveLeveling(); });
 $('#levelCap').addEventListener('change', saveLeveling);
 $('#noCorrupted').addEventListener('change', async () => { await window.api.setSetting('noCorrupted', $('#noCorrupted').checked); });
+$('#valueBands').addEventListener('change', async () => { await window.api.setSetting('valueBands', $('#valueBands').checked); });
 $('#levelFromPob').addEventListener('click', () => { $('#levelCap').value = state.charLevel; saveLeveling(); });
 $('#budgetClear').addEventListener('click', () => { $('#budgetMax').value = ''; $('#budgetMin').value = ''; saveBudget(); });
 

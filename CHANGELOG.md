@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Best value for my budget.** A new toggle on Find upgrades, next to *Skip corrupted items*. With it on, a Path of Building upgrade search also searches up to a tenth and a third of your highest price, has Path of Building judge those listings too, and opens the results sorted **Near-best, cheapest**: every listing within 80% of the best upgrade in your budget comes first, cheapest first. It takes longer (about 30 s) and needs a highest price. The new sort is also in the results window's Sort list.
 - **Campaign quest rewards switched back on.** Some Path of Building exports (poe.ninja's) come with every quest reward in the Configuration tab switched off. A level 68 character was then judged with 35 Spirit instead of 135 and 10% less of each elemental resistance, so every item without Spirit looked like it broke the build and Find upgrades found nothing. When a PoE2 build has all of them off, the import now switches on the ones your level is past and says so. Import your build again to get it.
 
 ## 1.0.5 - 2026-12-15

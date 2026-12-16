@@ -5,7 +5,7 @@
 // hotkey around those checks. test/audit-fixes.test.js fails when a page sets a key not listed here.
 const SETTABLE = new Set([
   'advancedCopy', 'alertEvery', 'autoHideSeconds', 'autoRate', 'autoSwitchChar', 'autoUpdate', 'autoUpdateGear',
-  'betaUpdates', 'budget', 'build', 'buildTweaks', 'colorblind', 'divineRate', 'league', 'leveling', 'noCorrupted',
+  'betaUpdates', 'budget', 'build', 'buildTweaks', 'colorblind', 'divineRate', 'league', 'leveling', 'noCorrupted', 'valueBands',
   'openSettingsOnStart', 'paused', 'pobDamageWeight', 'popupDetail', 'popupPosition', 'resultsHotkey', 'setupHidden',
   'soldCheck', 'startWithWindows', 'status', 'uiScale', 'usageStats', 'watchClipboard', 'wizardDone',
 ]);
