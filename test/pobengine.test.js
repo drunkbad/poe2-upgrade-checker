@@ -257,3 +257,13 @@ test('PoB2: a weapon is judged for its weapon set, skill by skill', { skip: skip
   const [one] = await e2.evalItems([{ slot: 'Weapon 1 Swap', text: DAGGER, set: 2, skills: 1 }]);
   assert.strictEqual(one.skills.length, 1);
 });
+
+test('PoB2: a build saved on weapon set II judges your set I as its set II', { skip: skip2, timeout: 180000 }, async () => {
+  const r = await e2.loadBuild(twoSetBuild().replace('<ItemSet id="1" weaponSet="1">', '<ItemSet id="1" weaponSet="2">'));
+  assert.strictEqual(r.ok, true, r.error);
+  // the app's Weapon (set 1) is the set the build uses: PoB's set II, with its daggers and Blade of Night
+  const [d] = await e2.evalItems([{ slot: 'Weapon 1', text: DAGGER, set: 1 }]);
+  assert.strictEqual(d.ok, true, d.error);
+  assert.strictEqual(d.pobSet, 2);
+  assert.deepStrictEqual(d.skills.map((s) => s.name), ['Blade of Night']);
+});

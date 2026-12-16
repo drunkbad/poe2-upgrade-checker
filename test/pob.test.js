@@ -125,3 +125,22 @@ test('keepCopy: an item saved from the game stays when the build has not changed
   assert.strictEqual(P.keepCopy(mine, before, now, 'Boots'), false); // nothing there before
   assert.strictEqual(P.keepCopy(null, before, now, 'Helmet'), false);
 });
+
+test('a build saved on weapon set II (PoB 0.26 weaponSet="2"): its set II weapons are your Weapon / Offhand', () => {
+  const dag = (n) => `Rarity: RARE\n${n}\nCinquedea\nItem Level: 60\nImplicits: 0\nAdds 3 to 6 Physical Damage`;
+  const trap = 'Rarity: RARE\nOld Snare\nRefined Trap\nItem Level: 60\nImplicits: 0\n+10 to maximum Life';
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2><Build level="60" className="Shadow"/>
+  <Items activeItemSet="1">
+    <Item id="1">${trap}</Item><Item id="2">${dag('Main Fang')}</Item><Item id="3">${dag('Off Fang')}</Item>
+    <ItemSet id="1" weaponSet="2"><Slot name="Weapon 1" itemId="1"/><Slot name="Weapon 1 Swap" itemId="2"/><Slot name="Weapon 2 Swap" itemId="3"/></ItemSet>
+  </Items></PathOfBuilding2>`;
+  const r = P.parsePob(xml);
+  assert.match(r.items.Weapon, /Main Fang/);
+  assert.match(r.items.Offhand, /Off Fang/);
+  assert.match(r.items['Weapon 2'], /Old Snare/);
+  // the same build on set I keeps PoB's own slots
+  const r1 = P.parsePob(xml.replace('weaponSet="2"', 'weaponSet="1"'));
+  assert.match(r1.items.Weapon, /Old Snare/);
+  assert.match(r1.items['Weapon 2'], /Main Fang/);
+});

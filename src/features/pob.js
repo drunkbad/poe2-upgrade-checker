@@ -124,7 +124,7 @@ module.exports = function (C) {
       // PoE1: a third ring slot (The Unseen Hand) when your build has a ring there
       if (tg() === 'poe1' && x.item.slot === 'Ring' && (((pobEngine().info() || {}).gear) || {})['Ring 3']) { req.push({ slot: 'Ring 3', text }); idx.push([i, 'Ring 3']); }
       // dual wielding: a one-hand weapon is also tried in place of the weapon in your other hand
-      if (x.item.slot === 'Weapon' && !x.item.twoHanded && !x.slot) {
+      if (x.item.slot === 'Weapon' && !x.item.twoHanded && !x.slot && !perSetOn(1)) {
         const off = C.store.equipped.Offhand;
         if (off && !off.twoHanded && require('../core/slots').slotForClass(off.itemClass) === 'Weapon') { req.push({ slot: 'Weapon 2', text, ...(perSetOn(1) ? { set: 1, skills: x.skills || 3 } : {}) }); idx.push([i, 'Offhand']); }
       }
@@ -134,6 +134,10 @@ module.exports = function (C) {
       if (WEAPON_SET[target] && perSetOn(WEAPON_SET[target])) {
         const set = WEAPON_SET[target];
         req.push({ slot: pobSlotFor(target), text, set, skills: x.skills || 3 }); idx.push([i, target]);
+        // dual wielding: a one-hand weapon is also tried in place of the weapon in that set's other hand
+        const offSlot = target === 'Weapon' ? 'Offhand' : target === 'Weapon 2' ? 'Offhand 2' : null;
+        const off = offSlot && C.store.equipped[offSlot];
+        if (off && !x.item.twoHanded && !off.twoHanded && require('../core/slots').slotForClass(off.itemClass) === 'Weapon') { req.push({ slot: pobSlotFor(offSlot), text, set, skills: x.skills || 3 }); idx.push([i, offSlot]); }
         const other = OTHER_SET[target];
         if (!x.mainOnly && perSetOn(WEAPON_SET[other])) { req.push({ slot: pobSlotFor(other), text, set: WEAPON_SET[other], skills: 1 }); idx.push([i, other, 'other']); }
         return;

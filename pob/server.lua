@@ -672,7 +672,7 @@ end
 -- Best first, at most `max`; the skill you picked as the main one in the app goes first for its set.
 -- Damage is the number the verdicts read (combined DPS, else total; minions' when they deal more),
 -- each worked out with that skill as the main one and that set held, set passives included.
-local setSkillCache = {}
+local setSkillCache, setSkillRev = {}, nil
 local function dmgOf(o)
   if not o then return 0 end
   local own = num(o.CombinedDPS) or num(o.TotalDPS) or 0
@@ -681,10 +681,11 @@ local function dmgOf(o)
   return math.max(own, minion)
 end
 local function setSkills(S, max)
-  local key = tostring(build.outputRevision or "") .. "|" .. S
+  -- kept for both sets until Path of Building recalculates the build (new gear, build or main skill)
+  if setSkillRev ~= build.outputRevision then setSkillCache = {}; setSkillRev = build.outputRevision end
+  local key = S
   local all = setSkillCache[key]
   if not all then
-    setSkillCache = {}
     all = {}
     local calcFunc = build.calcsTab:GetMiscCalculator()
     local list = build.skillsTab.socketGroupList or {}
@@ -782,7 +783,7 @@ local function evalItems(items)
       if (S == 1 or S == 2) and slot:match("^Weapon [12]") then
         if onSecondSet() then S = 3 - S end
         local skills = setSkills(S, tonumber(it.skills) or 3)
-        if #skills == 0 then return { ok = false, noSetSkills = true, error = "No skill in your build is used with weapon set " .. (tonumber(it.set) == 2 and "II" or "I") } end
+        if #skills == 0 then return { ok = false, noSetSkills = true, error = "No skill in your build is used with weapon set " .. (tonumber(it.set) == 2 and "II" or "I") .. ", so Path of Building has nothing to judge it on" } end
         local ps = setSlot(slot, S)
         local off, offId
         if ps:match("^Weapon 1") then
@@ -1031,7 +1032,7 @@ while true do
   if type(req) ~= "table" then req = {} end
   local ok, res = pcall(function()
     -- a new build, gear or main skill: the skills each weapon set is used for are worked out again
-    if HEAVY[req.cmd] then setSkillCache = {} end
+    if HEAVY[req.cmd] then setSkillCache = {}; setSkillRev = nil end
     if req.cmd == "load" then pickedMain = nil end
     if req.cmd == "load" then
       local xml = tostring(req.xml or "")
