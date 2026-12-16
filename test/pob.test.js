@@ -144,3 +144,14 @@ test('a build saved on weapon set II (PoB 0.26 weaponSet="2"): its set II weapon
   assert.match(r1.items.Weapon, /Old Snare/);
   assert.match(r1.items['Weapon 2'], /Main Fang/);
 });
+
+test('tradeBody wraps PoB\'s bare search query for the trade site, best score first', () => {
+  const bare = { filters: { type_filters: { filters: { category: { option: 'accessory.ring' } } } }, status: { option: 'available' },
+    stats: [{ type: 'weight', value: { min: 10 }, filters: [{ id: 'explicit.stat_1', value: { weight: 5 } }] }, { type: 'and', filters: [] }] };
+  const body = P.tradeBody(bare);
+  assert.strictEqual(body.query, bare);
+  assert.deepStrictEqual(body.sort, { 'statgroup.0': 'desc' });
+  assert.strictEqual(body.query.stats.find((g) => g.type === 'weight').filters.length, 1);
+  assert.strictEqual(P.tradeBody(body), body); // already wrapped: unchanged
+  assert.strictEqual(P.tradeBody(null), null);
+});

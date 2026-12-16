@@ -7,6 +7,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { createEngine } = require('../src/pobengine');
+const { tradeBody } = require('../src/core/pob');
 
 const ROOT = path.join(__dirname, '..');
 const fx = (f) => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
@@ -60,6 +61,18 @@ test('PoB1: a build on an old passive tree moves to the newest one', { skip: ski
 test('PoB1 refuses a PoE2 build, PoB2 a PoE1 build', { skip: skip1 || skip2, timeout: 120000 }, async () => {
   await assert.rejects(e1.loadBuild(fx('pob2-minimal.xml')), /Path of Building 2 build/);
   await assert.rejects(e2.loadBuild(fx('pob1/berserker-3_29.xml')), /Path of Exile 1/);
+});
+
+test('PoB2: weighted trade search comes back ready for the trade site', { skip: skip2, timeout: 120000 }, async () => {
+  await e2.loadBuild(fx('pob2-minimal.xml'));
+  const q = await e2.makeQuery({ slot: 'Ring 1', weights: [{ stat: 'FullDPS', weightMult: 0.6 }, { stat: 'TotalEHP', weightMult: 0.4 }] });
+  assert.strictEqual(q.ok, true, q.error);
+  // what pobQueryFor does with it: the search, pobSearch and the loot filter read body.query.stats
+  const body = tradeBody(typeof q.query === 'string' ? JSON.parse(q.query) : q.query);
+  const wg = body.query.stats.find((g) => g.type === 'weight');
+  assert.ok(wg && wg.filters.length > 3, 'weighted stats');
+  assert.ok(body.query.filters.type_filters, 'item category');
+  assert.deepStrictEqual(body.sort, { 'statgroup.0': 'desc' });
 });
 
 test('PoB2 still works next to PoB1', { skip: skip2, timeout: 120000 }, async () => {

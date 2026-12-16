@@ -5,6 +5,7 @@
 - **Fix:** builds saved on weapon set II with Path of Building 0.26 are read as set II again.
 - **More detail is available when you ask for it.** The popup and trade results now fold away full item mods, secondary build stats and score explanations behind labeled disclosures. Verdicts, critical warnings, prices and primary actions stay visible, and each disclosure remembers its state while the same item or search updates. Optional hotkeys and advanced clipboard settings are grouped in Settings.
 - **The in-game popup is easier to scan.** The verdict and critical losses come first, followed by the main stat changes, build impact, and price advice. Crafting has its own section; full stat tables remain under *More*.
+- **Find upgrades uses Path of Building again.** The Path of Building search failed on every slot, so Find upgrades fell back to a one-stat search that often found nothing (traps) or listed items in price order instead of by what they do for your build. The loot filter's *best mods* for each slot failed for the same reason.
 - **Trade results are easier to scan.** The Path of Building ranking explanation is available under *How listings are ranked*, while search notes remain visible. Sort and listing filters are grouped in the results toolbar.
 
 ## 1.0.3 - 2026-12-15
