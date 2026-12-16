@@ -167,7 +167,7 @@ button.primary.gilded:hover:not(:disabled) { color: #fff; background: #352819; b
 .advice { margin: 4px 0 2px; font-size: 13px; }
 .advice:empty { display: none; }
 .adv { font-weight: 700; letter-spacing: 0; padding: 1px 6px; border-radius: 3px; font-size: 12px; }
-.adv-up { color: var(--up); } .adv-sell { color: var(--gold, #c9a463); } .adv-same { color: var(--stone); } .adv-risky { color: var(--warn); }
+.adv-up, .adv-equip { color: #7fd07f; } .adv-keep { color: #8fb8f2; } .adv-craft { color: var(--gold, #c9a463); } .adv-sell { color: var(--bone, #f2efe8); } .adv-same, .adv-vendor { color: var(--ash, #8a857c); } .adv-risky, .adv-check { color: var(--warn); }
 
 /* price history (poe.ninja, 7 days) */
 .spark-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }

@@ -141,7 +141,9 @@
     // keep / sell / vendor next to the price when there is one; KEEP needs no words under an upgrade
     const adv = window.keepSell && window.keepSell.advise(r);
     const advWord = adv && r.ninja && (adv.action === 'sell' || adv.action === 'vendor') ? (adv.action === 'sell' ? 'worth selling' : 'not worth selling') : null;
-    const adviceBlock = advWord || (adv && adv.action === 'keep' && !adv.text) ? '' : window.adviceHtml(r);
+    // the action word sits under the verdict now; the price section keeps poe.ninja's line
+    const adviceBlock = '';
+    const actionBlock = r.isEquipped ? '' : window.actionHtml(r, adv);
     const decisionRisks = r.pob
       ? (r.pob.breaks || []).filter((b) => !/res (drops off|goes further under)|^(Minion damage|Damage) drops/.test(b))
       : (r.risks || []).filter((risk) => !/res (drops below|goes further under) the cap/.test(risk));
@@ -154,7 +156,7 @@
     const changesBlock = top && !r.isEquipped
       ? `<div class="decision-group decision-changes"><h3 class="decision-heading">Main changes</h3><div class="chgs">${top}</div></div>` : '';
     const priceContent = `${r.ninja ? window.ninjaLine(r.ninja, advWord) : ''}${adviceBlock}${window.sellHtml(r)}`;
-    const hasPriceContent = !!(r.ninja || r.sellNote || advWord || (adv && (adv.action !== 'keep' || adv.text)));
+    const hasPriceContent = !!(r.ninja || r.sellNote);
     const priceBlock = hasPriceContent
       ? `<div class="decision-group decision-price"><h3 class="decision-heading">Price &amp; advice</h3>${priceContent}</div>`
       : `${adviceBlock}${window.sellHtml(r)}`;
@@ -176,6 +178,7 @@
           ${r.isEquipped || emptySlot || checking ? '' : R.scoreHtml(R.pointsLabel(r))}
           ${r.isEquipped ? '' : r.replacing.length ? `<span class="dim">vs ${R.esc(r.replacing.join(' + '))}${eqUniqueNote}</span>` : r.verdict === 'unjudged' ? '' : it.slot === 'Flask' ? (r.pobPending ? '<span class="dim">trying it in your flask slots</span>' : '') : `<span class="dim">${R.esc(r.targetSlot)} slot is empty</span>`}
         </div>`}
+        ${actionBlock}
         ${r.savedAs ? `<div class="auto-saved small">${r.savedAs.same ? `✓ Already saved as your ${R.esc(r.savedAs.slot)}` : `✓ Saved as your ${R.esc(r.savedAs.slot)}${r.savedAs.was ? ` (was ${R.esc(r.savedAs.was)})` : ''} <button class="link" id="equipUndo">Undo</button>`}</div>` : ''}
         ${r.savePick ? `<div class="auto-saved small">Which one is it? Click <b>Set as …</b> below (both slots hold other items).</div>` : ''}
         ${r.autoSaved ? `<div class="auto-saved small" title="It's the item you have saved as your ${R.esc(r.autoSaved.slot)} (same base, item level${rarity === 'rare' || unique ? ' and name' : ' and mods'}), changed since. The verdict above is against your gear before this change.">✓ Saved as your ${R.esc(r.autoSaved.slot)}: it changed since you last saved it</div>` : ''}
@@ -253,7 +256,7 @@
     run(el.querySelector('#craftFind'), () => window.api.quickFind(ref, 'craft'), 'Looking for craftable bases…');
     // a price check also answers keep / sell / vendor
     const withWorth = (p) => p.then((res) => {
-      if (el.dataset.shown === shownKey && res && res.ok && res.summary && res.summary.typicalEx != null) { r.worthEx = res.summary.typicalEx; const a = el.querySelector('#advice'); if (a) a.outerHTML = window.adviceHtml(r); }
+      if (el.dataset.shown === shownKey && res && res.ok && res.summary && res.summary.typicalEx != null) { r.worthEx = res.summary.typicalEx; const a = el.querySelector('#advice'); if (a) a.outerHTML = a.classList.contains('action-pill-row') ? window.actionHtml(r) : window.adviceHtml(r); }
       return res;
     });
     run(el.querySelector('#priceFind'), () => withWorth(window.api.priceCheck(ref)), 'Checking prices…');

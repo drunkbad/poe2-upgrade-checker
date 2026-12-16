@@ -63,12 +63,20 @@
   const bindLinks = (el) => el.querySelectorAll('.info-link').forEach((b) => b.addEventListener('click', () => window.api.openUrl(b.dataset.url)));
 
   // keep / sell / vendor, under the verdict
-  const ADV = { keep: ['KEEP', 'up'], sell: ['SELL', 'sell'], vendor: ['VENDOR', 'same'], check: ['PRICE CHECK', 'risky'] };
+  const ADV = { equip: ['EQUIP', 'equip'], keep: ['KEEP', 'keep'], craft: ['CRAFT', 'craft'], sell: ['SELL', 'sell'], vendor: ['VENDOR', 'vendor'], check: ['CHECK', 'check'] };
+  // what to do with it, as one coloured word under the verdict (gear), with its reason and, when it's
+  // worth over a divine, what it sells for
+  window.actionHtml = function (r, a) {
+    a = a === undefined ? (window.keepSell && window.keepSell.advise(r)) : a;
+    if (!a || !ADV[a.action]) return '';
+    const [t, c] = ADV[a.action];
+    return `<div class="action-pill-row" id="advice"><span class="action-pill act-${c}">${t}</span>${a.text ? ` <span class="dim">${R.esc(a.text)}</span>` : ''}${a.also ? `<div class="dim small action-also">${R.esc(a.also)}</div>` : ''}</div>`;
+  };
   // selling helper: a price a little under poe.ninja and a price note to paste into a premium stash tab
   window.sellHtml = function (r) {
     if (!r.sellNote) return '';
     const a = window.keepSell && window.keepSell.advise(r);
-    if (a && (a.action === 'vendor' || a.action === 'keep')) return '';
+    if (a && (a.action === 'vendor' || a.action === 'keep' || a.action === 'equip')) return '';
     return `<div class="sell-row"><span class="dim small">List it at</span> <b>${R.esc(r.sellNote.text)}</b> <button class="link" id="copySell" title="Copies &quot;${R.esc(r.sellNote.note)}&quot;: right-click the item in a premium stash tab and paste it into the note">Copy price note</button></div>`;
   };
   window.bindSell = function (el, r) {
