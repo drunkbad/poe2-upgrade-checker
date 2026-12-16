@@ -26,8 +26,11 @@
     const banner = window.resLossBanner && losses.length && !opts.noBanner ? window.resLossBanner(losses) : '';
     const otherRisks = (opts.risks || []).filter((x) => !/res (drops below|goes further under) the cap/.test(x));
     const risk = banner + (!opts.noRisks && otherRisks.length ? `<div class="risks">${window.ICON.warn} ${otherRisks.map(R.esc).join(' · ')}</div>` : '');
-    if (!shown.length) return risk;
-    return `${risk}<div class="charch"><span class="dim" title="Totals from your saved gear; resistances use the totals from Path of Building / My gear">If you equip it:</span> ${shown.map((x) => `<span class="cc ${x.cls}">${x.html}</span>`).join('')}</div>`;
+    const secondary = opts.discloseSecondary ? items.filter((x) => !shown.includes(x)) : [];
+    const main = `<div class="charch"><span class="dim" title="Totals from your saved gear; resistances use the totals from Path of Building / My gear">If you equip it:</span> ${shown.map((x) => `<span class="cc ${x.cls}">${x.html}</span>`).join('')}</div>`;
+    const more = secondary.length ? `<details class="item-disclosure" data-disclosure="build-stats" ${opts.compact === false ? 'open' : ''}><summary>More build stats · ${secondary.length}</summary><div class="charch">${secondary.map((x) => `<span class="cc ${x.cls}">${x.html}</span>`).join('')}</div></details>` : '';
+    if (!shown.length) return `${risk}${more}`;
+    return `${risk}${main}${more}`;
   };
 
   // Big red warning for resistances an item drops off (or further under) the cap.
@@ -113,17 +116,18 @@
       <span class="dim">Weapon ${setName(p.set)}:</span> ${p.skills.map((k) => `${R.esc(k.name)} ${pc(k.pct)}`).join(' · ')}${p.skillsPending ? ' <span class="spinner" title="Working out the other skills…"></span>' : ''}${p.otherSet && p.otherSet.pct != null ? `<span class="dim"> · In ${setName(p.otherSet.set)}: ${R.esc(p.otherSet.skill)}</span> ${pc(p.otherSet.pct)}` : ''}</div>` : '';
     const other = (p.breaks || []).filter((b) => !/res (drops off|goes further under)|^(Minion damage|Damage) drops/.test(b));
     const risk = !opts.noRisks && other.length ? `<div class="risks">${window.ICON.warn} ${other.map(R.esc).join(' · ')}</div>` : '';
-    return `${lossBanner}${capLine}${head ? `<div class="pob">${head}</div>` : ''}${skillLine}${risk}${parts.length ? `<div class="charch">${opts.compact ? parts.slice(0, 5).join('') : parts.join('')}</div>` : ''}${window.pobLinesBlock(p, opts)}`;
+    const stats = parts.length ? opts.discloseSecondary
+      ? `<details class="item-disclosure" data-disclosure="build-stats" ${opts.compact === false ? 'open' : ''}><summary>More build stats · ${parts.length}</summary><div class="charch">${parts.join('')}</div></details>`
+      : `<div class="charch">${opts.compact ? parts.slice(0, 5).join('') : parts.join('')}</div>` : '';
+    return `${lossBanner}${capLine}${head ? `<div class="pob">${head}</div>` : ''}${skillLine}${risk}${stats}${window.pobLinesBlock(p, opts)}`;
   };
 
   // Path of Building's own comparison, as its item tooltip lists it ("+1,234.5 Hit DPS (+3.2%)"):
   // every stat of its side bar that changes, yours and your minions'. Folded away under the summary;
   // open when the popup shows full detail.
-  let pobLinesSeq = 0;
   window.pobLinesBlock = function (p, opts) {
     const lines = (p && Array.isArray(p.lines) ? p.lines : []).filter((l) => l && l.text);
     if (!lines.length) return '';
-    const id = `pob${++pobLinesSeq}`;
     const row = (l) => `<div class="pl ${l.good ? 'pos' : 'neg'}">${R.esc(l.text)}</div>`;
     const minion = lines.filter((l) => l.minion); const own = lines.filter((l) => !l.minion);
     const where = p.socket && p.socket.label ? ` in ${R.esc(p.socket.label)}` : p.slot ? ` in ${R.esc(p.slot)}` : '';
@@ -131,8 +135,8 @@
       + (minion.length ? `<div class="pl-group">Minion</div>${minion.map(row).join('')}${own.length ? '<div class="pl-group">You</div>' : ''}` : '')
       + own.map(row).join('');
     const open = opts && opts.compact === false;
-    return `<div class="pob-more"><button class="link gear-why" data-why="${id}" title="Every stat Path of Building's own item comparison lists for this swap">All ${lines.length} changes in Path of Building</button></div>
-      <div class="gear-detail pob-lines${open ? '' : ' hidden'}" data-whybox="${id}">${body}</div>`;
+    return `<details class="item-disclosure pob-more" data-disclosure="pob-lines" ${open ? 'open' : ''}>
+      <summary>All ${lines.length} changes in Path of Building</summary><div class="gear-detail pob-lines">${body}</div></details>`;
   };
 
   // a unique's gear score counts its plain stats only
@@ -146,8 +150,8 @@
     const contrib = (g.contributions || []).slice(0, 8).map((c) => `<div class="gc"><span>${R.esc(c.label)}${c.source === 'socket' ? ' (rune)' : ''}</span><span class="dim">${c.quality}% roll</span><b>+${c.points}</b></div>`).join('');
     const detail = `<div class="dim gs-one">How good this item is for your build in this slot (100 = about the best it can roll). Points per stat:</div>${contrib}${g.missing && g.missing.length ? `<div class="note">Missing: ${R.esc(g.missing.join(', '))}</div>` : ''}${g.wasted && g.wasted.length ? `<div class="dim">Not useful to your build: ${R.esc(g.wasted.join(', '))}</div>` : ''}${g.resNote ? `<div class="dim">${R.esc(g.resNote)}</div>` : ''}${g.unique ? `<div class="dim">${window.UNIQUE_STATS_NOTE}</div>` : ''}`;
     return `<div class="gear"><span class="gs g-${R.esc(g.grade)}" title="${R.esc(g.buildName || '')}">${g.score} ${R.esc(g.grade)}</span>
-      <span>Gear score${cmp}</span> <button class="link gear-why" data-why="${idSuffix || 'x'}">why?</button></div>
-      <div class="gear-detail hidden" data-whybox="${idSuffix || 'x'}">${detail}</div>`;
+      <span>Gear score${cmp}</span></div>
+      <details class="item-disclosure gear-reason" data-disclosure="gear-score"><summary>Why this score?</summary><div class="gear-detail">${detail}</div></details>`;
   };
   // The plain-language explanation of the gear score, shown in the results window,
   // the popup's "why?" and on the Build & stats page.
@@ -215,11 +219,6 @@
   window.bindGearWhy = function (root) {
     root.querySelectorAll('.gs-help').forEach((b) => b.addEventListener('click', () => {
       if (window.showGearHelp) window.showGearHelp(); else if (window.api.openSettingsTab) window.api.openSettingsTab('build');
-    }));
-    root.querySelectorAll('.gear-why').forEach((b) => b.addEventListener('click', () => {
-      const box = root.querySelector(`[data-whybox="${b.dataset.why}"]`);
-      if (box) box.classList.toggle('hidden');
-      if (window.__popupResize) window.__popupResize();
     }));
   };
 

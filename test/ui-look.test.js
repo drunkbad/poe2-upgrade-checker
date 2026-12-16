@@ -62,3 +62,30 @@ test('character actions live in the sidebar menu, not on one page', () => {
 test('no italics for emphasis in the UI', () => {
   for (const f of [...files('.html'), ...files('.js')]) assert.ok(!/<i>[^<]/.test(read(f)), `${f} uses <i> for emphasis`);
 });
+
+test('progressive details keep the popup decision and critical warnings in view', () => {
+  const cards = read('render-cards.js');
+  assert.match(cards, /<details class="more-box decision-disclosure"[^>]+data-disclosure="more"/);
+  assert.match(cards, /<details class="decision-disclosure" data-disclosure="craft"/);
+  assert.ok(cards.indexOf('${lossBanner}') < cards.indexOf('${riskBlock}'));
+  assert.ok(cards.indexOf('${riskBlock}') < cards.indexOf('${changesBlock}'));
+  assert.match(cards, /if \(sameItem\) el\.querySelectorAll\('details\[data-disclosure\]'\)/);
+  assert.match(cards, /captureDisclosureState\(el, String\(it\.id \|\| it\.name/);
+  assert.match(cards, /bindDisclosureState\(el, disclosureState\)/);
+});
+
+test('results disclosures retain item identity and leave search errors visible', () => {
+  const results = read('results.js');
+  assert.match(results, /Item mods · \$\{mods\.length\}/);
+  assert.match(results, /data-listing-id="\$\{esc\(x\.id\)\}"/);
+  assert.match(results, /else captureDisclosures\(document\)/);
+  assert.match(results, /disclosureStates\.clear\(\)/);
+  assert.match(results, /data\.error \? `<div class="note">\$\{esc\(data\.error\)\}/);
+  assert.match(results, /discloseSecondary: true/);
+});
+
+test('disclosure summaries have a visible keyboard focus and usable hit area', () => {
+  const css = cssFiles.map((f) => fs.readFileSync(path.join(UI, f), 'utf8')).join('\n');
+  assert.match(css, /summary:focus-visible\s*\{[^}]*outline: 2px solid var\(--gold\)/);
+  assert.match(css, /min-height: 32px; padding: 7px 9px/);
+});

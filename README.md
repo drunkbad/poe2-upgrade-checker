@@ -39,6 +39,7 @@ The whole setup, step by step (build import from Path of Building or poe.ninja, 
 - **Judged by Path of Building, for any build:**
   - Paste your PoB2 export on *My gear*. The app bundles Path of Building's calculation engine and checks every item against your build: DPS / minion DPS, effective HP, resistances against the cap, Spirit, attribute requirements.
   - **The same numbers as Path of Building.** Under each verdict, *All changes in Path of Building* opens the list Path of Building shows when you hover the item there: every stat that changes, for you and your minions.
+  - **Details when you need them.** Full item mods, secondary build stats and gear score explanations open from labeled summaries. Critical warnings, prices, key changes and the main action stay visible as popup items or trade results update.
   - *Find upgrades* builds its trade search with Path of Building's own search generator (like PoB's Trader), then checks every listing exactly.
 - **Resistances come first:**
   - Items that cap a resistance you're short of are marked "✓ Caps your … resistance" and go to the top of trade results.

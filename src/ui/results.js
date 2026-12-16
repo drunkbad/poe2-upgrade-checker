@@ -4,7 +4,25 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n, d = 1) => { const r = Math.round(n * 10 ** d) / 10 ** d; return (r > 0 ? '+' : '') + r; };
 let data = null;
-let rankingNoteOpen = false;
+const disclosureStates = new Map();
+let resetDisclosuresOnNextRender = false;
+
+function disclosureKey(details) {
+  const listing = details.closest('[data-listing-id]');
+  return `${listing ? listing.dataset.listingId : 'results'}:${details.dataset.disclosure}`;
+}
+
+function captureDisclosures(root) {
+  root.querySelectorAll('details[data-disclosure]').forEach((details) => disclosureStates.set(disclosureKey(details), details.open));
+}
+
+function bindDisclosures(root) {
+  root.querySelectorAll('details[data-disclosure]').forEach((details) => {
+    const key = disclosureKey(details);
+    if (disclosureStates.has(key)) details.open = disclosureStates.get(key);
+    details.addEventListener('toggle', () => disclosureStates.set(key, details.open));
+  });
+}
 
 function label(key, diff) {
   key = String(key).replace(/^\[(Base|Weapon)\]\s*/, '').replace(/\s*\(Local\)\s*$/i, ''); // internal tags, not game text
@@ -142,11 +160,12 @@ function tooltip(x, c, gearMode) {
     return `<span class="tt-chg ${!useful ? 'flat' : good ? 'pos' : 'neg'}">${!useful ? '•' : good ? '▲' : '▼'} ${esc(label(r.key, r.diff))}</span>`;
   }).join(' ')}</div>` : '';
   const rarity = String(it.rarity || 'normal').toLowerCase();
+  const itemDetails = props || reqs || modSecs
+    ? `<details class="item-disclosure item-mods" data-disclosure="item-mods"><summary>${mods.length ? `Item mods · ${mods.length}` : 'Item details'}</summary>${props ? `<div class="tt-sec">${props}</div>` : ''}${reqs}${modSecs}</details>`
+    : '';
   return `<div class="tt ${esc(rarity)}">
       <div class="tt-head"><div class="tt-name">${esc(it.name || 'Unreadable listing')}</div>${it.baseType && it.baseType !== it.name ? `<div class="tt-base">${esc(it.baseType)}</div>` : ''}</div>
-      ${props ? `<div class="tt-sec">${props}</div>` : ''}
-      ${reqs}
-      ${modSecs}
+      ${itemDetails}
       ${it.corrupted ? '<div class="tt-sec"><div class="tt-corrupt" title="Corrupted: it can\'t be changed with currency any more">Corrupted</div></div>' : ''}
       ${restHtml}
     </div>`;
@@ -163,13 +182,14 @@ function card(x) {
   const ribbons = [data && data.focusId === x.id ? '<span class="ribbon pick">You picked this</span>' : '', best.up === x.id ? '<span class="ribbon">Biggest upgrade</span>' : '', best.value === x.id ? '<span class="ribbon">Best value</span>' : ''].filter(Boolean).join('');
   const listed = ago(x.indexed);
   const score = c ? (c.verdict === 'new' || c.delta == null || (loss && c.delta > 0) ? '' : c.scoreMode === 'pob' ? `<span title="${window.POB_SCORE_TIP || ''}">${esc(fmt(c.delta, 1))} pts <small>for your build</small></span>` : gearMode ? `${esc(fmt(c.delta, 0))} <small>gear score</small>` : esc(fmt(c.delta))) + (!gearMode && c.pct != null && c.verdict !== 'equipped' ? ` <small>(${esc(fmt(c.pct))}%)</small>` : '') : '';
-  return `<article class="listing tt-row ${rr < 0 ? 'res-loss' : rr === 2 ? 'res-cap-item' : ''} ${offline ? 'offline' : ''}">${ribbons ? `<div class="ribbons">${ribbons}</div>` : ''}
+  return `<article class="listing tt-row ${rr < 0 ? 'res-loss' : rr === 2 ? 'res-cap-item' : ''} ${offline ? 'offline' : ''}" data-listing-id="${esc(x.id)}">${ribbons ? `<div class="ribbons">${ribbons}</div>` : ''}
     <div class="tt-grid">
       ${tooltip(x, c, gearMode)}
       <aside class="tt-side">
         ${c ? `<div class="verdict ${vc}"><span class="badge">${vt}</span><span class="score">${score}</span></div>
         <div class="dim small">vs ${esc((c.replacing || []).join(' + ') || c.targetSlot)}${c.scoreMode === 'gear' && x.gearEquippedDetail && x.gearEquippedDetail.unique ? ' <span title="Your equipped unique is scored on its stats only, not its special effects">(unique, stats only)</span>' : ''}${value ? ` · ${value}` : ''}</div>` : ''}
-        ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear"><span class="gs g-${esc(x.gear.grade)}" title="Gear score: how good it is for your build in this slot, 0–100">${x.gear.score} ${esc(x.gear.grade)}</span> <span>Gear score${x.gear.unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${x.gearEquipped != null ? ` · yours ${x.gearEquipped} <b class="${x.gear.score > x.gearEquipped ? 'pos' : x.gear.score < x.gearEquipped ? 'neg' : ''}">(${x.gear.score - x.gearEquipped > 0 ? '+' : ''}${x.gear.score - x.gearEquipped})</b>` : ''}</span> <button class="link gear-why" data-why="${esc(x.id)}">why?</button>${x.gear.missing && x.gear.missing.length ? `<div class="dim small">missing ${esc(x.gear.missing.join(', '))}</div>` : ''}</div>` : ''}
+        ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear"><span class="gs g-${esc(x.gear.grade)}" title="Gear score: how good it is for your build in this slot, 0–100">${x.gear.score} ${esc(x.gear.grade)}</span> <span>Gear score${x.gear.unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${x.gearEquipped != null ? ` · yours ${x.gearEquipped} <b class="${x.gear.score > x.gearEquipped ? 'pos' : x.gear.score < x.gearEquipped ? 'neg' : ''}">(${x.gear.score - x.gearEquipped > 0 ? '+' : ''}${x.gear.score - x.gearEquipped})</b>` : ''}</span>${x.gear.missing && x.gear.missing.length ? `<div class="dim small">missing ${esc(x.gear.missing.join(', '))}</div>` : ''}</div>
+        <details class="item-disclosure gear-reason" data-disclosure="gear-score"><summary>Why this score?</summary><div class="gear-detail">${window.gearCompareHtml ? window.gearCompareHtml(x.gear, x.gearEquippedDetail) : ''}</div></details>` : ''}
         <div class="tt-price">
           <div class="tt-ask">Asking price</div>
           <div class="price">${esc(x.priceText)}</div>
@@ -184,13 +204,14 @@ function card(x) {
         </div>
       </aside>
     </div>
-    ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear-detail hidden" data-whybox="${esc(x.id)}">${window.gearCompareHtml ? window.gearCompareHtml(x.gear, x.gearEquippedDetail) : ''}</div>` : ''}
-    ${c && c.pob && window.pobBlock ? window.pobBlock(c.pob) : c && window.characterBlock ? window.characterBlock(c.character, { risks: c.risks }) : ''}
+    ${c && c.pob && window.pobBlock ? window.pobBlock(c.pob, { discloseSecondary: true }) : c && window.characterBlock ? window.characterBlock(c.character, { risks: c.risks, compact: true, discloseSecondary: true }) : ''}
   </article>`;
 }
 
 function render() {
   if (!data) return;
+  if (resetDisclosuresOnNextRender) resetDisclosuresOnNextRender = false;
+  else captureDisclosures(document);
   $('#title').textContent = data.title || 'Trade results';
   const bt = document.getElementById('betaTag');
   if (bt) bt.classList.toggle('hidden', !data.gameBeta);
@@ -211,14 +232,13 @@ function render() {
   if (data.note) {
     if (data.noteKind === 'ranking') {
       const details = document.createElement('details');
-      details.className = 'ranking-note';
-      details.open = rankingNoteOpen;
+      details.className = 'ranking-note item-disclosure';
+      details.dataset.disclosure = 'ranking-note';
       const summary = document.createElement('summary');
       summary.textContent = 'How listings are ranked';
       const explanation = document.createElement('div');
       explanation.textContent = data.note;
       details.append(summary, explanation);
-      details.addEventListener('toggle', () => { rankingNoteOpen = details.open; });
       noteEl.append(details);
     } else {
       const searchNote = document.createElement('div');
@@ -246,6 +266,7 @@ function render() {
   // a failed search or fetch must not leave the previous search's listings on screen
   $('#list').innerHTML = data.error ? `<div class="note">${esc(data.error)}</div>`
     : list.map(card).join('') || `<div class="res-empty">${!all.length && data.total ? 'The listings couldn\'t be loaded. Use Open on trade site to see them in your browser.' : !all.length ? `Nobody has this listed${data.league ? ` in ${esc(data.league)}` : ''} right now. <b>Open on trade site</b> to loosen the search there.` : `None of the ${all.length} loaded listings ${$('#onlyUp').checked ? 'is an upgrade' : 'is left'}. Untick ${[$('#onlyUp').checked && '<b>Upgrades only</b>', $('#noCorrupt').checked && '<b>Hide corrupted</b>'].filter(Boolean).join(' or ')}${data.more ? ', or load more' : ''}.`}</div>`;
+  bindDisclosures(document);
   $('#more').classList.toggle('hidden', !data.more || !!data.error);
   $('#site').disabled = !data.url;
   $('#save').classList.toggle('hidden', !!data.error);
@@ -283,7 +304,8 @@ applyColorblind();
 
 window.api.onResults((d) => {
   data = d || { error: 'No results.' };
-  rankingNoteOpen = false;
+  disclosureStates.clear();
+  resetDisclosuresOnNextRender = true;
   applyColorblind();
   $('#moreMsg').textContent = '';
   // price checks read best cheapest-first; upgrade searches best-upgrade-first

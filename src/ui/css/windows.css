@@ -46,6 +46,20 @@ td.imp { text-align: right; white-space: nowrap; min-width: 48px; font-variant-n
 .decision-changes .chgs { margin: 0; }
 .decision-price .ninja { margin-top: 0; }
 .decision-craft .craft { margin-top: 0; }
+.item-disclosure, .decision-disclosure, .settings-disclosure { margin: 7px 0; }
+.item-disclosure > summary, .decision-disclosure > summary, .settings-disclosure > summary {
+  min-height: 32px; padding: 7px 9px; border: 1px solid var(--iron-lo); color: var(--bronze-text); cursor: pointer;
+}
+.item-disclosure > summary:hover, .decision-disclosure > summary:hover, .settings-disclosure > summary:hover { color: var(--gold-hi); border-color: var(--iron-hi); }
+summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.item-disclosure > summary, .decision-disclosure > summary { font-size: 13px; }
+.decision-disclosure > summary { font-weight: 600; }
+.decision-disclosure.more-box { margin-top: 8px; border-top: 1px solid var(--iron-lo); padding-top: 7px; }
+.more-content { margin-top: 7px; }
+.item-mods > summary { margin-bottom: 5px; }
+.gear-reason { flex-basis: 100%; }
+.pob-more { margin-top: 7px; }
+.settings-disclosure > .help { margin: 7px 0; }
 
 /* ---------- settings pages ---------- */
 .sub { color: var(--ash); margin-bottom: 14px; }

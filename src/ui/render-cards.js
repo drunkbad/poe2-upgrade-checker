@@ -6,6 +6,22 @@
   const R = window.RENDER = window.RENDER || {}; // helpers shared by the render files
   const MAPICON = { danger: window.ICON.skull, warn: window.ICON.warn, ok: window.ICON.check, info: '·' };
   const NEXT = { '': 'd', d: 'w', w: 'g', g: '' };
+  function captureDisclosureState(el, itemKey) {
+    const sameItem = el.dataset.disclosureItem === itemKey;
+    if (!sameItem) {
+      el.dataset.disclosureItem = itemKey;
+      el.__disclosureState = new Map();
+    }
+    const state = el.__disclosureState;
+    if (sameItem) el.querySelectorAll('details[data-disclosure]').forEach((d) => state.set(d.dataset.disclosure, d.open));
+    return state;
+  }
+  function bindDisclosureState(el, state) {
+    el.querySelectorAll('details[data-disclosure]').forEach((d) => {
+      if (state.has(d.dataset.disclosure)) d.open = state.get(d.dataset.disclosure);
+      d.addEventListener('toggle', () => state.set(d.dataset.disclosure, d.open));
+    });
+  }
   window.renderMapCard = function (el, r, opts) {
     opts = opts || {};
     const it = r.item || {};
@@ -67,6 +83,7 @@
       return;
     }
     const it = r.item;
+    const disclosureState = captureDisclosureState(el, String(it.id || it.name || ''));
     const unique = /unique/i.test(it.rarity || '');
     const checking = !!(r.pobPending && !r.pob && !r.isEquipped);
     const v = checking ? { text: 'CHECKING…', cls: 'same checking' } : R.VERDICT[r.verdict] || R.VERDICT.same;
@@ -101,8 +118,8 @@
     const yours = r.gearEquipped && r.gearEquipped.score != null ? r.gearEquipped.score : null;
     const gearChip = g && g.score != null ? `<span class="gs g-${R.esc(g.grade)}" title="Gear score for ${R.esc(g.buildName || 'your build')}">${g.score} ${R.esc(g.grade)}</span>` : '';
     const gearLine = !g || r.pob || checking ? '' : g.unrated === 'unidentified' ? '<div class="dim">Unidentified – identify it to see its gear score.</div>'
-      : g.score == null ? '' : `<div class="gear">${gearChip}<span>gear score${unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${yours != null ? ` · yours ${yours}` : ''}</span> <button class="link gear-why" data-why="p">why?</button></div>
-        <div class="gear-detail hidden" data-whybox="p">${window.gearCompareHtml(g, r.isEquipped ? null : r.gearEquipped)}</div>`;
+      : g.score == null ? '' : `<div class="gear">${gearChip}<span>gear score${unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${yours != null ? ` · yours ${yours}` : ''}</span></div>
+        <details class="item-disclosure gear-reason" data-disclosure="gear-score"><summary>Why this score?</summary><div class="gear-detail">${window.gearCompareHtml(g, r.isEquipped ? null : r.gearEquipped)}</div></details>`;
 
     const emptySlot = !r.replacing.length && !r.isEquipped && it.slot !== 'Flask';
     const craft = it.affixes && it.affixes.known && !unique ? `<div class="craft">${it.affixes.openPrefix || it.affixes.openSuffix
@@ -129,9 +146,9 @@
       ? (r.pob.breaks || []).filter((b) => !/res (drops off|goes further under)|^(Minion damage|Damage) drops/.test(b))
       : (r.risks || []).filter((risk) => !/res (drops below|goes further under) the cap/.test(risk));
     const riskBlock = decisionRisks.length ? `<div class="risks">${window.ICON.warn} ${decisionRisks.map(R.esc).join(' · ')}</div>` : '';
-    const buildBlock = r.isEquipped ? '' : r.pob || r.pobPending || r.pobError
-      ? window.pobBlock(r.pob, { pending: r.pobPending, error: r.pobError, compact: !full, noBanner: true, noRisks: true, lossShown: true, flask: it.slot === 'Flask' })
-      : window.characterBlock(r.character, { compact: !full, risks: [], noBanner: true });
+    const buildBlock = r.isEquipped ? '' : (r.pob || r.pobPending || r.pobError
+      ? window.pobBlock(r.pob, { pending: r.pobPending, error: r.pobError, compact: !full, discloseSecondary: true, noBanner: true, noRisks: true, lossShown: true, flask: it.slot === 'Flask' })
+      : window.characterBlock(r.character, { compact: !full, discloseSecondary: true, risks: [], noBanner: true }));
     const impactContent = [window.atQualityHtml(r), gearLine, buildBlock].filter(Boolean).join('');
     const impactBlock = impactContent ? `<div class="decision-group decision-impact"><h3 class="decision-heading">Build impact</h3>${impactContent}</div>` : '';
     const changesBlock = top && !r.isEquipped
@@ -141,7 +158,12 @@
     const priceBlock = hasPriceContent
       ? `<div class="decision-group decision-price"><h3 class="decision-heading">Price &amp; advice</h3>${priceContent}</div>`
       : `${adviceBlock}${window.sellHtml(r)}`;
-    const craftBlock = craft ? `<div class="decision-group decision-craft"><h3 class="decision-heading">Crafting</h3>${craft}</div>` : '';
+    const craftPreview = it.affixes && it.affixes.known
+      ? it.affixes.openPrefix || it.affixes.openSuffix
+        ? ` · ${it.affixes.openPrefix} prefix${it.affixes.openPrefix === 1 ? '' : 'es'}, ${it.affixes.openSuffix} suffix${it.affixes.openSuffix === 1 ? '' : 'es'} open`
+        : ' · all affixes taken'
+      : '';
+    const craftBlock = craft ? `<details class="decision-disclosure" data-disclosure="craft"><summary>Crafting${craftPreview}</summary>${craft}</details>` : '';
     el.innerHTML = `
       <div class="card ${lossRows.length || dmgLoss ? 'res-loss' : ''}">
         <div class="name ${R.esc(rarity)}">${R.esc(it.name || '')}</div>
@@ -175,8 +197,9 @@
         ${r.league ? `<div class="dim small league-line">League: <b>${R.esc(r.league)}</b> · <button class="link" id="leagueChange" title="Searches and prices use this league (each game has its own)">change</button></div>` : ''}
         <div class="price-pick hidden" id="pricePickBox"></div>
         <div class="note" id="findMsg"></div>
-        <button class="link more" id="moreBtn">${full ? 'Less ▴' : 'More ▾'}</button>
-        <div class="more-box ${full ? '' : 'hidden'}" id="moreBox">
+        <details class="more-box decision-disclosure" id="moreBox" data-disclosure="more" ${full ? 'open' : ''}>
+          <summary id="moreBtn">More · full stat table, item mods and searches</summary>
+          <div class="more-content">
           ${r.ignoring && r.ignoring.length ? `<div class="dim">Ignoring: ${R.esc(r.ignoring.join(', '))} <button class="link" id="ignoreChange">change</button></div>` : ''}
           ${!full ? r.notes.filter((n) => !/unidentified|two-handed/i.test(n) && !(it.slot === 'Flask' && /^Nothing saved/.test(n))).map((n) => `<div class="note">${R.esc(n)}</div>`).join('') : ''}
           ${(it.lines || []).some((l) => l.tier != null) ? `<div class="mods-tiers"><div class="dim small">Mods and tiers</div>${window.modsHtml(it.lines)}</div>` : ''}
@@ -194,10 +217,12 @@
             ${R.linksHtml(r.links)}
             ${opts.closable ? '<button class="link" id="settingsBtn">Settings</button>' : ''}
           </div>
-        </div>
+          </div>
+        </details>
       </div>`;
 
     const resize = () => opts.onResize && opts.onResize();
+    bindDisclosureState(el, disclosureState);
     const msgEl = () => el.querySelector('#findMsg');
     // a search's answer belongs to the item it was asked for: a redraw of the same item (Path of
     // Building answered, a setting changed) shows it again, working buttons and all; another item
@@ -285,14 +310,8 @@
     window.bindGearWhy(el);
     R.bindLinks(el);
     window.bindSell(el, r);
-    const mb = el.querySelector('#moreBtn');
-    if (mb) mb.addEventListener('click', () => {
-      const box = el.querySelector('#moreBox');
-      box.classList.toggle('hidden');
-      mb.textContent = box.classList.contains('hidden') ? 'More ▾' : 'Less ▴';
-      if (opts.onToggle) opts.onToggle(!box.classList.contains('hidden'));
-      resize();
-    });
+    const moreBox = el.querySelector('#moreBox');
+    if (moreBox) moreBox.addEventListener('toggle', () => { if (opts.onToggle) opts.onToggle(moreBox.open); resize(); });
     const cf = el.querySelector('#customFind');
     if (cf) cf.addEventListener('click', () => window.api.findUpgrade(ref));
     const lc = el.querySelector('#leagueChange');

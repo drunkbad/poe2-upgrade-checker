@@ -348,6 +348,14 @@
           <span class="k">Price only</span>
           <span class="v"><input id="priceHotkey" class="hotkey" readonly placeholder="click, then press keys" aria-label="Price only hotkey"><button id="priceHotkeySave">Save</button><button class="link" id="priceHotkeyOff" title="No price-only hotkey">Turn off</button></span>
           <span id="priceHotkeyMsg" class="note"></span>
+          <span class="k">Results window</span>
+          <span class="v"><input id="resultsHotkey" class="hotkey" readonly placeholder="click, then press keys" aria-label="Show or hide the results window"><button id="resultsHotkeySave">Save</button></span>
+          <span id="resultsHotkeyMsg" class="note"></span>
+        </div>
+        <details class="settings-disclosure">
+          <summary>More hotkeys · gear, search and filter tools</summary>
+          <div class="help">Set a key only for the extra tools you use.</div>
+          <div class="kv">
           <span class="k" title="Hover an item you wear (character screen, C) and press it: saved in its slot, no popup click">Save as equipped</span>
           <span class="v"><input id="equipHotkey" class="hotkey" readonly placeholder="Off: click to set" aria-label="Save as equipped hotkey"><button id="equipHotkeySave">Save</button><button class="link" id="equipHotkeyOff" title="No save-as-equipped hotkey">Turn off</button></span>
           <span id="equipHotkeyMsg" class="note"></span>
@@ -360,14 +368,16 @@
           <span class="k" title="Shows or hides the search string builder over the game: build a search for maps, waystones or any item">Search string builder</span>
           <span class="v"><input id="regexHotkey" class="hotkey" readonly placeholder="Off: click to set" aria-label="Search string builder hotkey"><button id="regexHotkeySave">Save</button><button class="link" id="regexHotkeyOff" title="No search string builder hotkey">Turn off</button></span>
           <span id="regexHotkeyMsg" class="note"></span>
-          <span class="k">Results window</span>
-          <span class="v"><input id="resultsHotkey" class="hotkey" readonly placeholder="click, then press keys" aria-label="Show or hide the results window"><button id="resultsHotkeySave">Save</button></span>
-          <span id="resultsHotkeyMsg" class="note"></span>
-        </div>
+          </div>
+        </details>
         <div class="help">Hover an item in game and press a hotkey; the app presses Ctrl+C for you (once per press). Use a key the game doesn&rsquo;t: F-keys work best (with WASD, D walks your character).</div>
         <div class="row"><label><input type="checkbox" id="watchClipboard"> Also check gear when I press Ctrl+C myself</label></div>
         <div class="row"><label title="When you check one of your saved items again and its mods changed (you crafted on it), it's saved as it is now. Matched by its base, item level and name (or its mods, for magic and normal items)."><input type="checkbox" id="autoUpdateGear"> Keep my saved gear up to date when I craft on it</label></div>
-        <div class="row"><label><input type="checkbox" id="advancedCopy"> Use advanced copy (Ctrl+Alt+C), which shows prefixes and suffixes</label></div>
+        <details class="settings-disclosure">
+          <summary>Advanced clipboard option</summary>
+          <div class="help">Use this only if you need item prefix and suffix information for crafting tools.</div>
+          <div class="row"><label><input type="checkbox" id="advancedCopy"> Use advanced copy (Ctrl+Alt+C), which shows prefixes and suffixes</label></div>
+        </details>
       </div>
       <div class="card-p">
         <h3>Trade site account <span class="dim small">optional</span></h3>
