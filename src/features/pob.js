@@ -99,6 +99,13 @@ module.exports = function (C) {
     const info = pobEngine().info() || {};
     return pobVerdict.dpsKey(info.stats) !== 'FullDPS';
   }
+  // perSetOn as it will be once your main skill pick is cleared: a pick turns Full DPS off, so read
+  // the saved build's own Full DPS flags instead of the stats of the build as it is now
+  function perSetDefault(set) {
+    if (tg() === 'poe1') return false;
+    if (set === 2) return true;
+    return !/<Skill\b[^>]*\bincludeInFullDPS="true"/.test(pobXml() || '');
+  }
   function pobOn() { return C.store.settings.usePob !== false && pobEngine().available() && !!pobXml(); }
   let pobSheetGen = 0; // bumped whenever build or gear changes, so the Character page recalculates
   function pobSync() { pobQueries.clear(); pobSheetGen++; if (pobOn()) pobEngine().setBuild(pobXml(), pobOverrides(), C.store.pobMain()); else if (pobEngine().available()) pobEngine().setBuild(null); } // no build: never keep the last character's
@@ -574,6 +581,7 @@ module.exports = function (C) {
     try { return await bestUniques(slot); } catch (err) { C.log('pob uniques: ' + err.message); return { ok: false, error: err.message }; } });
 
   return {
+    perSetOn, perSetDefault,
     gameCtx,
     tg,
     inGame,
