@@ -153,7 +153,8 @@ function parsePob(xml) {
     if (sm) { setTag = sm[1]; setXml = sm[2]; }
   }
   // a build on weapon set II: Path of Building calculates with that set, so it's your Weapon and Offhand
-  const swap = attr(setTag || itemsTag, 'useSecondWeaponSet') === 'true';
+  // (Path of Building 0.26 keeps the set as weaponSet="2"; older builds have useSecondWeaponSet)
+  const swap = attr(setTag || itemsTag, 'useSecondWeaponSet') === 'true' || attr(setTag || itemsTag, 'weaponSet') === '2';
   const SWAP = { 'Weapon 1': 'Weapon 1 Swap', 'Weapon 2': 'Weapon 2 Swap', 'Weapon 1 Swap': 'Weapon 1', 'Weapon 2 Swap': 'Weapon 2' };
   const slots = {};
   for (const m of setXml.matchAll(/<Slot\b[^>]*>/g)) {

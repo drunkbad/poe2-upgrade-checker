@@ -128,7 +128,7 @@ module.exports = function (C) {
     // otherwise better for your build by gear score
     const pobSlot = (() => {
       if (item.slot === 'Jewel') return 'Jewel'; // PoB picks the socket (pobJewelSocket)
-      // a saved item searches for its own slot (weapon set II has no Path of Building slot: gear score)
+      // a saved item searches for its own slot (weapon set II has no Path of Building search: gear score)
       const sl = WEAKEST_OF.includes(item.slot) ? (C.resolveSlotOf(item) || (SLOT_GROUPS[item.slot] || [])[0]) : (C.resolveSlotOf(item) || item.slot); return pobVerdict.SLOT_TO_POB[sl] ? sl : null;
     })();
     if (mode === 'upgrade' && C.pobOn() && pobSlot) mode = 'pob';

@@ -127,7 +127,9 @@ module.exports = function (C) {
     if (!fresh.length || !C.pobOn()) return;
     try {
       const t0 = Date.now();
-      const js = await C.pobJudge(fresh.map((x) => ({ item: x.item, slot: x.compare.targetSlot })));
+      // first pass: one skill per weapon (the verdict's), so the cards show as fast as before;
+      // fillSkills() adds the other skills after
+      const js = await C.pobJudge(fresh.map((x) => ({ item: x.item, slot: x.compare.targetSlot, skills: 1, mainOnly: true })));
       fresh.forEach((x, i) => {
         if (!js[i]) return;
         C.applyPob(x.compare, js[i]);
@@ -154,6 +156,37 @@ module.exports = function (C) {
       resultsHotkey: resultsHotkey || null,
       pobOn: C.pobOn(),
     }));
+  }
+
+  // second pass for weapons judged per weapon set: each listing's other skills (and the other set),
+  // one listing per request so an F2 press in between isn't kept waiting; the open window is
+  // updated as they come in, without losing its place
+  async function fillSkills(st) {
+    if (st.filling) return;
+    st.filling = true;
+    try {
+      let last = Date.now();
+      for (;;) {
+        const x = st.listings.find((l) => l.compare && l.compare.pob && l.compare.pob.skillsPending && !l.skillsTried);
+        // the results' own game only: you may have switched game (and character) meanwhile
+        if (!x || st !== resultsState || (st.r.game && st.r.game !== C.store.activeGame()) || !C.pobOn()) break;
+        x.skillsTried = true;
+        try {
+          const [j] = await C.pobJudge([{ item: x.item, slot: x.compare.targetSlot }]);
+          if (st !== resultsState || (st.r.game && st.r.game !== C.store.activeGame())) break;
+          if (j) {
+            C.applyPob(x.compare, j);
+            const dr = st.divineRate || C.store.settings.divineRate;
+            x.valuePerDiv = x.priceEx && j.score > 0 && dr > 0 ? (j.score / Math.max(x.priceEx, 1)) * dr : null;
+          } else x.compare.pob.skillsPending = false;
+        } catch (err) { x.compare.pob.skillsPending = false; C.log('pob: listing skills: ' + err.message); }
+        if (Date.now() - last > 1500) { last = Date.now(); sendUpdate(st); }
+      }
+      sendUpdate(st);
+    } finally { st.filling = false; }
+  }
+  function sendUpdate(st) {
+    if (st === resultsState && resultsWin && !resultsWin.isDestroyed() && !resultsWin.webContents.isLoading()) resultsWin.webContents.send('results:update', resultsPayload());
   }
 
   async function loadMoreListings(count, st = resultsState) {
@@ -221,6 +254,7 @@ module.exports = function (C) {
     if (resultsWin.webContents.isLoading()) resultsWin.webContents.once('did-finish-load', send); else send();
     bringUpResults();
     C.buildTrayMenu();
+    fillSkills(st).catch(() => {});
     return true;
   }
 
@@ -229,14 +263,16 @@ module.exports = function (C) {
     if (!resultsState) return null;
     if (resultsOtherGame()) return { ...resultsPayload(), error: `Switch back to ${C.G(resultsState.r.game).short} to load more of these.` };
     try { await loadMoreListings(10); } catch (err) { return { error: err.message || String(err) }; }
+    setTimeout(() => fillSkills(resultsState).catch(() => {}), 0);
     if (resultsState.ctx.mode === 'price') resultsState.ctx.priceSummary = C.priceSummary(resultsState.listings, resultsState.ctx.priceLeague, resultsState.ctx.priceLevel || 0, resultsState.ctx.priceCompare || null);
     return resultsPayload();
   });
   ipcMain.handle('results:rescore', async () => {
     if (!resultsState) return null;
     if (resultsOtherGame()) return resultsPayload(); // never judged against the other game's character
-    resultsState.listings = resultsState.listings.map((x) => scoreListing(x));
+    resultsState.listings = resultsState.listings.map((x) => { const y = scoreListing(x); delete y.skillsTried; return y; });
     await pobListings(resultsState.listings);
+    setTimeout(() => fillSkills(resultsState).catch(() => {}), 0);
     return resultsPayload();
   });
   ipcMain.on('results:hide', () => { if (resultsWin && !resultsWin.isDestroyed()) resultsWin.hide(); });

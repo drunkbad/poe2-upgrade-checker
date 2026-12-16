@@ -291,6 +291,8 @@ window.api.onResults((d) => {
   render();
   window.scrollTo(0, 0);
 });
+// the same search with more worked out (each weapon's other skills): keep the sort and the place
+if (window.api.onResultsUpdate) window.api.onResultsUpdate((d) => { if (!d || !data || d.url !== data.url) return; const y = window.scrollY; data = d; render(); window.scrollTo(0, y); });
 $('#sort').addEventListener('change', render);
 $('#onlyUp').addEventListener('change', render);
 // remembered in this window only (per computer): a convenience, not a setting

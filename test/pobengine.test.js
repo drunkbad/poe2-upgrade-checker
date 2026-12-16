@@ -211,3 +211,70 @@ test('PoB2: 20% quality raises an armour piece\'s energy shield', { skip: skip2,
   const [a, b] = await e2.evalItems([{ slot: 'Body Armour', text: body }, { slot: 'Body Armour', text: Q.withQuality(body) }]);
   assert.ok(b.after.EnergyShield > a.after.EnergyShield, `${a.after.EnergyShield} -> ${b.after.EnergyShield}`);
 });
+
+// A build with a trap on weapon set I (its trap skill usable with both sets) and daggers on set II
+// (Blade of Night locked to set II), not added up in Full DPS
+function twoSetBuild() {
+  const BP = require('../src/core/buildplanner');
+  const b = { name: 'Two sets', ascendancy: 'Shadow2', passives: [{ id: 'attack_speed2_' }], skills: [{ id: 'Metadata/Items/Gems/SkillGemConcussiveTrap' }] };
+  let { xml } = BP.toPob(BP.parse(JSON.stringify(b)), { level: 60 });
+  const gem = (id, name) => `<Gem gemId="Metadata/Items/Gems/${id}" nameSpec="${name}" level="15" quality="0" enabled="true"/>`;
+  xml = xml.replace(/<SkillSet id="1">[\s\S]*?<\/SkillSet>/, `<SkillSet id="1">
+    <Skill enabled="true" label="" mainActiveSkill="1" includeInFullDPS="false" set1="true" set2="true" set3="true">${gem('SkillGemConcussiveTrap', 'Concussive Trap')}</Skill>
+    <Skill enabled="true" label="" mainActiveSkill="1" includeInFullDPS="false" set1="false" set2="true" set3="true">${gem('SkillGemBladeOfNight', 'Blade of Night')}</Skill>
+  </SkillSet>`);
+  xml = xml.replace(/<ItemSet id="1"><\/ItemSet>/, `<Item id="1">Rarity: RARE
+Old Snare
+Refined Trap
+Item Level: 60
+Implicits: 0
+</Item><Item id="2">Rarity: RARE
+Old Fang
+Cinquedea
+Item Level: 60
+Implicits: 0
+Adds 3 to 6 Physical Damage
+</Item><ItemSet id="1" weaponSet="1"><Slot name="Weapon 1" itemId="1"/><Slot name="Weapon 1 Swap" itemId="2"/></ItemSet>`);
+  return xml;
+}
+const DAGGER = 'Item Class: Daggers\nRarity: Rare\nTest Fang\nCinquedea\n--------\nItem Level: 70\n--------\nAdds 15 to 30 Physical Damage\n18% increased Attack Speed\n+20% to Fire Resistance';
+
+test('PoB2: a weapon is judged for its weapon set, skill by skill', { skip: skip2, timeout: 180000 }, async () => {
+  const r = await e2.loadBuild(twoSetBuild());
+  assert.strictEqual(r.ok, true, r.error);
+  // set II: Blade of Night is the set's skill; the trap skill does more with set I, so it isn't
+  const [d] = await e2.evalItems([{ slot: 'Weapon 1 Swap', text: DAGGER, set: 2 }]);
+  assert.strictEqual(d.ok, true, d.error);
+  assert.strictEqual(d.set, 2);
+  assert.deepStrictEqual(d.skills.map((s) => s.name), ['Blade of Night']);
+  assert.ok(d.after.CombinedDPS > d.before.CombinedDPS, `${d.before.CombinedDPS} -> ${d.after.CombinedDPS}`);
+  assert.ok(d.after.FireResist > d.before.FireResist);
+  // set I: the trap skill, judged with set I held; a dagger in set I loses the trap
+  const [t] = await e2.evalItems([{ slot: 'Weapon 1', text: DAGGER, set: 1 }]);
+  assert.strictEqual(t.ok, true, t.error);
+  assert.strictEqual(t.skills[0].name, 'Concussive Trap');
+  // asked for one skill: one comes back
+  const [one] = await e2.evalItems([{ slot: 'Weapon 1 Swap', text: DAGGER, set: 2, skills: 1 }]);
+  assert.strictEqual(one.skills.length, 1);
+});
+
+test('PoB2: a build saved on weapon set II judges your set I as its set II', { skip: skip2, timeout: 180000 }, async () => {
+  const r = await e2.loadBuild(twoSetBuild().replace('<ItemSet id="1" weaponSet="1">', '<ItemSet id="1" weaponSet="2">'));
+  assert.strictEqual(r.ok, true, r.error);
+  // the app's Weapon (set 1) is the set the build uses: PoB's set II, with its daggers and Blade of Night
+  const [d] = await e2.evalItems([{ slot: 'Weapon 1', text: DAGGER, set: 1 }]);
+  assert.strictEqual(d.ok, true, d.error);
+  assert.strictEqual(d.pobSet, 2);
+  assert.deepStrictEqual(d.skills.map((s) => s.name), ['Blade of Night']);
+});
+
+test('PoB2: a two-hander judged per weapon set loses the offhand only in its "after"', { skip: skip2, timeout: 180000 }, async () => {
+  const xml = twoSetBuild().replace('</ItemSet>', '<Slot name="Weapon 2 Swap" itemId="3"/></ItemSet>')
+    .replace('<ItemSet id="1"', '<Item id="3">Rarity: RARE\nOld Wall\nSplintered Tower Shield\nItem Level: 60\nImplicits: 0\n+40% to Fire Resistance\n</Item><ItemSet id="1"');
+  const r = await e2.loadBuild(xml);
+  assert.strictEqual(r.ok, true, r.error);
+  const BOW = 'Item Class: Bows\nRarity: Rare\nTest Arc\nCrude Bow\n--------\nItem Level: 70\n--------\nAdds 5 to 9 Physical Damage';
+  const [b] = await e2.evalItems([{ slot: 'Weapon 1', text: BOW, set: 2 }]);
+  assert.strictEqual(b.ok, true, b.error);
+  assert.ok(b.before.FireResist > b.after.FireResist, `${b.before.FireResist} -> ${b.after.FireResist}`);
+});

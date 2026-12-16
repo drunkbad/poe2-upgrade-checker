@@ -142,6 +142,7 @@ contextBridge.exposeInMainWorld('api', {
   onUpdateChanged: (cb) => ipcRenderer.on('update:changed', () => cb()),
   // results window
   onResults: (cb) => ipcRenderer.on('results:data', (_e, d) => cb(d)),
+  onResultsUpdate: (cb) => ipcRenderer.on('results:update', (_e, d) => cb(d)),
   resultsMore: () => ipcRenderer.invoke('results:more'),
   resultsRescore: () => ipcRenderer.invoke('results:rescore'),
   copyText: (t) => ipcRenderer.send('clipboard:write', t),

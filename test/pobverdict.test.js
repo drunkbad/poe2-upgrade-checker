@@ -158,3 +158,14 @@ test('main skill list: a skill the build has twice is listed once, as its first 
   assert.strictEqual(list[1].main, undefined); // the input isn't changed
   assert.deepStrictEqual(V.uniqueSkills(null), []);
 });
+
+test('skillRows: each weapon-set skill with its damage change, the same number on both sides', () => {
+  const V = require('../src/core/pobverdict');
+  const rows = V.skillRows([
+    { name: 'Blade of Night', picked: true, before: { CombinedDPS: 900, TotalDPS: 2000 }, after: { CombinedDPS: 990, TotalDPS: 1000 } },
+    { name: 'Shadow Assault', before: { TotalDPS: 0 }, after: { TotalDPS: 50 } },
+    { name: 'Viper Strike', before: { CombinedDPS: 200 }, after: { CombinedDPS: 150 } },
+  ]);
+  assert.deepStrictEqual(rows.map((r) => [r.name, r.picked, r.pct]), [['Blade of Night', true, 10], ['Shadow Assault', false, 25], ['Viper Strike', false, -25]]);
+  assert.deepStrictEqual(V.skillRows(null), []);
+});
