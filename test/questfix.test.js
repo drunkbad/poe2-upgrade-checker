@@ -7,7 +7,7 @@ const Q = require('../src/core/questfix');
 
 const VENDOR = path.join(__dirname, '..', 'vendor', 'pob', 'src', 'Data', 'QuestRewards.lua');
 test('questfix: the list matches the bundled Path of Building', { skip: !fs.existsSync(VENDOR) }, () => {
-  const lua = fs.readFileSync(VENDOR, 'utf8');
+  const lua = fs.readFileSync(VENDOR, 'utf8').replace(/\r/g, ''); // Windows checkouts have CRLF line ends
   const got = [];
   for (const b of lua.match(/\{[^{}]*\}/g)) {
     const f = Object.fromEntries([...b.matchAll(/\["(\w+)"\] = "?([^",\n]*)"?/g)].map((m) => [m[1], m[2]]));
