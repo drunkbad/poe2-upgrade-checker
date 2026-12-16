@@ -235,3 +235,19 @@ body.cb .up { color: #4aa3ff; } body.cb .down { color: #ff9a3c; }
 #ignoreList td:first-child label { display: flex; gap: 8px; align-items: flex-start; }
 #ignoreList td:first-child input { margin: 3px 0 0; flex: none; }
 #ignoreList td { vertical-align: middle; }
+
+/* what to do with an item: one word under the verdict (EQUIP green, KEEP blue, CRAFT gold, SELL white,
+   VENDOR grey, CHECK amber), its reason after it */
+.action-pill-row { margin: 4px 0 2px; font-size: 14px; }
+.action-pill { display: inline-block; padding: 0 7px; border: 1px solid; font-weight: 700; letter-spacing: .03em; font-size: 13px; line-height: 1.6; }
+.act-equip { color: #7fd07f; border-color: #3f7a3f; background: rgba(63, 122, 63, .18); }
+.act-keep { color: #8fb8f2; border-color: #2f5f86; background: rgba(47, 95, 134, .18); }
+.act-craft { color: #e7b478; border-color: #7a5a2a; background: rgba(122, 90, 42, .18); }
+.act-sell { color: #f2efe8; border-color: #6a655c; background: rgba(242, 239, 232, .06); }
+.act-vendor { color: #8a857c; border-color: #3a3530; }
+.act-check { color: #e0a84a; border-color: #7a5a20; background: rgba(224, 168, 74, .12); }
+.action-also { margin-top: 2px; }
+/* colour-blind palette: EQUIP and KEEP apart by more than green and blue (the words say it too) */
+body.cb .act-equip { color: #8fc8f2; border-color: #2f5f86; background: rgba(47, 95, 134, .2); }
+body.cb .act-keep { color: #f2efe8; border-color: #8a857c; background: none; border-style: dashed; }
+body.cb .act-check { color: #ffb066; border-color: #8a5a20; }

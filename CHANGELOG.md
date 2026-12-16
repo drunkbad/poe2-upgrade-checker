@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- **What to do with an item, in one word.** Under the verdict, F2 now says **EQUIP**, **KEEP**, **CRAFT**, **SELL**, **VENDOR** or **CHECK**, each in its own colour, with the reason after it.
+  - EQUIP: an upgrade you can wear now. KEEP: an upgrade you can't wear yet (it names the level or attribute you're missing), or a risky one.
+  - CRAFT: a rare, uncorrupted base with open affixes that's within 10% of what you wear. It names the open slots, for example "1 open prefix, 2 open suffixes – try an Exalted Orb".
+  - SELL, VENDOR and CHECK work as before. An item you equip, keep or craft that's worth over a divine also says "also sells for about X div".
 - **Main skill choice says what it does for weapons.** The Character page's *As in Path of Building* option now reads *… · weapons: each set's best skill*. With no skill picked, weapons are judged on each weapon set's highest-damage skill, and everything else on your Path of Building main skill.
 
 ## 1.0.4 - 2026-12-15
