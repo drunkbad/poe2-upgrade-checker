@@ -212,4 +212,12 @@ function pobbinRawUrl(input) {
   return m ? `https://pobb.in/${m[1]}/raw` : null;
 }
 
-module.exports = { decodeCode, parsePob, convertItem, keepCopy, pobbinRawUrl, SLOT_MAP };
+// Path of Building's trade search generator hands back the bare query ({ filters, stats, status }),
+// the part a trade URL carries. The search endpoint wants it wrapped, best weighted score first, the
+// way PoB's own trader posts it (TradeQuery.lua). Already wrapped: returned as it is.
+function tradeBody(q) {
+  if (!q || typeof q !== 'object' || q.query) return q;
+  return { query: q, sort: { 'statgroup.0': 'desc' } };
+}
+
+module.exports = { decodeCode, parsePob, convertItem, keepCopy, pobbinRawUrl, tradeBody, SLOT_MAP };
