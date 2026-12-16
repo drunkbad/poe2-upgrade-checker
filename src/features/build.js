@@ -373,7 +373,10 @@ module.exports = function (C) {
       const info = await C.pobEngine().ensureLoaded();
       const list = await C.pobEngine().skills(true);
       const pick = C.store.pobMain();
-      const r = { ok: true, pick, missing: !!(pick && info && info.mainPickMissing), list: pobVerdict.uniqueSkills(list.map((c) => ({ name: c.name, slot: c.slot || null, default: !!c.default, main: !!c.main, dps: c.dps == null ? null : c.dps, minion: !!c.minion }))) };
+      // which weapon sets are judged on their own best skill when nothing is picked (none in PoE1;
+      // only set II for a Full DPS build)
+      const perSet = [1, 2].filter((n) => C.pobPerSetOn && C.pobPerSetOn(n));
+      const r = { ok: true, pick, perSet, missing: !!(pick && info && info.mainPickMissing), list: pobVerdict.uniqueSkills(list.map((c) => ({ name: c.name, slot: c.slot || null, default: !!c.default, main: !!c.main, dps: c.dps == null ? null : c.dps, minion: !!c.minion }))) };
       mainSkillCache.clear(); mainSkillCache.set(key, r);
       return r;
     } catch (err) { return { ok: false, error: err.message }; }

@@ -574,6 +574,7 @@ module.exports = function (C) {
     try { return await bestUniques(slot); } catch (err) { C.log('pob uniques: ' + err.message); return { ok: false, error: err.message }; } });
 
   return {
+    perSetOn,
     gameCtx,
     tg,
     inGame,
