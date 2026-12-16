@@ -145,7 +145,7 @@ module.exports = function (C) {
     return JSON.parse(JSON.stringify({
       title: ctx.title || 'Trade results', mode: ctx.mode, league: r.league, total: r.total, url: r.url,
       itemName: ctx.item && ctx.item.name, itemClass: ctx.item && ctx.item.itemClass,
-      note: ctx.note || null, noteKind: ctx.noteKind || null, priceSummary: ctx.priceSummary || null, focusId: ctx.focusId || null,
+      note: ctx.note || null, noteKind: ctx.noteKind || null, valueMode: !!ctx.valueMode, priceSummary: ctx.priceSummary || null, focusId: ctx.focusId || null,
       shown: listings.length, more: resultsState.next < r.ids.length,
       divineRate: resultsState.divineRate, chaosRate: r.game === 'poe2' ? C.chaosRate() : null, unit: C.G(r.game).baseShort, game: r.game || C.tg(), gameBeta: !!C.G(r.game).beta, gameShort: C.G(r.game).short,
       otherGame: r.game && r.game !== C.tg() ? `These are ${C.G(r.game).name} results, kept as they were. Press F2 in ${C.G(r.game).short} (or pick your ${C.G(r.game).short} character) to check them with that character again.` : null,
@@ -196,14 +196,36 @@ module.exports = function (C) {
     st.next += ids.length - (raw.failed || 0); // the ones not read are fetched again by the next "Load more"
     if (st.r.game && st.r.game !== C.store.activeGame()) throw new Error('you changed game'); // never judged against the other game's character
     const rates = st.rates;
+    const have = new Set(st.listings.map((x) => x.id)); // Best value's bands may have shown some already
+    let added = 0;
     for (const res of raw) {
+      if (have.has(res.id)) continue;
+      have.add(res.id); added++;
       const s = listingLib.summarise(res, st.ctx.item && st.ctx.item.itemClass, rates, C.G(st.r.game).base);
       s.pos = st.r.ids.indexOf(res.id) + 1; // where it sits on the trade site page
       if (s.item) C.rememberListing(s.item);
       st.listings.push(scoreListing(s));
     }
     // judge the new ones with Path of Building (one request for all of them)
-    if (raw.length) await pobListings(st.listings.slice(-raw.length));
+    if (added) await pobListings(st.listings.slice(-added));
+  }
+
+  // the first listings of one of Best value's cheaper searches, added to the results (judged as usual)
+  async function loadBand(band, st, count) {
+    const have = new Set(st.listings.map((x) => x.id));
+    const ids = band.r.ids.filter((id) => !have.has(id)).slice(0, count);
+    if (!ids.length) return;
+    const raw = await fetchListings(band.r.league || st.r.league, band.r.searchId, ids, st.r.game, { partial: true });
+    if (st.r.game && st.r.game !== C.store.activeGame()) throw new Error('you changed game');
+    const added = [];
+    for (const res of raw) {
+      if (have.has(res.id)) continue;
+      const s = listingLib.summarise(res, st.ctx.item && st.ctx.item.itemClass, st.rates, C.G(st.r.game).base);
+      s.pos = null; s.band = band.max; // not on the main search's page
+      if (s.item) C.rememberListing(s.item);
+      const y = scoreListing(s); st.listings.push(y); added.push(y); have.add(res.id);
+    }
+    if (added.length) await pobListings(added);
   }
 
   // Show the results window where you'll see it: a minimised one is restored (showInactive alone
@@ -240,6 +262,10 @@ module.exports = function (C) {
     pendingResults = st;
     try {
       await loadMoreListings(ctx.mode === 'price' ? 40 : 20, st); // a price needs more than one page
+      // Best value: the top of each cheaper price band too (listings already shown are skipped)
+      for (const band of ctx.bands || []) {
+        try { await loadBand(band, st, 20); } catch (err) { C.log(`results: the up-to-${band.max} band: ${err.message || err}`); }
+      }
     } catch (err) {
       if (r.game !== C.store.activeGame() || pendingResults !== st) return 'superseded';
       C.log('could not load listings, opening the browser instead: ' + (err.message || err));

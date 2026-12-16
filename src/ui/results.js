@@ -80,6 +80,8 @@ function sorted(list) {
     value: (a, b) => (lost(a) - lost(b)) || (valueRank(b) - valueRank(a)),
     price: (a, b) => ((a.priceEx != null ? a.priceEx : 1e15) - (b.priceEx != null ? b.priceEx : 1e15)),
     gear: (a, b) => ((b.gear && b.gear.score != null ? b.gear.score : -1) - (a.gear && a.gear.score != null ? a.gear.score : -1)),
+    // Best value: within 80% of the best upgrade, cheapest first (core/nearbest.js)
+    near: window.nearBest.comparator(list || []),
     site: () => 0,
   }[mode];
   // sellers you can buy from now come first (an offline seller can't answer a whisper)
@@ -311,7 +313,7 @@ window.api.onResults((d) => {
   applyColorblind();
   $('#moreMsg').textContent = '';
   // price checks read best cheapest-first; upgrade searches best-upgrade-first
-  $('#sort').value = data.mode === 'price' ? 'price' : data.resFirst ? 'res' : 'upgrade';
+  $('#sort').value = data.mode === 'price' ? 'price' : data.valueMode ? 'near' : data.resFirst ? 'res' : 'upgrade';
   render();
   window.scrollTo(0, 0);
 });
