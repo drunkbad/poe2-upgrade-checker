@@ -41,6 +41,11 @@ tr.unweighted td.stat { color: var(--ash); }
 td.w input { width: 58px; padding: 2px 4px; }
 td.imp { text-align: right; white-space: nowrap; min-width: 48px; font-variant-numeric: tabular-nums; }
 .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; align-items: center; }
+.decision-group { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--iron-lo); }
+.decision-heading { margin: 0 0 3px; color: var(--bronze-text); font: 600 13px/1.25 var(--f-carved); }
+.decision-changes .chgs { margin: 0; }
+.decision-price .ninja { margin-top: 0; }
+.decision-craft .craft { margin-top: 0; }
 
 /* ---------- settings pages ---------- */
 .sub { color: var(--ash); margin-bottom: 14px; }

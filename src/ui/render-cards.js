@@ -125,6 +125,23 @@
     const adv = window.keepSell && window.keepSell.advise(r);
     const advWord = adv && r.ninja && (adv.action === 'sell' || adv.action === 'vendor') ? (adv.action === 'sell' ? 'worth selling' : 'not worth selling') : null;
     const adviceBlock = advWord || (adv && adv.action === 'keep' && !adv.text) ? '' : window.adviceHtml(r);
+    const decisionRisks = r.pob
+      ? (r.pob.breaks || []).filter((b) => !/res (drops off|goes further under)|^(Minion damage|Damage) drops/.test(b))
+      : (r.risks || []).filter((risk) => !/res (drops below|goes further under) the cap/.test(risk));
+    const riskBlock = decisionRisks.length ? `<div class="risks">${window.ICON.warn} ${decisionRisks.map(R.esc).join(' · ')}</div>` : '';
+    const buildBlock = r.isEquipped ? '' : r.pob || r.pobPending || r.pobError
+      ? window.pobBlock(r.pob, { pending: r.pobPending, error: r.pobError, compact: !full, noBanner: true, noRisks: true, lossShown: true, flask: it.slot === 'Flask' })
+      : window.characterBlock(r.character, { compact: !full, risks: [], noBanner: true });
+    const impactContent = [window.atQualityHtml(r), gearLine, buildBlock].filter(Boolean).join('');
+    const impactBlock = impactContent ? `<div class="decision-group decision-impact"><h3 class="decision-heading">Build impact</h3>${impactContent}</div>` : '';
+    const changesBlock = top && !r.isEquipped
+      ? `<div class="decision-group decision-changes"><h3 class="decision-heading">Main changes</h3><div class="chgs">${top}</div></div>` : '';
+    const priceContent = `${r.ninja ? window.ninjaLine(r.ninja, advWord) : ''}${adviceBlock}${window.sellHtml(r)}`;
+    const hasPriceContent = !!(r.ninja || r.sellNote || advWord || (adv && (adv.action !== 'keep' || adv.text)));
+    const priceBlock = hasPriceContent
+      ? `<div class="decision-group decision-price"><h3 class="decision-heading">Price &amp; advice</h3>${priceContent}</div>`
+      : `${adviceBlock}${window.sellHtml(r)}`;
+    const craftBlock = craft ? `<div class="decision-group decision-craft"><h3 class="decision-heading">Crafting</h3>${craft}</div>` : '';
     el.innerHTML = `
       <div class="card ${lossRows.length || dmgLoss ? 'res-loss' : ''}">
         <div class="name ${R.esc(rarity)}">${R.esc(it.name || '')}</div>
@@ -141,20 +158,17 @@
         ${r.savePick ? `<div class="auto-saved small">Which one is it? Click <b>Set as …</b> below (both slots hold other items).</div>` : ''}
         ${r.autoSaved ? `<div class="auto-saved small" title="It's the item you have saved as your ${R.esc(r.autoSaved.slot)} (same base, item level${rarity === 'rare' || unique ? ' and name' : ' and mods'}), changed since. The verdict above is against your gear before this change.">✓ Saved as your ${R.esc(r.autoSaved.slot)}: it changed since you last saved it</div>` : ''}
         ${lossBanner}
-        ${window.atQualityHtml(r)}
-        ${r.ninja ? window.ninjaLine(r.ninja, advWord) : ''}
-        ${adviceBlock}
-        ${window.sellHtml(r)}
-        ${gearLine}
-        ${craft}
-        ${r.flaskNote ? `<div class="dim small">${R.esc(r.flaskNote)}</div>` : ''}${r.limitNote ? `<div class="dim small">${R.esc(r.limitNote)}</div>` : ''}
+        ${riskBlock}
         ${r.isEquipped ? `<div class="note">This is your equipped ${R.esc(r.targetSlot)}.</div>` : ''}
-        ${top && !r.isEquipped ? `<div class="chgs">${top}</div>` : ''}
         ${r.unjudged && !r.pobNudge && !r.pob ? `<div class="note">${R.esc(r.unjudged)}</div>` : ''}
         ${r.pobNudge && !r.isEquipped ? (r.game === 'poe1'
     ? '<div class="note">PoE1 items are judged by Path of Building: paste your <b>Path of Building Community</b> export on <b>My gear</b> (this character is your PoE1 one).</div>'
     : '<div class="dim small">For exact verdicts, paste your Path of Building export on <b>My gear</b>.</div>') : ''}
-        ${r.isEquipped ? '' : r.pob || r.pobPending || r.pobError ? window.pobBlock(r.pob, { pending: r.pobPending, error: r.pobError, compact: !full, noBanner: true, lossShown: true, flask: it.slot === 'Flask' }) : window.characterBlock(r.character, { compact: !full, risks: r.risks, noBanner: true })}
+        ${r.flaskNote ? `<div class="dim small">${R.esc(r.flaskNote)}</div>` : ''}${r.limitNote ? `<div class="dim small">${R.esc(r.limitNote)}</div>` : ''}
+        ${changesBlock}
+        ${impactBlock}
+        ${priceBlock}
+        ${craftBlock}
         ${r.notes.filter((n) => !/^Nothing saved/.test(n) || (!emptySlot && it.slot !== 'Flask')).filter((n) => full || /unidentified|two-handed|Two-handed/i.test(n)).map((n) => `<div class="note">${R.esc(n)}</div>`).join('')}
         ${emptySlot ? `<div class="actions">${R.equipButtons(r)}</div>` : r.isEquipped || it.slot === 'Flask' ? '' : `<div class="actions equip-row"><span class="dim small">Wearing it now?</span>${R.equipButtons(r, 'first')}</div>`}
         <div class="actions main-actions">${primary}</div>
