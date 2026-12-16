@@ -43,6 +43,6 @@ test('best value: each cheaper band is the same search with a lower highest pric
   const body = { query: { stats: [{ type: 'weight', value: { min: 12 }, filters: [] }], filters: {} } };
   const out = await pob.searchBands('L', body, { max: 20, currency: 'exalted' }, [2, 6.5], 'Gloves', 'k');
   assert.deepStrictEqual(sent.map((x) => [x.what, x.price.max, x.min]), [['pob Gloves up to 2', 2, 12], ['pob Gloves up to 6.5', 6.5, 12]]);
-  assert.deepStrictEqual(out.map((b) => [b.max, b.r.searchId]), [[6.5, 's2']]); // a failed band is skipped
+  assert.deepStrictEqual(out.map((b) => [b.max, b.r.searchId, b.body.query.filters.trade_filters.filters.price.max]), [[6.5, 's2', 6.5]]); // a failed band is skipped
   assert.strictEqual(body.query.filters.trade_filters, undefined); // the first search's body is left alone
 });

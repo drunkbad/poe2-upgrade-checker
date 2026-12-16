@@ -416,7 +416,7 @@ module.exports = function (C) {
         const br = await C.runSearch(league, bb, `pob ${slot} up to ${max}`, { maxWait: 15000 });
         if (!br || !br.ok) continue;
         const bt = await narrowWeighted(league, bb, br, slot, `${key}|band${max}`);
-        if (bt.r && bt.r.ok && bt.r.ids && bt.r.ids.length) out.push({ r: bt.r, max });
+        if (bt.r && bt.r.ok && bt.r.ids && bt.r.ids.length) out.push({ r: bt.r, max, body: bt.body });
       } catch (err) { C.log(`pob search: the up-to-${max} band failed: ${err.message || err}`); }
     }
     return out;
@@ -509,7 +509,11 @@ module.exports = function (C) {
       ctx.valueMode = true;
       // nothing at the full budget (e.g. a divine budget only matches divine-priced listings) but a
       // cheaper band found some: open with that band as the main search
-      if (!(r.total > 0) && ctx.bands.length) { const b = ctx.bands.pop(); r = b.r; }
+      if (!(r.total > 0) && ctx.bands.length) {
+        const b = ctx.bands.pop(); r = b.r;
+        // history and Save search keep the query that's shown
+        ctx.body = b.body; ctx.searchKey = C.searchKey(b.body);
+      }
       ctx.note += ` Best value: also searched up to ${bandMaxes.join(' and ')} ${budget.currency === 'divine' ? 'div' : budget.currency || ''}; listings within 80% of the best upgrade come first, cheapest first.`;
     }
     const res = await C.openIfAny(r, ctx);
