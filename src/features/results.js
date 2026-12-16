@@ -168,11 +168,12 @@ module.exports = function (C) {
       let last = Date.now();
       for (;;) {
         const x = st.listings.find((l) => l.compare && l.compare.pob && l.compare.pob.skillsPending && !l.skillsTried);
-        if (!x || st !== resultsState || !C.pobOn()) break;
+        // the results' own game only: you may have switched game (and character) meanwhile
+        if (!x || st !== resultsState || (st.r.game && st.r.game !== C.store.activeGame()) || !C.pobOn()) break;
         x.skillsTried = true;
         try {
           const [j] = await C.pobJudge([{ item: x.item, slot: x.compare.targetSlot }]);
-          if (st !== resultsState) break;
+          if (st !== resultsState || (st.r.game && st.r.game !== C.store.activeGame())) break;
           if (j) {
             C.applyPob(x.compare, j);
             const dr = st.divineRate || C.store.settings.divineRate;

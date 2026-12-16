@@ -267,3 +267,14 @@ test('PoB2: a build saved on weapon set II judges your set I as its set II', { s
   assert.strictEqual(d.pobSet, 2);
   assert.deepStrictEqual(d.skills.map((s) => s.name), ['Blade of Night']);
 });
+
+test('PoB2: a two-hander judged per weapon set loses the offhand only in its "after"', { skip: skip2, timeout: 180000 }, async () => {
+  const xml = twoSetBuild().replace('</ItemSet>', '<Slot name="Weapon 2 Swap" itemId="3"/></ItemSet>')
+    .replace('<ItemSet id="1"', '<Item id="3">Rarity: RARE\nOld Wall\nSplintered Tower Shield\nItem Level: 60\nImplicits: 0\n+40% to Fire Resistance\n</Item><ItemSet id="1"');
+  const r = await e2.loadBuild(xml);
+  assert.strictEqual(r.ok, true, r.error);
+  const BOW = 'Item Class: Bows\nRarity: Rare\nTest Arc\nCrude Bow\n--------\nItem Level: 70\n--------\nAdds 5 to 9 Physical Damage';
+  const [b] = await e2.evalItems([{ slot: 'Weapon 1', text: BOW, set: 2 }]);
+  assert.strictEqual(b.ok, true, b.error);
+  assert.ok(b.before.FireResist > b.after.FireResist, `${b.before.FireResist} -> ${b.after.FireResist}`);
+});

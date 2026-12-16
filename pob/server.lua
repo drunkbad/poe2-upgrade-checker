@@ -785,6 +785,12 @@ local function evalItems(items)
         local skills = setSkills(S, tonumber(it.skills) or 3)
         if #skills == 0 then return { ok = false, noSetSkills = true, error = "No skill in your build is used with weapon set " .. (tonumber(it.set) == 2 and "II" or "I") .. ", so Path of Building has nothing to judge it on" } end
         local ps = setSlot(slot, S)
+        -- each skill's "before": with your gear as it is (the offhand still held)
+        local befores = {}
+        for k, sk in ipairs(skills) do
+          local okb, b = pcall(calcFunc, { mainSocketGroup = sk.group, weaponSet = S })
+          befores[k] = okb and b or nil
+        end
         local off, offId
         if ps:match("^Weapon 1") then
           off = build.itemsTab.slots[(ps:gsub("^Weapon 1", "Weapon 2"))]
@@ -798,10 +804,10 @@ local function evalItems(items)
           end
         end
         local rows, first = {}, nil
-        for _, sk in ipairs(skills) do
-          local okb, b = pcall(calcFunc, { mainSocketGroup = sk.group, weaponSet = S })
+        for k, sk in ipairs(skills) do
+          local b = befores[k]
           local oka, a = pcall(calcFunc, { repSlotName = ps, repItem = item, mainSocketGroup = sk.group, weaponSet = S })
-          if okb and oka then
+          if b and oka then
             rows[#rows + 1] = { name = sk.name, picked = sk.picked, before = pick(b), after = pick(a) }
             if not first then first = { b = b, a = a } end
           end
