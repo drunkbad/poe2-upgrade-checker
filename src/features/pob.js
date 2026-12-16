@@ -115,6 +115,9 @@ module.exports = function (C) {
   // list: [{ item, slot }] -> a PoB verdict for each (or null)
   async function pobJudge(list) {
     if (!pobOn() || !list.length) return list.map(() => null);
+    // a weapon's requests depend on the loaded build (Full DPS or not: perSetOn): after a build or
+    // gear change the engine forgets it until it loads again, so load it before choosing
+    if (list.some((x) => x && x.item && WEAPON_SET[x.slot || x.item.slot])) { try { await pobEngine().ensureLoaded(); } catch (_) { /* evalItems says why */ } }
     const req = []; const idx = [];
     list.forEach((x, i) => {
       const text = x.item && (x.item.raw || x.item.listingText);
