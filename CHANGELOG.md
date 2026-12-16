@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Best value for my budget.** A new toggle on Find upgrades, next to *Skip corrupted items*. With it on, a Path of Building upgrade search also searches up to a tenth and a third of your highest price, has Path of Building judge those listings too, and opens the results sorted **Near-best, cheapest**: every listing within 80% of the best upgrade in your budget comes first, cheapest first. It takes longer (about 30 s) and needs a highest price. The new sort is also in the results window's Sort list.
+
 ## 1.0.5 - 2026-12-15
 - **The F2 popup reads like an item tooltip again.** No headed boxes ("Build impact", "Price & advice"): thin lines split the groups. EQUIP / KEEP / CRAFT is an unboxed coloured word under the verdict, centred. One main button; *What's it worth?*, *Price by chosen stats* and *Set as …* are links. Crafting, More and *Why this score?* are plain toggles, and CRAFT no longer repeats the open slots in the Crafting line. Check an item gets the same look.
 - **What to do with an item, in one word.** Under the verdict, F2 now says **EQUIP**, **KEEP**, **CRAFT**, **SELL**, **VENDOR** or **CHECK**, each in its own colour, with the reason after it.
