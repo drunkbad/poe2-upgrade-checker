@@ -36,3 +36,14 @@ test('questfix: a build with any quest on, a PoE1 build or a missing quest is le
   const short = build(68, Array(9).fill(false)).replace(/<Input[^>]*Lythara"\/>/, '');
   assert.strictEqual(Q.fix(short).on.length, 0);
 });
+
+test('questfix: each configuration set is fixed on its own', () => {
+  const one = build(68, Array(9).fill(false));
+  const set = one.match(/<ConfigSet[\s\S]*?<\/ConfigSet>/)[0];
+  const mixed = set.replace('id="1"', 'id="3"').replace('boolean="false"', 'boolean="true"');
+  const two = one.replace(set, `${set}\n${set.replace('id="1"', 'id="2"')}\n${mixed}`);
+  const r = Q.fix(two);
+  assert.strictEqual(r.on.length, 9);
+  const sets = r.xml.match(/<ConfigSet[\s\S]*?<\/ConfigSet>/g);
+  assert.deepStrictEqual(sets.map(onIn), [9, 9, 1]); // the set with one quest on is left as it was
+});

@@ -28,20 +28,26 @@ function fix(xml) {
   if (typeof xml !== 'string' || !/<PathOfBuilding2[\s>]/.test(xml)) return none;
   const lvl = Number(((xml.match(/<Build\b[^>]*\blevel="(\d+)"/) || [])[1]));
   if (!(lvl > 0)) return none;
-  const inputs = [...xml.matchAll(/<Input\b[^>]*\bname="(quest[^"]*)"[^>]*\/>/g)];
-  const byKey = new Map();
-  for (const m of inputs) {
-    const q = QUESTS.find((x) => x.key === unesc(m[1]));
-    if (q) byKey.set(q.key, m[0]);
-  }
-  // only the "all off" export: a build where you switched some off yourself is left as it is
-  if (byKey.size < QUESTS.length || [...byKey.values()].some((tag) => !/\bboolean="false"/.test(tag))) return none;
+  // each configuration set on its own (a build can have several; any of them can be the active one)
   const on = QUESTS.filter((q) => q.level <= lvl);
-  let out = xml;
-  for (const q of on) {
-    const tag = byKey.get(q.key);
-    out = out.replace(tag, tag.replace('boolean="false"', 'boolean="true"'));
-  }
+  let changed = false;
+  const fixSet = (block) => {
+    const byKey = new Map();
+    for (const m of block.matchAll(/<Input\b[^>]*\bname="(quest[^"]*)"[^>]*\/>/g)) {
+      const q = QUESTS.find((x) => x.key === unesc(m[1]));
+      if (q) byKey.set(q.key, m[0]);
+    }
+    // only the "all off" export: a set where you switched some off yourself is left as it is
+    if (byKey.size < QUESTS.length || [...byKey.values()].some((tag) => !/\bboolean="false"/.test(tag))) return block;
+    let out = block;
+    for (const q of on) { const tag = byKey.get(q.key); out = out.replace(tag, tag.replace('boolean="false"', 'boolean="true"')); }
+    if (on.length) changed = true;
+    return out;
+  };
+  const out = /<ConfigSet\b/.test(xml)
+    ? xml.replace(/<ConfigSet\b[\s\S]*?<\/ConfigSet>/g, fixSet)
+    : xml.replace(/<Config\b[\s\S]*?<\/Config>/, fixSet);
+  if (!changed) return none;
   return { xml: out, on };
 }
 
