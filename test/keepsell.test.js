@@ -77,6 +77,8 @@ test('actions: CRAFT for a close, open, uncorrupted rare base', () => {
   assert.deepStrictEqual([c.action, c.text], ['craft', '1 open prefix, 2 open suffixes – try an Exalted Orb']);
   assert.notStrictEqual(K.advise(base({ ...near, item: rare({ affixes: open(1, 2), corrupted: true }) })).action, 'craft');
   assert.notStrictEqual(K.advise(base({ ...near, item: rare({ affixes: open(0, 0) }) })).action, 'craft');
+  assert.notStrictEqual(K.advise(base({ ...near, item: rare({ affixes: open(1, 2), mirrored: true }) })).action, 'craft');
+  assert.notStrictEqual(K.advise(base({ ...near, item: rare({ affixes: open(1, 2), unmodifiable: true }) })).action, 'craft');
   assert.notStrictEqual(K.advise(base({ replacing: ['Old Grip'], pob: { dps: { pct: -15 } }, item: rare({ affixes: open(1, 0) }) })).action, 'craft');
   assert.notStrictEqual(K.advise(base({ ...near, item: { ...rare({ affixes: open(1, 0) }), rarity: 'Magic' } })).action, 'craft');
   // gear score: within 10% of yours

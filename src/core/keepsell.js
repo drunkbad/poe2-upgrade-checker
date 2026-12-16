@@ -54,7 +54,8 @@
   // (Path of Building's damage and effective HP, else the gear score) -> its open slots, or null
   function craftable(r) {
     const it = r.item || {};
-    if (String(it.rarity || '').toLowerCase() !== 'rare' || it.corrupted || it.unidentified) return null;
+    // mods that can't change: corrupted, mirrored, unmodifiable
+    if (String(it.rarity || '').toLowerCase() !== 'rare' || it.corrupted || it.mirrored || it.unmodifiable || it.unidentified) return null;
     const a = it.affixes;
     if (!a || !a.known || !(a.openPrefix > 0 || a.openSuffix > 0)) return null;
     if (r.isEquipped || !r.replacing || !r.replacing.length) return null;
