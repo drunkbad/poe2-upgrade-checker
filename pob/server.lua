@@ -234,10 +234,19 @@ local function makeItem(text)
   return nil
 end
 
--- a build set to weapon set II keeps its active weapons in PoB's "Weapon 1 Swap"/"Weapon 2 Swap" slots
-local function pobSlot(name)
+-- is the build set to weapon set II? (PoB2 0.26 keeps the set as a number; older builds and PoE1
+-- have the useSecondWeaponSet flag)
+local function onSecondSet()
   local set = build.itemsTab.activeItemSet
-  if name and name:match("^Weapon [12]$") and set and set.useSecondWeaponSet then return name .. " Swap" end
+  return set and (tonumber(set.weaponSet) == 2 or set.useSecondWeaponSet) and true or false
+end
+-- a build set to weapon set II keeps its active weapons in PoB's "Weapon 1 Swap"/"Weapon 2 Swap" slots
+-- (and the app's weapon set II, the one not in use, is then PoB's "Weapon 1"/"Weapon 2")
+local function pobSlot(name)
+  if name and onSecondSet() then
+    if name:match("^Weapon [12]$") then return name .. " Swap" end
+    if name:match("^Weapon [12] Swap$") then return (name:gsub(" Swap$", "")) end
+  end
   return name
 end
 
@@ -365,8 +374,7 @@ local function slotGems()
   for _, g in ipairs(build.skillsTab.socketGroupList or {}) do
     -- weapon swap: only the weapon set the build is using counts
     local swap = tostring(g.slot or ""):match(" Swap$") ~= nil
-    local set = build.itemsTab.activeItemSet
-    local second = set and set.useSecondWeaponSet
+    local second = onSecondSet()
     if g.slot and g.enabled ~= false and not g.source and (not tostring(g.slot):match("^Weapon") or swap == (second and true or false)) then
       local n = 0
       local col = { R = 0, G = 0, B = 0, W = 0 }
@@ -527,6 +535,7 @@ end
 
 -- The skills you can make the main one: each active skill of each enabled skill group, the weapons'
 -- default attacks too (Path of Building adds those as groups of their own). The main one is marked.
+local pickedMain -- the socket group you picked as the main skill in the app (setMain), if any
 local function skillName(s)
   local e = s and s.activeEffect
   return e and ((e.grantedEffect and e.grantedEffect.name) or (e.srcInstance and e.srcInstance.nameSpec)) or nil
@@ -579,6 +588,7 @@ local function setMain(pick)
   if not hit then for _, c in ipairs(list) do if c.name == pick.name then hit = c; break end end end
   if not hit then return false end
   for _, g in ipairs(build.skillsTab.socketGroupList or {}) do g.includeInFullDPS = false end
+  pickedMain = build.skillsTab.socketGroupList[hit.group]
   build.mainSocketGroup = hit.group
   build.skillsTab.socketGroupList[hit.group].mainActiveSkill = hit.skill
   build.buildFlag = true; runCallback("OnFrame")
@@ -655,6 +665,68 @@ local function offhandDropped(item, offItem)
   return ok and not fits
 end
 
+-- The skills each weapon set is used for, for judging a weapon in that set skill by skill.
+-- A skill counts for set S when it's switched on, usable with set S, not a weapon's default attack,
+-- deals damage there, and, when it's usable with both sets, deals more with set S than with the
+-- other ("its home set"). Skills under 5% of the set's best are left out (a Shroud's little hit).
+-- Best first, at most `max`; the skill you picked as the main one in the app goes first for its set.
+-- Damage is the number the verdicts read (combined DPS, else total; minions' when they deal more),
+-- each worked out with that skill as the main one and that set held, set passives included.
+local setSkillCache = {}
+local function dmgOf(o)
+  if not o then return 0 end
+  local own = num(o.CombinedDPS) or num(o.TotalDPS) or 0
+  local m = o.Minion or {}
+  local minion = num(m.CombinedDPS) or num(m.TotalDPS) or 0
+  return math.max(own, minion)
+end
+local function setSkills(S, max)
+  local key = tostring(build.outputRevision or "") .. "|" .. S
+  local all = setSkillCache[key]
+  if not all then
+    setSkillCache = {}
+    all = {}
+    local calcFunc = build.calcsTab:GetMiscCalculator()
+    local list = build.skillsTab.socketGroupList or {}
+    local count = build.itemsTab:GetWeaponSetCount() or 2
+    for i, g in ipairs(list) do
+      if g.enabled ~= false and g["set" .. S] ~= false and not (g.source == "Default Attack" or g.ucDefault) then
+        local okS, oS = pcall(calcFunc, { mainSocketGroup = i, weaponSet = S })
+        local d = okS and dmgOf(oS) or 0
+        local home = d > 0
+        if home then
+          for T = 1, count do
+            if T ~= S and g["set" .. T] ~= false then
+              local okT, oT = pcall(calcFunc, { mainSocketGroup = i, weaponSet = T })
+              if okT and dmgOf(oT) > d then home = false; break end
+            end
+          end
+        end
+        if home then
+          local name = skillName((g.displaySkillList or {})[g.mainActiveSkill or 1]) or (g.displayLabel or g.label)
+          all[#all + 1] = { group = i, name = name, dps = d, picked = (g == pickedMain) or nil, before = pick(oS) }
+        end
+      end
+    end
+    table.sort(all, function(a, b) if (a.picked or false) ~= (b.picked or false) then return a.picked or false end return a.dps > b.dps end)
+    local top = 0
+    for _, x in ipairs(all) do top = math.max(top, x.dps) end
+    local kept = {}
+    for _, x in ipairs(all) do if x.picked or x.dps >= top * 0.05 then kept[#kept + 1] = x end end
+    all = kept
+    setSkillCache[key] = all
+  end
+  local out = {}
+  for k = 1, math.min(#all, max or 3) do out[k] = all[k] end
+  return out
+end
+-- PoB's slot for a weapon slot in set S ("Weapon 1" -> "Weapon 1 Swap" for set II)
+local function setSlot(name, S)
+  local bare = tostring(name or ""):gsub(" Swap$", "")
+  if S == 2 then return bare .. " Swap" end
+  return bare
+end
+
 local function evalItems(items)
   local calcFunc, base = build.calcsTab:GetMiscCalculator()
   local res = {}
@@ -702,6 +774,40 @@ local function evalItems(items)
         if #multi == 0 then return { ok = false, error = "Path of Building has no flask slot this fits" } end
         return { ok = true, slot = slot, before = pick(base), multi = multi, flask = nf(item),
           base = item.baseName, type = item.base and item.base.type, sub = item.base and item.base.subType }
+      end
+      -- a weapon judged for one weapon set, skill by skill (see setSkills): the item goes in that
+      -- set's slot, and each of the set's skills is worked out before and after with that set held
+      -- it.set: 1 = the set your build uses, 2 = the other one (the app's Weapon 2 / Offhand 2)
+      local S = tonumber(it.set)
+      if (S == 1 or S == 2) and slot:match("^Weapon [12]") then
+        if onSecondSet() then S = 3 - S end
+        local skills = setSkills(S, tonumber(it.skills) or 3)
+        if #skills == 0 then return { ok = false, noSetSkills = true, error = "No skill in your build is used with weapon set " .. (tonumber(it.set) == 2 and "II" or "I") } end
+        local ps = setSlot(slot, S)
+        local off, offId
+        if ps:match("^Weapon 1") then
+          off = build.itemsTab.slots[(ps:gsub("^Weapon 1", "Weapon 2"))]
+          local offItem = off and off.selItemId and build.itemsTab.items[off.selItemId]
+          if offItem and offhandDropped(item, offItem) then offId = off.selItemId; off.selItemId = 0 else off = nil end
+        else
+          local main = build.itemsTab.slots[(ps:gsub("^Weapon 2", "Weapon 1"))]
+          local mainItem = main and main.selItemId and build.itemsTab.items[main.selItemId]
+          if mainItem and offhandDropped(mainItem, item) then
+            return { ok = false, twoHanded = true, error = "You can't use this with your two-handed weapon (" .. (mainItem.title or mainItem.name or mainItem.baseName or "your weapon") .. ")" }
+          end
+        end
+        local rows, first = {}, nil
+        for _, sk in ipairs(skills) do
+          local okb, b = pcall(calcFunc, { mainSocketGroup = sk.group, weaponSet = S })
+          local oka, a = pcall(calcFunc, { repSlotName = ps, repItem = item, mainSocketGroup = sk.group, weaponSet = S })
+          if okb and oka then
+            rows[#rows + 1] = { name = sk.name, picked = sk.picked, before = pick(b), after = pick(a) }
+            if not first then first = { b = b, a = a } end
+          end
+        end
+        if off then off.selItemId = offId end
+        if not first then return { ok = false, error = "Path of Building couldn't work out your weapon set " .. (S == 2 and "II" or "I") .. " skills" } end
+        return { ok = true, slot = slot, set = tonumber(it.set), pobSet = S, before = rows[1].before, after = rows[1].after, lines = compareLines(first.b, first.a), skills = rows }
       end
       local pslot = pobSlot(slot)
       -- a two-hander takes the place of your offhand too: it's emptied for the calculation
@@ -924,6 +1030,9 @@ while true do
   local id = req and req.id
   if type(req) ~= "table" then req = {} end
   local ok, res = pcall(function()
+    -- a new build, gear or main skill: the skills each weapon set is used for are worked out again
+    if HEAVY[req.cmd] then setSkillCache = {} end
+    if req.cmd == "load" then pickedMain = nil end
     if req.cmd == "load" then
       local xml = tostring(req.xml or "")
       local root = GAME == "poe1" and "PathOfBuilding" or "PathOfBuilding2"

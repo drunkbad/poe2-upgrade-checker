@@ -107,9 +107,13 @@
     // resistance losses get their own banner, above everything else
     const lossBanner = opts.noBanner ? '' : window.resLossBanner(p.resLoss) + window.dmgLossBanner(p.dmgLoss);
     const capLine = p.resCapped && p.resCapped.length ? `<div class="res-cap">✓ Caps your ${R.esc(p.resCapped.join(' and ').toLowerCase())} resistance</div>` : '';
+    // a weapon judged per weapon set: each of that set's skills, and the other set in one line
+    const setName = (n) => (n === 2 ? 'set II' : 'set I');
+    const skillLine = p.skills && (p.skills.length > 1 || p.skillsPending || p.otherSet) ? `<div class="pob-skills" title="Path of Building worked out each skill you use with weapon ${setName(p.set)}, with that set held (its passives too). The first one decides the verdict${p.skills[0] && p.skills[0].picked ? ': it\'s the main skill you picked' : ': it deals the most damage'}.">
+      <span class="dim">Weapon ${setName(p.set)}:</span> ${p.skills.map((k) => `${R.esc(k.name)} ${pc(k.pct)}`).join(' · ')}${p.skillsPending ? ' <span class="spinner" title="Working out the other skills…"></span>' : ''}${p.otherSet && p.otherSet.pct != null ? `<span class="dim"> · In ${setName(p.otherSet.set)}: ${R.esc(p.otherSet.skill)}</span> ${pc(p.otherSet.pct)}` : ''}</div>` : '';
     const other = (p.breaks || []).filter((b) => !/res (drops off|goes further under)|^(Minion damage|Damage) drops/.test(b));
     const risk = other.length ? `<div class="risks">${window.ICON.warn} ${other.map(R.esc).join(' · ')}</div>` : '';
-    return `${lossBanner}${capLine}${head ? `<div class="pob">${head}</div>` : ''}${risk}${parts.length ? `<div class="charch">${opts.compact ? parts.slice(0, 5).join('') : parts.join('')}</div>` : ''}${window.pobLinesBlock(p, opts)}`;
+    return `${lossBanner}${capLine}${head ? `<div class="pob">${head}</div>` : ''}${skillLine}${risk}${parts.length ? `<div class="charch">${opts.compact ? parts.slice(0, 5).join('') : parts.join('')}</div>` : ''}${window.pobLinesBlock(p, opts)}`;
   };
 
   // Path of Building's own comparison, as its item tooltip lists it ("+1,234.5 Hit DPS (+3.2%)"):

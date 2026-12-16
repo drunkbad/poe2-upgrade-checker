@@ -78,12 +78,25 @@ module.exports = function (C) {
   }
   function pobOverrides() {
     const out = [];
-    for (const [slot, pobSlot] of Object.entries(pobVerdict.SLOT_TO_POB)) {
+    for (const [slot, pobSlot] of Object.entries({ ...pobVerdict.SLOT_TO_POB, ...(tg() === 'poe1' ? {} : SET2_TO_POB) })) {
       const it = C.store.equipped[slot];
       const text = it && !it.fromPob ? itemText(it) : null;
       if (text) out.push({ slot: pobSlot, text });
     }
     return out;
+  }
+  // weapon sets: the app's Weapon / Offhand are the set your build uses, Weapon 2 / Offhand 2 the other
+  const WEAPON_SET = { Weapon: 1, Offhand: 1, 'Weapon 2': 2, 'Offhand 2': 2 };
+  const OTHER_SET = { Weapon: 'Weapon 2', Offhand: 'Offhand 2', 'Weapon 2': 'Weapon', 'Offhand 2': 'Offhand' };
+  const SET2_TO_POB = { 'Weapon 2': 'Weapon 1 Swap', 'Offhand 2': 'Weapon 2 Swap' };
+  const pobSlotFor = (slot) => pobVerdict.SLOT_TO_POB[slot] || SET2_TO_POB[slot] || null;
+  // judge a weapon skill by skill for its set? Not in PoE1, and a build that adds skills up in PoB's
+  // Full DPS keeps that one number for the set it uses
+  function perSetOn(set) {
+    if (tg() === 'poe1') return false;
+    if (set === 2) return true;
+    const info = pobEngine().info() || {};
+    return pobVerdict.dpsKey(info.stats) !== 'FullDPS';
   }
   function pobOn() { return C.store.settings.usePob !== false && pobEngine().available() && !!pobXml(); }
   let pobSheetGen = 0; // bumped whenever build or gear changes, so the Character page recalculates
@@ -113,7 +126,17 @@ module.exports = function (C) {
       // dual wielding: a one-hand weapon is also tried in place of the weapon in your other hand
       if (x.item.slot === 'Weapon' && !x.item.twoHanded && !x.slot) {
         const off = C.store.equipped.Offhand;
-        if (off && !off.twoHanded && require('../core/slots').slotForClass(off.itemClass) === 'Weapon') { req.push({ slot: 'Weapon 2', text }); idx.push([i, 'Offhand']); }
+        if (off && !off.twoHanded && require('../core/slots').slotForClass(off.itemClass) === 'Weapon') { req.push({ slot: 'Weapon 2', text, ...(perSetOn(1) ? { set: 1, skills: x.skills || 3 } : {}) }); idx.push([i, 'Offhand']); }
+      }
+      // a weapon or offhand: judged for the weapon set it's compared with, skill by skill (each of
+      // that set's skills, worked out with that set held), and for the other set in one line
+      const target = x.slot || x.item.slot;
+      if (WEAPON_SET[target] && perSetOn(WEAPON_SET[target])) {
+        const set = WEAPON_SET[target];
+        req.push({ slot: pobSlotFor(target), text, set, skills: x.skills || 3 }); idx.push([i, target]);
+        const other = OTHER_SET[target];
+        if (!x.mainOnly && perSetOn(WEAPON_SET[other])) { req.push({ slot: pobSlotFor(other), text, set: WEAPON_SET[other], skills: 1 }); idx.push([i, other, 'other']); }
+        return;
       }
       const group = x.item.slot && SLOT_GROUPS[x.item.slot];
       const slots = group && group.every((g) => pobVerdict.SLOT_TO_POB[g]) ? group : [x.slot || x.item.slot];
@@ -121,9 +144,23 @@ module.exports = function (C) {
     });
     const per = list.map(() => []);
     const errs = list.map(() => null);
+    const others = list.map(() => null);
     if (req.length) {
       const res = await pobEngine().evalItems(req);
+      // set I with no skill of its own (all your skills are used with both sets): judged as before,
+      // on your main skill
+      const again = [];
+      res.forEach((r, k) => { if (r && !r.ok && r.noSetSkills && req[k].set === 1 && idx[k][2] !== 'other') again.push(k); });
+      if (again.length) {
+        const res2 = await pobEngine().evalItems(again.map((k) => ({ slot: req[k].slot, text: req[k].text })));
+        again.forEach((k, n) => { res[k] = res2[n]; });
+      }
       res.forEach((r, k) => {
+        if (idx[k][2] === 'other') {
+          // the other weapon set: only how its best skill changes
+          if (r && r.ok && r.skills && r.skills.length) { const s0 = pobVerdict.skillRows(r.skills)[0]; others[idx[k][0]] = { slot: idx[k][1], set: r.set, skill: s0.name, pct: s0.pct }; }
+          return;
+        }
         if (!r || !r.ok) { if (r && r.error && !errs[idx[k][0]]) errs[idx[k][0]] = String(r.error); return; }
         if (r.multi && idx[k][1] === 'Flask') {
           for (const m of flaskSlots(r)) {
@@ -164,10 +201,16 @@ module.exports = function (C) {
         }
         const j = pobVerdict.judge(r.before, r.after, pobWeights());
         // Path of Building's own list of what changes (its item tooltip's lines), shown under the verdict
-        if (j) { j.slot = idx[k][1]; if (r.lines) j.lines = r.lines; gearBreaks(j, list[idx[k][0]].item, req[k].slot); per[idx[k][0]].push(j); }
+        if (j) {
+          j.slot = idx[k][1]; if (r.lines) j.lines = r.lines;
+          // judged per weapon set: the badge follows the set's first skill (your pick, else its best)
+          if (r.skills) { j.set = r.set; j.skills = pobVerdict.skillRows(r.skills); j.skill = j.skills[0] && j.skills[0].name; if (list[idx[k][0]].mainOnly) j.skillsPending = true; }
+          gearBreaks(j, list[idx[k][0]].item, req[k].slot); per[idx[k][0]].push(j);
+        }
       });
     }
     const out = per.map((arr) => pobVerdict.best(arr));
+    out.forEach((j, i) => { if (j && others[i]) j.otherSet = others[i]; });
     out.errors = errs; // why PoB couldn't judge an item, when it said
     return out;
   }
@@ -246,8 +289,8 @@ module.exports = function (C) {
   function pobCanJudge(item, slot) {
     if (!item) return false;
     if (item.unidentified) return false; // its mods are hidden: any verdict would only be about the base
-    // weapon set II: the app doesn't give Path of Building that set, so it's judged by gear score
-    if (slot === 'Weapon 2' || slot === 'Offhand 2') return false;
+    // weapon set II: judged with that set held (PoE2); PoE1's weapon swap stays on gear score
+    if (slot === 'Weapon 2' || slot === 'Offhand 2') return tg() !== 'poe1';
     if (tg() === 'poe1' && (isClusterJewel(item) || isTimelessJewel(item))) return false;
     if (item.slot === 'Flask') return tg() === 'poe1';
     if (item.slot === 'Jewel' || /^Jewel \d+$/.test(slot || '')) return true;

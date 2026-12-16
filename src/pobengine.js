@@ -193,7 +193,9 @@ function createEngine({ log = () => {}, appPath, resourcesPath, packaged, game =
 
   async function evalItems(items) {
     if (!buildXml) throw new Error('No Path of Building build loaded.');
-    const r = await request({ cmd: 'eval', items }, 30000 + items.length * 3000);
+    // a weapon judged per weapon set costs two calculations per skill, and the first one also ranks the set's skills
+    const cost = items.reduce((k, x) => k + (x && x.set ? 3000 * (1 + 2 * (Number(x.skills) || 3)) : 3000), 0) + (items.some((x) => x && x.set) ? 60000 : 0);
+    const r = await request({ cmd: 'eval', items }, 30000 + cost);
     if (!r.ok) throw new Error(r.error || 'Path of Building could not compare the items.');
     return r.results;
   }

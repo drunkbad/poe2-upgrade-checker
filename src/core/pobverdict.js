@@ -161,4 +161,17 @@ function uniqueSkills(list) {
   return out;
 }
 
-module.exports = { hasCI, judge, best, dpsOf, dpsKey, uniqueSkills, SLOT_TO_POB, DEFAULT_PRIORITIES, RES_POINT, DMG_LOSS, MS_LOSS, MS_POINT };
+// A weapon judged per weapon set (pob/server.lua setSkills): each of the set's skills with its damage
+// before and after, the same number on both sides. rows: [{ name, picked, before, after }]
+function skillRows(rows) {
+  return (rows || []).map((r) => {
+    const kb = dpsKey(r.before);
+    const key = dpsOf(r.before, kb) > 0 ? kb : dpsKey(r.after);
+    const from = dpsOf(r.before, key); const to = dpsOf(r.after, key);
+    let p = pct(from, to);
+    if (!(from > 0) && to > 0) p = 25;
+    return { name: r.name, picked: !!r.picked, from, to, pct: p == null ? null : Math.round(p * 10) / 10 };
+  });
+}
+
+module.exports = { skillRows, hasCI, judge, best, dpsOf, dpsKey, uniqueSkills, SLOT_TO_POB, DEFAULT_PRIORITIES, RES_POINT, DMG_LOSS, MS_LOSS, MS_POINT };
