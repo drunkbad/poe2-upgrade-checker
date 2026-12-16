@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Hide offline sellers.** A new filter in the trade results window hides listings from sellers who are offline. Instant buyout listings stay, since you can buy those any time. The setting is remembered.
+
 ## 1.0.5 - 2026-12-15
 - **The F2 popup reads like an item tooltip again.** No headed boxes ("Build impact", "Price & advice"): thin lines split the groups. EQUIP / KEEP / CRAFT is an unboxed coloured word under the verdict, centred. One main button; *What's it worth?*, *Price by chosen stats* and *Set as …* are links. Crafting, More and *Why this score?* are plain toggles, and CRAFT no longer repeats the open slots in the Crafting line. Check an item gets the same look.
 - **What to do with an item, in one word.** Under the verdict, F2 now says **EQUIP**, **KEEP**, **CRAFT**, **SELL**, **VENDOR** or **CHECK**, each in its own colour, with the reason after it.
