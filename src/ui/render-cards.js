@@ -200,6 +200,7 @@
         ${r.league ? `<div class="dim small league-line">League: <b>${R.esc(r.league)}</b> · <button class="link" id="leagueChange" title="Searches and prices use this league (each game has its own)">change</button></div>` : ''}
         <div class="price-pick hidden" id="pricePickBox"></div>
         <div class="note" id="findMsg"></div>
+        ${window.weaponDpsHtml(r)}
         <details class="more-box decision-disclosure" id="moreBox" data-disclosure="more" ${full ? 'open' : ''}>
           <summary id="moreBtn" title="Full stat table, item mods and more searches">More · stats, mods, searches</summary>
           <div class="more-content">
