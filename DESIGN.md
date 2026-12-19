@@ -13,8 +13,8 @@ All of it lives in [`src/ui/css/`](src/ui/css) (base.css first, then windows, pa
 | `--void` | `#0e0c0a` | Page background |
 | `--abyss` | `#0a0908` | Panel fill (popups: `rgba(8, 6, 5, .94-.95)`) |
 | `--iron` / `--iron-hi` / `--iron-lo` | `#2a2118` / `#4a3c2c` / `#1f1913` | Lines: inner frame / panel edge and buttons / row rules |
-| `--bronze-text` | `#aa9e82` | The games' currency tan: table headers, group headings, side navigation |
-| `--gold` / `--gold-hi` | `#e7b478` / `#f3e6c4` | The games' title colour: page and card headings, the selected page / light text on the main action |
+| `--bronze-text` | `#aa9e82` | The games' currency tan: prices and game-specific labels |
+| `--gold` / `--gold-hi` | `#e7b478` / `#f3e6c4` | The games' title colour: selected page and primary actions |
 | `--stone` | `#c8c8c8` | Body text (the games' normal item colour) |
 | `--bone` | `#f2efe8` | Values and strong text (white in game) |
 | `--ash` | `#8a857c` | Labels and secondary text (the games' grey, a little lighter for contrast) |
@@ -61,3 +61,9 @@ Popup headers are tinted by rarity: rare `#3a3216`, unique `#3a2412`, magic `#23
 5. Verdicts are words first, numbers second.
 6. Text is at least 4.5:1 against its background (labels included).
 7. No GGG logos, art or fonts.
+
+## My gear workbench
+
+- The equipped item list leads; build import and secondary setup tools sit in a narrower side column.
+- Each item row has one visible primary action, **Find upgrades**. Custom search and clearing an item are in that row's **More** menu.
+- A thin rarity-coloured rule identifies item rows. Keep rarity and mod colours semantic; keep general panel rules and table headings quiet.

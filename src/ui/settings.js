@@ -128,11 +128,15 @@ function renderSlots() {
     return `<tr class="slotrow"><td>${esc(s)}</td><td>${gcell}</td>
       <td class="item-cell">${it ? `<b class="rar-${esc(String(it.rarity || '').toLowerCase())}">${esc(it.name)}</b> <span class="dim">${esc(it.baseType !== it.name ? it.baseType : '')}</span>${it.fromPob ? ' <span class="dim small">· from PoB</span>' : ''}<div class="dim mods-line" title="${esc(summary(it))}">${esc(summary(it).replace(/\(-?\d+(?:\.\d+)?-\d+(?:\.\d+)?\)/g, ''))}</div>`
         : '<span class="empty">not set</span>'}</td>
-      <td class="nowrap">${it ? `<button data-quick="${esc(s)}">Find upgrades</button>
-        <button class="link" data-custom="${esc(s)}">Custom…</button>
-        <button class="link" data-clear="${esc(s)}" title="Forget the item saved for this slot">Clear</button>` : ''}</td></tr>`;
+      <td class="slot-actions-cell">${it ? `<div class="slot-actions">
+        <button class="primary slot-find" data-quick="${esc(s)}">Find upgrades</button>
+        <details class="slot-more"><summary aria-label="More actions for ${esc(s)}">More</summary>
+          <div class="slot-more-menu"><button class="link" data-custom="${esc(s)}">Custom search…</button>
+            <button class="link" data-clear="${esc(s)}" title="Forget the item saved for this slot">Clear item</button></div>
+        </details>
+      </div>` : ''}</td></tr>`;
   };
-  $('#slots').innerHTML = `<tr><th>Slot</th><th>${state.game === 'poe1' ? '' : 'Gear score'}</th><th>Item</th><th></th></tr>` + main.map(row).join('')
+  $('#slots').innerHTML = `<tr><th>Slot</th><th>${state.game === 'poe1' ? '' : 'Gear score'}</th><th>Item</th><th class="actions-head">Actions</th></tr>` + main.map(row).join('')
     + `<tr><td colspan="4"><button class="link" id="extraToggle">${extraOpen ? '▾' : '▸'} ${state && state.game === 'poe1' ? 'Weapon swap, flasks &amp; jewels' : 'Weapon swap, flasks, charms &amp; jewels'} (${showExtras.length} saved)</button></td></tr>`
     + (extraOpen ? extras.map(row).join('') : '')
     + '<tr><td colspan="4" class="note" id="gearMsg"></td></tr>';
