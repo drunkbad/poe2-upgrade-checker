@@ -37,11 +37,56 @@ body.app { display: grid; grid-template-columns: 224px minmax(0, 1fr); height: 1
 @media (min-width: 1180px) {
   .grid.g-2 { grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); }
   .grid.g-2.g-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .grid.g-2.gear-workbench { grid-template-columns: minmax(0, 1.9fr) minmax(320px, .85fr); gap: 0 22px; }
 }
 @media (min-width: 1900px) { .grid.g-2 { grid-template-columns: minmax(0, 1.8fr) minmax(420px, 1fr); } }
 .grid.g-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 18px; }
 .gear-summary { border: none; background: none; padding: 0 0 10px; margin: 0 0 6px; border-bottom: 1px solid var(--iron-lo); border-radius: 0; }
 .gear-summary:empty { display: none; }
+.gear-workbench > .col:first-child > .card-p { padding: 10px 14px 12px; }
+.gear-workbench > .side-col { border-left: 1px solid var(--iron-lo); padding-left: 18px; }
+.gear-workbench > .side-col .card-p { padding: 13px 14px; margin-bottom: 12px; }
+.gear-workbench > .side-col .help { font-size: 13.5px; }
+.gear-workbench .gear-summary .gear { gap: 8px; }
+.gear-workbench .gear-summary > div:last-child { color: var(--ash); font-size: 13.5px; }
+.gear-workbench .gear-summary > div:last-child > button { color: var(--stone); }
+.gear-workbench .gear-summary > div:last-child > button:hover { color: var(--bone); }
+.gear-workbench table.list { table-layout: fixed; }
+.gear-workbench table.list th:first-child, .gear-workbench table.list td:first-child { width: 104px; }
+.gear-workbench table.list th:nth-child(2), .gear-workbench table.list td:nth-child(2) { width: 82px; }
+.gear-workbench table.list th:last-of-type, .gear-workbench table.list td:last-child { width: 172px; }
+.gear-workbench table.list .actions-head { text-align: right; }
+.gear-workbench table.list .slotrow td { padding-top: 9px; padding-bottom: 9px; vertical-align: middle; }
+.gear-workbench .slotrow .item-cell { padding-left: 10px; border-left: 2px solid var(--iron); }
+.gear-workbench .slotrow .item-cell b.rar-rare { color: var(--rare); }
+.gear-workbench .slotrow .item-cell b.rar-unique { color: var(--unique); }
+.gear-workbench .slotrow .item-cell b.rar-magic { color: var(--magic); }
+.gear-workbench .slotrow .item-cell b.rar-normal { color: var(--stone); }
+.gear-workbench .slotrow:has(.rar-rare) .item-cell { border-left-color: color-mix(in srgb, var(--rare) 45%, var(--iron)); }
+.gear-workbench .slotrow:has(.rar-unique) .item-cell { border-left-color: color-mix(in srgb, var(--unique) 65%, var(--iron)); }
+.gear-workbench .slotrow:has(.rar-magic) .item-cell { border-left-color: color-mix(in srgb, var(--magic) 55%, var(--iron)); }
+.gear-workbench .slotrow:has(.rar-normal) .item-cell { border-left-color: var(--iron-hi); }
+.slot-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.slot-actions .slot-find { white-space: nowrap; padding: 7px 9px 6px; }
+.slot-more { position: relative; margin: 0; }
+.slot-more > summary { list-style: none; cursor: pointer; color: var(--ash); font-size: 13px; padding: 5px 2px; white-space: nowrap; }
+.slot-more > summary::-webkit-details-marker { display: none; }
+.slot-more > summary::after { content: " ▾"; }
+.slot-more > summary:hover, .slot-more[open] > summary { color: var(--bone); }
+.slot-more > summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.slot-more-menu { position: absolute; z-index: 8; top: calc(100% + 4px); right: 0; display: grid; min-width: 148px; padding: 4px; background: var(--abyss); border: 1px solid var(--iron-hi); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+.slot-more-menu button { text-align: left; padding: 8px 9px; color: var(--stone); text-decoration: none; }
+.slot-more-menu button:hover { color: var(--bone); background: var(--abyss-2); }
+.slot-more-menu [data-clear] { color: #d49a8f; }
+@media (max-width: 1179px) {
+  .gear-workbench > .side-col { border-left: 0; padding-left: 0; }
+}
+@media (max-width: 820px) {
+  .gear-workbench table.list { table-layout: auto; }
+  .gear-workbench table.list th:first-child, .gear-workbench table.list td:first-child { width: auto; }
+  .gear-workbench table.list th:nth-child(2), .gear-workbench table.list td:nth-child(2) { width: auto; }
+  .gear-workbench table.list th:last-of-type, .gear-workbench table.list td:last-child { width: auto; }
+}
 /* Find upgrades: everything that shapes a search sits in one bar */
 .filterbar { position: sticky; top: -22px; z-index: 5; }
 .fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

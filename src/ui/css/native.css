@@ -6,18 +6,19 @@ h2, h3, .page-head h2, .res-title, .modal-head h2, .brand span, .char-hero .who 
   font-family: var(--f-carved); font-weight: 700; letter-spacing: 0; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--gold); -webkit-text-fill-color: currentColor; filter: none; text-shadow: none;
 }
 h3 { font-size: 17px; }
+h3 { color: var(--stone); }
 .page-head h2 { font-size: 26px; }
 .char-hero .who small { -webkit-text-fill-color: var(--ash); }
 /* buttons: plain leather; the main action a darker, warmer leather */
 button { font: 700 14.5px/1.1 var(--f-carved); letter-spacing: 0; text-transform: none; color: #d8cfbd; background: #1e1a16; border: 1px solid var(--iron-hi); box-shadow: none; text-shadow: none; padding: 7px 12px 6px; }
-button:hover:not(:disabled) { border-color: #8a6a3c; color: #fff; background: #241f1a; }
+button:hover:not(:disabled) { border-color: var(--iron-hi); color: #fff; background: #241f1a; }
 button.primary, button.find { color: var(--gold-hi); background: #3b2a17; border: 1px solid #8a6a3c; box-shadow: inset 0 1px 0 #5a4126; text-shadow: none; }
 button.primary:hover:not(:disabled), button.find:hover:not(:disabled) { color: #fff; background: #47331c; border-color: #b08a52; }
 button.primary.gilded { color: var(--gold-hi); background: #2a2016; border: 1px solid #8a6a3c; box-shadow: none; }
 button.primary.gilded:hover:not(:disabled) { background: #352819; border-color: #b08a52; }
-button.link { font: 400 inherit/inherit var(--f-text); font-size: inherit; color: #c8b48a; }
-button.link:hover:not(:disabled) { color: #e7d5ad; background: none; }
-input, textarea, select { background: #15120f; border: 1px solid #3a2f24; box-shadow: none; }
+button.link { font: 400 inherit/inherit var(--f-text); font-size: inherit; color: var(--stone); }
+button.link:hover:not(:disabled) { color: var(--bone); background: none; }
+input, textarea, select { background: #15120f; border: 1px solid var(--iron); box-shadow: none; }
 input[type=checkbox], input[type=radio], input[type=range] { accent-color: #b08a52; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #b08a52; outline-offset: 2px; }
 /* panels: flat, a thin double line, no corner diamonds */
@@ -49,7 +50,7 @@ body.popup .card > .verdict .vs { margin-left: 0; width: 100%; text-align: cente
 .pob-tag { color: #c8b48a; border-color: #5a4a30; }
 /* tables: small-caps headers in currency tan, thin rules */
 table.rows th, table.list th, table.gs-table th, h4.small, .char-group, .side-char, .map-group, details.fold > summary {
-  font-family: var(--f-carved); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--bronze-text);
+  font-family: var(--f-carved); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ash);
 }
 table.rows th, table.list th, table.gs-table th { font-size: 14px; }
 h4.small, .map-group, .char-group { font-size: 15px; }
@@ -68,7 +69,7 @@ body.results { background: var(--void); }
 .price-answer { font: 700 23px/1.2 var(--f-text); color: #fff; }
 .side { background: #0a0908; box-shadow: none; }
 .brand img { filter: none; }
-.side-nav button { font: 500 16px/1 var(--f-carved); letter-spacing: 0; color: var(--bronze-text); border-left: 2px solid transparent; }
+.side-nav button { font: 500 16px/1 var(--f-carved); letter-spacing: 0; color: var(--ash); border-left: 2px solid transparent; }
 .side-nav button i { width: 18px; height: 18px; border: 0; background: none; box-shadow: none; color: var(--ash); }
 .side-nav button i .ico { width: 18px; height: 18px; }
 .side-nav button:hover:not(.active):not(:disabled) { color: var(--gold-hi); background: #15120f; }
