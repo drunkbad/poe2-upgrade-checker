@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.7 - 2026-12-19
+- **From contributors:** Weapon DPS at the bottom of the F2 and F3 popups (thanks drunkbad, #29).
+- **From contributors:** Polish My gear workbench UI (thanks drunkbad, #30).
+- **My gear is a workbench.** The gear list leads, Find upgrades is the primary row action, and Custom search and Clear item are grouped under More. Rarity marks each equipped item without adding extra decoration.
+- **Path of Building Community 2.69.1.** Includes fixes for crashes when calculating secondary minion energy shield and an Impossible Escape jewel without a radius.
 - **Weapon DPS at the bottom of the popup.** F2 and F3 on a weapon now end with its own damage per second, worked out the way the trade site does it: total DPS, then physical, elemental and chaos, attacks per second and crit chance. Like the trade site, a weapon below 20% quality is shown at 20%, with today's number after it, so the DPS matches what listings show and sort by. Your build's DPS is still in *Build impact*.
 
 ## 1.0.6 - 2026-12-15
