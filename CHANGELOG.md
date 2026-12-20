@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.8 - 2026-12-20
 - **Slate theme.** Larger headings, brighter labels and quieter gear rows make it easier to scan items and spot the main action.
 - **A simpler first screen.** My gear is now the starting point, with the three everyday pages in the main navigation and specialist tools under *More tools*. Build import guidance is shorter, and loot filter, scoring priorities and resistance controls each start hidden. Turn on the ones you use in *Settings → My gear page*.
 
