@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/native.css">
   <link rel="stylesheet" href="css/route.css">
   <link rel="stylesheet" href="css/card.css">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body class="app">
   <aside class="side">
@@ -32,12 +33,17 @@
     </div>
     <nav class="tabs side-nav" aria-label="Pages">
       <button data-tab="gear" class="active" aria-current="page"><i data-icon="sword"></i>My gear</button>
-      <button data-tab="char"><i data-icon="user"></i>Character</button>
       <button data-tab="find"><i data-icon="search"></i>Find upgrades</button>
-      <button data-tab="spend"><i data-icon="coins"></i>Where to spend</button>
-      <button data-tab="route"><i data-icon="flag"></i>League start</button>
-      <button data-tab="build"><i data-icon="sliders"></i>Build &amp; stats</button>
-      <button data-tab="test"><i data-icon="clipboard"></i>Check an item</button>
+      <button data-tab="char"><i data-icon="user"></i>Character</button>
+      <details class="nav-more">
+        <summary>More tools</summary>
+        <div class="nav-more-list">
+          <button data-tab="spend"><i data-icon="coins"></i>Where to spend</button>
+          <button data-tab="route"><i data-icon="flag"></i>League start</button>
+          <button data-tab="build"><i data-icon="sliders"></i>Build &amp; stats</button>
+          <button data-tab="test"><i data-icon="clipboard"></i>Check an item</button>
+        </div>
+      </details>
       <button data-tab="options"><i data-icon="settings"></i>Settings</button>
     </nav>
     <div class="side-foot" id="hotkeyLine">Hover an item in game and press <b>F2</b>.</div>
@@ -50,7 +56,7 @@
     <div class="whatsnew-bar hidden" id="whatsNewBar"></div>
     <section class="tab active" id="tab-gear">
       <header class="page-head">
-        <div><h2>My gear</h2><div class="sub"><span class="p2">What you're wearing, scored for your build (<button class="link gs-help">what's the gear score?</button>).</span><span class="p1">What you're wearing. Items are judged by Path of Building with your build (<button class="link gs-help">how?</button>).</span> Click a slot's <b>Find upgrades</b> to search for something better.</div></div>
+        <div><h2>My gear</h2><div class="sub">Choose an equipped item to find upgrades. <button class="link gs-help">How are items rated?</button></div></div>
         <div class="page-actions">
           <button id="wizardBtn">Setup guide</button>
         </div>
@@ -66,12 +72,12 @@
         <div class="col side-col">
           <div class="card-p">
             <h3>Your build in Path of Building</h3>
-          <div class="help">Paste your Path of Building export code (Import/Export Build → Generate: <b>Path of Building 2</b> for PoE2, <b>Path of Building Community</b> for PoE1) or a <b>pobb.in</b> link. Following a guide without a PoB link? Link its Build Planner file (<b>.build</b>) below. The app then judges every item with <b>Path of Building's own calculations</b>: what it does to your damage (or your minions'), effective HP, resistances and <span class="p2">Spirit</span><span class="p1">mana and life reservation</span>. Make sure PoB's gear, tree, skills and Configuration match how you really play. Items you copy in game (F2) replace PoB's, so it always uses what you're wearing.</div>
+          <div class="build-setup-intro">For the most accurate verdicts, connect your build.</div>
           <div class="row">
-            <input id="pobInput" class="grow" placeholder="https://pobb.in/abc123  or  eNrtXd…">
-            <button id="pobImport" class="primary">Import</button>
+            <input id="pobInput" class="grow" aria-label="Path of Building link or export code" placeholder="Paste a pobb.in link or PoB code">
+            <button id="pobImport" class="primary">Connect build</button>
           </div>
-          <div class="row"><button id="pobLinkFile" class="link" title="Pick the build file Path of Building saves (Documents\Path of Building\Builds), or a guide's .build file (Documents\My Games\Path of Exile 2\BuildPlanner). The app reads it again whenever it changes.">Or link a build file (PoB, or a guide's .build)…</button></div>
+          <div class="row"><button id="pobLinkFile" class="link" title="Pick a Path of Building file or a guide's .build file">Or choose a build file…</button><details class="fold build-help"><summary>Where do I get this?</summary><div class="help">In Path of Building, use Import/Export Build → Generate. Choose Path of Building 2 for PoE2 or Path of Building Community for PoE1. You can also paste a pobb.in link or choose a guide's .build file. The app uses Path of Building's calculations for damage, life and resistances.</div></details></div>
           <div class="dim small" id="pobSource"></div>
           <div class="note" id="pobMsg"></div>
           <div id="pobStatus" class="pob-status"></div>
@@ -80,14 +86,14 @@
             <label title="How much damage counts against survivability when the app weighs an item">Damage <input type="range" id="pobBalance" min="0" max="100" step="10"> Survivability</label>
           </div>
           </div>
-          <div class="card-p" id="filterCard">
+          <div class="card-p gear-extra hidden" id="filterCard" data-setting-panel="showLootFilter">
             <h3>Loot filter for this build</h3>
             <div class="help">Highlights drops worth a look: the uniques your guide uses that you don't have yet, the best runes for your sockets (after a check on the Character page), better bases of the kinds you wear, your own bases, and identified magic and rare items with the mods your build values most (weapons and offhands too). While levelling, bases show from your level. Pick your current filter and the app saves a copy with this section in front (your filter itself isn't changed). Then choose the new file in the game's options.</div>
             <div class="row"><button id="filterMake">Make loot filter…</button><button id="filterEdit" title="Change how items look in any of your filters, in game: hide, show, tiers, colours, sounds, beams. Online filters are edited as a local copy.">Edit a filter…</button><button id="filterRemake" class="hidden" title="Write the same file again from your gear and build now, with your filter read again">Remake</button></div>
             <div class="small" id="filterStatus"></div>
             <div class="note" id="filterMsg"></div>
           </div>
-          <div class="card-p">
+          <div class="card-p gear-extra hidden" id="prioritiesCard" data-setting-panel="showPriorities">
             <h3>Priorities</h3>
           <div class="row prio">
             <label title="While a resistance is under the cap, items that fill it score much higher and Find upgrades looks for it first"><input type="checkbox" id="prRes"> Cap my resistances first</label>
@@ -99,7 +105,7 @@
           </div>
           <div class="dim small" id="prNote"></div>
           </div>
-          <div class="card-p" id="resCard">
+          <div class="card-p gear-extra hidden" id="resCard" data-setting-panel="showResistances">
             <h3>Your resistances</h3>
           <div class="help">The <b>uncapped</b> numbers from your in-game character sheet (hover each one), with the gear you wear now. They follow your gear changes from then on.</div>
           <div class="row resrow">
@@ -414,6 +420,13 @@
         <div class="help">Drag the popup by its name to move it. It stays open while your mouse is over it. Size applies to every window.</div>
         <div class="row"><label><input type="checkbox" id="colorblind"> Colour-blind friendly colours (blue = better, orange = worse)</label></div>
         <div class="row"><label><input type="checkbox" id="paused"> Pause (ignore the hotkeys and the clipboard)</label></div>
+      </div>
+      <div class="card-p">
+        <h3>My gear page</h3>
+        <div class="row"><label><input type="checkbox" id="showPriorities"> Show scoring priorities</label></div>
+        <div class="row"><label><input type="checkbox" id="showResistances"> Show resistance controls</label></div>
+        <div class="row"><label><input type="checkbox" id="showLootFilter"> Show loot filter tools</label></div>
+        <div class="help">These optional panels are hidden by default. Enable only the controls you use.</div>
       </div>
       <div class="card-p">
         <h3>Usage statistics</h3>

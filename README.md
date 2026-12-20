@@ -36,7 +36,10 @@ The whole setup, step by step (build import from Path of Building or poe.ninja, 
 
 ## Features
 
+- **Slate theme** with high contrast labels and gold actions across the main window, item popup and trade results.
+
 - **Judged by Path of Building, for any build:**
+  - **A simpler first screen:** My gear, Find upgrades and Character stay in the main navigation; specialist tools sit under *More tools*. Loot filter, scoring priorities and resistance controls each start hidden and can be enabled in *Settings → My gear page*.
   - Paste your PoB2 export on *My gear*. The app bundles Path of Building's calculation engine and checks every item against your build: DPS / minion DPS, effective HP, resistances against the cap, Spirit, attribute requirements.
   - **The same numbers as Path of Building.** Under each verdict, *All changes in Path of Building* opens the list Path of Building shows when you hover the item there: every stat that changes, for you and your minions.
   - **Details when you need them.** Full item mods, secondary build stats and gear score explanations open from labeled summaries. Critical warnings, prices, key changes and the main action stay visible as popup items or trade results update.

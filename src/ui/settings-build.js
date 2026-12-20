@@ -181,7 +181,7 @@ function renderModeHints() {
   }
   document.querySelectorAll('.gs-fallback-note').forEach((e) => e.classList.toggle('hidden', !state.pobOn));
   // Path of Building knows your resistances: the boxes to type them in only matter without it
-  $('#resCard').classList.toggle('hidden', !!state.pobOn);
+  $('#resCard').classList.toggle('hidden', !!state.pobOn || !state.settings.showResistances);
   // with a build loaded, verdicts come from Path of Building: the gear score tools fold away (still there)
   if (foldedFor !== !!state.pobOn) {
     foldedFor = !!state.pobOn;

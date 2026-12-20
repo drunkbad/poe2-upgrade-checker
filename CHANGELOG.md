@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **Slate theme.** Larger headings, brighter labels and quieter gear rows make it easier to scan items and spot the main action.
+- **A simpler first screen.** My gear is now the starting point, with the three everyday pages in the main navigation and specialist tools under *More tools*. Build import guidance is shorter, and loot filter, scoring priorities and resistance controls each start hidden. Turn on the ones you use in *Settings → My gear page*.
+
 ## 1.0.7 - 2026-12-19
 - **From contributors:** Weapon DPS at the bottom of the F2 and F3 popups (thanks drunkbad, #29).
 - **From contributors:** Polish My gear workbench UI (thanks drunkbad, #30).
