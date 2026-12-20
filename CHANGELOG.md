@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.0.9 - 2026-12-20
+- **From contributors:** Add "What each mod does" to the F2 popup (thanks drunkbad, #32).
 - **What each mod does.** Press F2 on a jewel, charm, ring or any other gear and open *What each mod does* in the popup. Path of Building judges the item again without each mod line, one at a time, and lists what that line adds to your build: DPS (or minion DPS), effective HP, life, energy shield, Spirit, attributes, movement speed, and resistances with how much is over your cap (*Fire res +15% (all over cap)*). A jewel is checked in the socket it was compared in, so radius jewels stay in place. A line Path of Building doesn't count says so. The lines don't add up to the whole item exactly, because resistances stop at the cap and damage bonuses multiply. It also works in *Check an item*.
 - **Relics list their mods.** F2 on a relic shows its price card, now with *What each mod does*: its mods are listed, with a note that relics only work in the Trial of the Sekhemas and don't change your character.
 
