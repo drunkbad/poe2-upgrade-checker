@@ -103,7 +103,7 @@
     const chip = (v, label, unit) => `<span class="cc ${cls(v)}">${R.esc(label)} <b>${sg(v)}${unit || ''}</b></span>`;
     const worth = (x) => {
       if (x.failed) return '<span class="dim small">Path of Building couldn\'t judge this line</span>';
-      if (x.none) return '<span class="dim small">nothing Path of Building counts for your build</span>';
+      if (x.none) return '<span class="dim small">no change to damage, defences, resistances or attributes</span>';
       const w = x.worth; const out = [];
       if (w.dps != null) out.push(chip(w.dps, w.minion ? 'Minion DPS' : 'DPS', '%'));
       if (w.ehp != null) out.push(chip(w.ehp, 'Effective HP', '%'));

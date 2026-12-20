@@ -310,3 +310,17 @@ test('PoB2: what each mod does: a ring judged without each line in the same slot
   const str = rows.find((r) => /Strength/.test(r.text));
   assert.strictEqual(str.worth.str, 12);
 });
+
+test('PoB2: what each mod does on a weapon in set II is worked out with that set held', { skip: skip2, timeout: 180000 }, async () => {
+  const { parseItem } = require('../src/core/parser');
+  const M = require('../src/core/modbreak');
+  await e2.loadBuild(twoSetBuild());
+  const item = parseItem(DAGGER);
+  const vs = M.variants(item);
+  const req = (text) => ({ slot: 'Weapon 1 Swap', text, set: 2, skills: 1 });
+  const res = await e2.evalItems([req(item.raw), ...vs.map((v) => req(v.raw))]);
+  assert.ok(res.every((r) => r && r.ok), JSON.stringify(res.map((r) => r && r.error)));
+  const rows = M.breakdown(vs, res[0].before, res[0].after, res.slice(1).map((r) => r.after));
+  assert.ok(rows.find((r) => /Physical Damage/.test(r.text)).worth.dps > 0);
+  assert.ok(rows.find((r) => /Attack Speed/.test(r.text)).worth.dps > 0);
+});
