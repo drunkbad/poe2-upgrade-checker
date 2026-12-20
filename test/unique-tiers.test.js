@@ -30,7 +30,7 @@ test('unique tiers: few listings, corrupted, 5/6-links and Runemastered bases ar
 test('unique tiers: PoE1 lines priced in divines', () => {
   const tiers = F.uniqueTiers([{ lines: [{ name: 'Headhunter', baseType: 'Leather Belt', chaosValue: 20000, divineValue: 100, count: 30 }, { name: 'Goldrim', baseType: 'Leather Cap', chaosValue: 1, divineValue: 0.005, count: 50 }] }], 'poe1');
   assert.deepStrictEqual(tiers.map((t) => [t.min, t.bases.map((b) => b.base)]), [[5, ['Leather Belt']]]);
-  assert.ok(F.tierTypes('poe1').includes('UniqueAccessory') && !F.tierTypes('poe2').includes('UniqueTablets'));
+  assert.ok(F.tierTypes('poe1').includes('UniqueAccessory') && F.tierTypes('poe1').includes('UniqueTincture') && !F.tierTypes('poe2').includes('UniqueTablets'));
 });
 
 test('unique tiers: written after the build\'s own uniques, louder at the top, and prices stay out of the signature', () => {

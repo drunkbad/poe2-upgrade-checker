@@ -29,8 +29,8 @@ const UNIQUE_TIERS = [
   { min: 0.05, label: 'a twentieth of a divine to a quarter', style: ['\tSetFontSize 35', '\tSetTextColor 175 96 37 255', '\tSetBorderColor 120 70 30 255'] },
 ];
 const TIER_MIN_LISTINGS = 5; // fewer listed than this: a price someone asks, not one the market pays
-// unique lists on poe.ninja of things that drop (not maps, relics or tablets)
-const DROP_KINDS = ['weapon', 'armour', 'accessory', 'flask', 'charm', 'jewel'];
+// unique lists on poe.ninja of things that drop (not maps, relics or tablets; tinctures are PoE1 only)
+const DROP_KINDS = ['weapon', 'armour', 'accessory', 'flask', 'charm', 'jewel', 'tincture'];
 const tierTypes = (game) => { const u = ninja.UNIQUE_TYPES[games.gameOf(game).id] || {}; return DROP_KINDS.map((k) => u[k]).filter(Boolean); };
 
 // poe.ninja's unique lists -> [{ min, label, style, bases: [{ base, value, name }] }], highest first.
