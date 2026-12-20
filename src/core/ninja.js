@@ -253,4 +253,4 @@ function sellNote(p, opts) {
   return { amount: amt, currency: cur, note: `~price ${amt} ${cur}`, text: `${amt} ${short}${p.stack > 1 ? ` for the stack of ${p.stack}` : ''}` };
 }
 
-module.exports = { sellNote, history, PROXY, EXCHANGE_TYPES, UNIQUE_TYPES, urls, allExchangeUrl, exchangeUrls, itemUrls, typesFor, extras, exchangeIndex, pickLine, priceOf, convert, infoLinks, isInfoPage };
+module.exports = { lineValue, sellNote, history, PROXY, EXCHANGE_TYPES, UNIQUE_TYPES, urls, allExchangeUrl, exchangeUrls, itemUrls, typesFor, extras, exchangeIndex, pickLine, priceOf, convert, infoLinks, isInfoPage };

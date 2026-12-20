@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Valuable uniques stand out in your loot filter.** *Make loot filter…* now ranks every unique by its poe.ninja price in four steps: 5+ divine (largest text, white background, red beam and sound), 1 to 5 divine (orange background, orange beam and a softer sound), a quarter divine to 1 (brown border and a short beam), and a twentieth of a divine to a quarter (slightly larger text, no beam or sound). Cheaper uniques keep your own filter's look. A unique drops unidentified, so the filter can only see its base: each base takes the step of the most valuable unique on it. Prices count only uniques with at least 5 listings, and leave out corrupted and 5- or 6-link copies. They're fetched when the filter is made, so use **Remake** to refresh them. The uniques your build uses still get their own look first.
+
 ## 1.0.9 - 2026-12-20
 - **From contributors:** Add "What each mod does" to the F2 popup (thanks drunkbad, #32).
 - **What each mod does.** Press F2 on a jewel, charm, ring or any other gear and open *What each mod does* in the popup. Path of Building judges the item again without each mod line, one at a time, and lists what that line adds to your build: DPS (or minion DPS), effective HP, life, energy shield, Spirit, attributes, movement speed, and resistances with how much is over your cap (*Fire res +15% (all over cap)*). A jewel is checked in the socket it was compared in, so radius jewels stay in place. A line Path of Building doesn't count says so. The lines don't add up to the whole item exactly, because resistances stop at the cap and damage bonuses multiply. It also works in *Check an item*.

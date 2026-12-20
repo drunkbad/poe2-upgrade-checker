@@ -2,6 +2,7 @@
 
 // A loot filter section from your build, saved as a copy of your own filter:
 //  - the guide's uniques you don't have yet, and the best runes for your sockets (Best runes)
+//  - every unique in four steps by its poe.ninja price, the most valuable loudest
 //  - identified rares with the mods your build values most (PoE1: affix names)
 //  - better bases of the kinds you wear (Path of Building's base data), and your own bases
 // The app remembers the file it wrote for each character, says when your gear or build has changed
@@ -66,12 +67,28 @@ module.exports = function (C) {
     const uniques = ((src && src.uniques) || []).filter((u) => !worn.has(u.name));
     const runes = C.runePicks ? C.runePicks() : [];
     const prof = C.store.listProfiles().find((x) => x.active);
-    return { plan, opts: { game, name: prof && prof.name, level, uniques, runes } };
+    // every unique by price (poe.ninja), only when the file is written: prices change all day, so
+    // they aren't part of what says the filter is out of date
+    let valueTiers = []; let prices = null;
+    if (withMods) {
+      try {
+        const league = await C.ninjaLeague();
+        const answers = [];
+        for (const t of filterLib.tierTypes(game)) {
+          try { answers.push(await C.ninjaGet(C.ninjaLib.itemUrls(league, t, game))); } catch (err) { C.log(`filter: poe.ninja ${t}: ${err.message}`); }
+        }
+        valueTiers = filterLib.uniqueTiers(answers, game);
+        prices = { league, when: new Date().toISOString().slice(0, 10) };
+      } catch (err) { C.log('filter: unique prices: ' + err.message); }
+      if (!C.sameGame()) return null;
+    }
+    return { plan, opts: { game, name: prof && prof.name, level, uniques, runes, valueTiers, prices } };
   }
   const sigOf = (made) => filterLib.signature(made.plan.map((p) => ({ ...p, affixes: [] })), made.opts);
   const messageOf = (file, section) => {
     const bits = [];
     if (section.uniques) bits.push(`${section.uniques} unique${section.uniques === 1 ? '' : 's'} your build uses`);
+    if (section.tierBases) bits.push(`${section.tierBases} unique base${section.tierBases === 1 ? '' : 's'} ranked by price`);
     if (section.runes) bits.push(`${section.runes} rune${section.runes === 1 ? '' : 's'} for your sockets`);
     if (section.modBlocks) bits.push(`${section.modBlocks} slot${section.modBlocks === 1 ? '' : 's'} of mod highlights`);
     if (section.better) bits.push(`${section.better} better base${section.better === 1 ? '' : 's'}`);

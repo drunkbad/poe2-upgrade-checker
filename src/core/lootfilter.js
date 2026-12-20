@@ -9,6 +9,7 @@
 // The game reads one filter file, so the app writes a new file: this section, then your filter.
 
 const games = require('./games');
+const ninja = require('./ninja');
 
 const q = (s) => `"${String(s).replace(/"/g, '')}"`;
 // PoE2 1.0 has no "Shields" class any more, so a rule that names it never matches: a shield saved
@@ -19,11 +20,46 @@ const STYLE_BASE = ['\tSetFontSize 40', '\tSetBorderColor 201 164 99 255', '\tPl
 
 const STYLE_BETTER = ['\tSetFontSize 40', '\tSetBorderColor 120 200 255 255', '\tPlayEffect Blue Temp', '\tMinimapIcon 2 Blue Diamond'];
 const STYLE_UNIQUE = ['\tSetFontSize 45', '\tSetTextColor 175 96 37 255', '\tSetBorderColor 255 140 40 255', '\tSetBackgroundColor 40 20 5 240', '\tPlayAlertSound 3 300', '\tPlayEffect Orange', '\tMinimapIcon 0 Orange Star'];
+// uniques by what they sell for, highest first: each step down is smaller, quieter and has no beam or
+// sound at the bottom. min is in divine orbs.
+const UNIQUE_TIERS = [
+  { min: 5, label: '5+ divine', style: ['\tSetFontSize 45', '\tSetTextColor 175 96 37 255', '\tSetBorderColor 175 96 37 255', '\tSetBackgroundColor 255 255 255 255', '\tPlayAlertSound 6 300', '\tPlayEffect Red', '\tMinimapIcon 0 Red Star'] },
+  { min: 1, label: '1 to 5 divine', style: ['\tSetFontSize 42', '\tSetTextColor 255 255 255 255', '\tSetBorderColor 255 255 255 255', '\tSetBackgroundColor 175 96 37 255', '\tPlayAlertSound 3 250', '\tPlayEffect Orange', '\tMinimapIcon 1 Orange Star'] },
+  { min: 0.25, label: 'a quarter divine to 1', style: ['\tSetFontSize 38', '\tSetTextColor 175 96 37 255', '\tSetBorderColor 175 96 37 255', '\tSetBackgroundColor 50 25 10 230', '\tPlayEffect Brown Temp', '\tMinimapIcon 2 Brown Pentagon'] },
+  { min: 0.05, label: 'a twentieth of a divine to a quarter', style: ['\tSetFontSize 35', '\tSetTextColor 175 96 37 255', '\tSetBorderColor 120 70 30 255'] },
+];
+const TIER_MIN_LISTINGS = 5; // fewer listed than this: a price someone asks, not one the market pays
+// unique lists on poe.ninja of things that drop (not maps, relics or tablets)
+const DROP_KINDS = ['weapon', 'armour', 'accessory', 'flask', 'charm', 'jewel'];
+const tierTypes = (game) => { const u = ninja.UNIQUE_TYPES[games.gameOf(game).id] || {}; return DROP_KINDS.map((k) => u[k]).filter(Boolean); };
+
+// poe.ninja's unique lists -> [{ min, label, style, bases: [{ base, value, name }] }], highest first.
+// A unique drops unidentified, so a filter only sees its base: each base goes in the tier of the
+// most valuable unique on it. Left out: few listings, corrupted or 5/6-linked versions, and the
+// Runeforged/Runemastered bases (they don't drop). Below the last tier, your own filter decides.
+function uniqueTiers(answers, game) {
+  const best = new Map();
+  for (const ans of answers || []) {
+    for (const l of (ans && ans.lines) || []) {
+      const base = l && l.baseType;
+      if (!base || /^rune(forged|mastered) /i.test(base) || l.corrupted || Number(l.links) >= 5) continue;
+      if ((l.listingCount || l.count || 0) < TIER_MIN_LISTINGS) continue;
+      const v = ninja.lineValue(l, ans.core, 'divine');
+      if (!(v > 0)) continue;
+      const was = best.get(base);
+      if (!was || v > was.value) best.set(base, { base, value: v, name: l.name });
+    }
+  }
+  const sorted = [...best.values()].sort((a, b) => b.value - a.value);
+  return UNIQUE_TIERS.map((t, i) => ({ ...t, bases: sorted.filter((b) => b.value >= t.min && (i === 0 || b.value < UNIQUE_TIERS[i - 1].min)) })).filter((t) => t.bases.length);
+}
+
 const STYLE_RUNE = ['\tSetFontSize 42', '\tSetBorderColor 160 255 160 255', '\tPlayEffect Green', '\tMinimapIcon 1 Green Circle'];
 
 // plan: [{ slot, cls, bases: [..], better: [..], affixes: [..] }]
 // opts: { game, name, minItemLevel, when, level (your level: while levelling bases start there),
-//   uniques: [{ name, base }] (the guide's uniques you don't have), runes: [names] (the best runes for your sockets) }
+//   uniques: [{ name, base }] (the guide's uniques you don't have), runes: [names] (the best runes for your sockets),
+//   valueTiers: uniqueTiers() (every unique by price), prices: { league, when } }
 function build(plan, opts = {}) {
   const g = games.gameOf(opts.game);
   const top = g.id === 'poe1' ? 82 : 75;
@@ -41,6 +77,17 @@ function build(plan, opts = {}) {
   if (uniques.length) {
     lines.push('', `# Uniques your build uses that you don't have yet: ${uniques.map((u) => u.name).join(', ')}`, 'Show', '\tRarity Unique', `\tBaseType == ${[...new Set(uniques.map((u) => u.base))].map(q).join(' ')}`, ...STYLE_UNIQUE);
     blocks++;
+  }
+  const tiers = (opts.valueTiers || []).filter((t) => t && t.bases && t.bases.length);
+  if (tiers.length) {
+    const p = opts.prices || {};
+    lines.push('', `# Every unique by what it sells for (poe.ninja${p.league ? ', ' + p.league : ''}${p.when ? ', ' + p.when : ''}). A unique drops unidentified,`,
+      '# so the filter goes by its base: the most valuable unique on that base sets the step.');
+    for (const t of tiers) {
+      const top = t.bases.slice(0, 6).map((b) => `${b.name} ${b.value >= 10 ? Math.round(b.value) : Math.round(b.value * 100) / 100} div`).join(', ');
+      lines.push('', `# Uniques worth ${t.label} (${t.bases.length} base${t.bases.length === 1 ? '' : 's'}; top: ${top})`, 'Show', '\tRarity Unique', `\tBaseType == ${t.bases.map((b) => q(b.base)).join(' ')}`, ...t.style);
+      blocks++;
+    }
   }
   const runes = [...new Set(opts.runes || [])].filter(Boolean);
   if (runes.length) {
@@ -66,7 +113,7 @@ function build(plan, opts = {}) {
   }
   lines.push('', '#=============================== your filter ====================================', '');
   const modBlocks = plan.filter((p) => [...new Set(p.affixes || [])].filter(Boolean).length >= 2 && p.cls).length;
-  return { text: lines.join('\n'), blocks, bases: bases.length, better: better.length, uniques: uniques.length, runes: runes.length, modBlocks, minIlvl, sig: signature(plan, opts) };
+  return { text: lines.join('\n'), blocks, bases: bases.length, better: better.length, uniques: uniques.length, tierBases: tiers.reduce((n, t) => n + t.bases.length, 0), runes: runes.length, modBlocks, minIlvl, sig: signature(plan, opts) };
 }
 // what the filter was made from, so the app can say when it's out of date (your bases, the better
 // ones, the guide's uniques, the runes, and whether you were levelling)
@@ -96,4 +143,4 @@ function tagsFor(slot, item) {
     || (slot === 'Offhand' && /shield/.test(cls) ? ['shield'] : slot === 'Offhand' && /quiver/.test(cls) ? ['quiver'] : slot === 'Offhand' && /foc/.test(cls) ? ['focus'] : null);
 }
 
-module.exports = { build, merge, tagsFor, signature };
+module.exports = { build, merge, tagsFor, signature, uniqueTiers, tierTypes, UNIQUE_TIERS };
