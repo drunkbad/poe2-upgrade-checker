@@ -284,6 +284,7 @@ function showMapCard(item) { return mapFeature.showMapCard(item); }
 const updates = require('./features/updates')(C);
 require('./features/backup')(C);
 require('./features/craft')(C);
+require('./features/modbreak')(C);
 M.strings = require('./features/strings')(C);
 M.forsale = require('./features/forsale')(C);
 M.filterEditor = require('./features/filtereditor')(C);

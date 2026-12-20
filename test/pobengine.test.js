@@ -291,3 +291,36 @@ test('PoB2: a two-hander judged per weapon set loses the offhand only in its "af
   assert.strictEqual(b.ok, true, b.error);
   assert.ok(b.before.FireResist > b.after.FireResist, `${b.before.FireResist} -> ${b.after.FireResist}`);
 });
+
+test('PoB2: what each mod does: a ring judged without each line in the same slot', { skip: skip2, timeout: 120000 }, async () => {
+  const { parseItem } = require('../src/core/parser');
+  const M = require('../src/core/modbreak');
+  await e2.loadBuild(fx('pob2-minimal.xml'));
+  const RING2 = 'Item Class: Rings\nRarity: Rare\nGale Loop\nRuby Ring\n--------\nItem Level: 80\n--------\n+25% to Fire Resistance (implicit)\n--------\n+60 to maximum Life\n+20% to Cold Resistance\n+12 to Strength\n';
+  const item = parseItem(RING2);
+  const vs = M.variants(item);
+  assert.strictEqual(vs.length, 4);
+  const res = await e2.evalItems([{ slot: 'Ring 1', text: item.raw }, ...vs.map((v) => ({ slot: 'Ring 1', text: v.raw }))]);
+  assert.ok(res.every((r) => r && r.ok), JSON.stringify(res.map((r) => r && r.error)));
+  const rows = M.breakdown(vs, res[0].before, res[0].after, res.slice(1).map((r) => r.after));
+  const life = rows.find((r) => /maximum Life/.test(r.text));
+  assert.ok(life.worth.life >= 60, 'life ' + JSON.stringify(life.worth));
+  const cold = rows.find((r) => /Cold/.test(r.text));
+  assert.deepStrictEqual(cold.worth.res.map((x) => [x.el, x.total]), [['Cold', 20]]);
+  const str = rows.find((r) => /Strength/.test(r.text));
+  assert.strictEqual(str.worth.str, 12);
+});
+
+test('PoB2: what each mod does on a weapon in set II is worked out with that set held', { skip: skip2, timeout: 180000 }, async () => {
+  const { parseItem } = require('../src/core/parser');
+  const M = require('../src/core/modbreak');
+  await e2.loadBuild(twoSetBuild());
+  const item = parseItem(DAGGER);
+  const vs = M.variants(item);
+  const req = (text) => ({ slot: 'Weapon 1 Swap', text, set: 2, skills: 1 });
+  const res = await e2.evalItems([req(item.raw), ...vs.map((v) => req(v.raw))]);
+  assert.ok(res.every((r) => r && r.ok), JSON.stringify(res.map((r) => r && r.error)));
+  const rows = M.breakdown(vs, res[0].before, res[0].after, res.slice(1).map((r) => r.after));
+  assert.ok(rows.find((r) => /Physical Damage/.test(r.text)).worth.dps > 0);
+  assert.ok(rows.find((r) => /Attack Speed/.test(r.text)).worth.dps > 0);
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **What each mod does.** Press F2 on a jewel, charm, ring or any other gear and open *What each mod does* in the popup. Path of Building judges the item again without each mod line, one at a time, and lists what that line adds to your build: DPS (or minion DPS), effective HP, life, energy shield, Spirit, attributes, movement speed, and resistances with how much is over your cap (*Fire res +15% (all over cap)*). A jewel is checked in the socket it was compared in, so radius jewels stay in place. A line Path of Building doesn't count says so. The lines don't add up to the whole item exactly, because resistances stop at the cap and damage bonuses multiply. It also works in *Check an item*.
+- **Relics list their mods.** F2 on a relic shows its price card, now with *What each mod does*: its mods are listed, with a note that relics only work in the Trial of the Sekhemas and don't change your character.
+
 ## 1.0.8 - 2026-12-20
 - **Slate theme.** Larger headings, brighter labels and quieter gear rows make it easier to scan items and spot the main action.
 - **A simpler first screen.** My gear is now the starting point, with the three everyday pages in the main navigation and specialist tools under *More tools*. Build import guidance is shorter, and loot filter, scoring priorities and resistance controls each start hidden. Turn on the ones you use in *Settings → My gear page*.

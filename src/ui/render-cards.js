@@ -165,6 +165,10 @@
         ? ` · ${it.affixes.openPrefix} prefix${it.affixes.openPrefix === 1 ? '' : 'es'}, ${it.affixes.openSuffix} suffix${it.affixes.openSuffix === 1 ? '' : 'es'} open`
         : ' · all affixes taken'
       : '';
+    // What each mod does: every mod line, judged on your build by Path of Building (features/modbreak.js)
+    const modCount = (it.lines || []).filter((l) => /^(explicit|implicit|rune|enchant|crafted|fractured|desecrated|mutated|scourge|crucible)$/.test(l.tag || '')).length;
+    const modsBlock = modCount && it.slot && it.slot !== 'Flask' && !it.unidentified
+      ? `<details class="decision-disclosure" data-disclosure="mods" id="modsBox"><summary title="Path of Building tries the item without each mod, so you see what every line adds to your build">What each mod does · ${modCount} line${modCount === 1 ? '' : 's'}</summary><div id="modsBreak"></div></details>` : '';
     const craftBlock = craft ? `<details class="decision-disclosure" data-disclosure="craft"><summary>Crafting${craftPreview}</summary>${craft}</details>` : '';
     el.innerHTML = `
       <div class="card cmp ${lossRows.length || dmgLoss ? 'res-loss' : ''}">
@@ -194,6 +198,7 @@
         ${impactBlock}
         ${priceBlock}
         ${craftBlock}
+        ${modsBlock}
         ${r.notes.filter((n) => !/^Nothing saved/.test(n) || (!emptySlot && it.slot !== 'Flask')).filter((n) => full || /unidentified|two-handed|Two-handed/i.test(n)).map((n) => `<div class="note">${R.esc(n)}</div>`).join('')}
         <div class="actions main-actions">${primary}</div>
         ${emptySlot ? `<div class="actions">${R.equipButtons(r)}</div>` : r.isEquipped || it.slot === 'Flask' ? '' : `<div class="actions equip-row"><span class="dim small">Wearing it now?</span>${R.equipButtons(r, 'first')}</div>`}
@@ -262,6 +267,7 @@
     });
     run(el.querySelector('#priceFind'), () => withWorth(window.api.priceCheck(ref)), 'Checking prices…');
     // "Choose stats…": tick the stats the price check should match, with their minimums
+    window.bindModBreak(el, shownKey, resize, opts.itemText);
     const cb = el.querySelector('#craftBest');
     if (cb) cb.addEventListener('click', async () => {
       const box = el.querySelector('#craftBestBox');
