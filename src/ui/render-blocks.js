@@ -89,6 +89,60 @@
       <div class="dim small">${res.tried} mods tried${res.useless ? `; ${res.useless} add next to nothing for your build` : ''}.</div>`;
   };
 
+  // What each mod does (features/modbreak.js): every mod line and what it adds to your build
+  window.modBreakHtml = function (res) {
+    if (!res || !res.ok) return `<div class="note">${R.esc((res && res.error) || 'Path of Building could not judge the mods.')}</div>`;
+    const tagChip = (t) => (t && t !== 'explicit' ? ` <span class="dim small">(${R.esc(t)})</span>` : '');
+    const text = (x) => `${R.esc(x.text.replace(/\s*\((implicit|rune|enchant|crafted|fractured|desecrated|mutated)\)\s*$/i, ''))}${tagChip(x.tag)}`;
+    if (res.listOnly) {
+      return `<div class="note">${R.esc(res.reason)}</div>
+        <table class="rows mod-break">${res.rows.map((x) => `<tr><td>${text(x)}</td></tr>`).join('')}</table>`;
+    }
+    const sg = (v) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v)}`;
+    const cls = (v) => (v > 0 ? 'pos' : v < 0 ? 'neg' : 'dim');
+    const chip = (v, label, unit) => `<span class="cc ${cls(v)}">${R.esc(label)} <b>${sg(v)}${unit || ''}</b></span>`;
+    const worth = (x) => {
+      if (x.failed) return '<span class="dim small">Path of Building couldn\'t judge this line</span>';
+      if (x.none) return '<span class="dim small">nothing Path of Building counts for your build</span>';
+      const w = x.worth; const out = [];
+      if (w.dps != null) out.push(chip(w.dps, w.minion ? 'Minion DPS' : 'DPS', '%'));
+      if (w.ehp != null) out.push(chip(w.ehp, 'Effective HP', '%'));
+      for (const [k, label] of [['life', 'Life'], ['es', 'Energy shield'], ['mana', 'Mana'], ['spirit', 'Spirit'], ['armour', 'Armour'], ['evasion', 'Evasion'], ['str', 'Str'], ['dex', 'Dex'], ['int', 'Int']]) if (w[k]) out.push(chip(w[k], label));
+      if (w.speed) out.push(chip(w.speed, 'Movement speed', '%'));
+      for (const r of w.res || []) {
+        const over = r.total - r.counts;
+        out.push(`<span class="cc ${r.counts ? cls(r.counts) : 'dim'}" title="${R.esc(`${r.total}% ${r.el.toLowerCase()} resistance, ${r.counts}% of it under your cap`)}">${R.esc(r.el)} res <b>${sg(r.total)}%</b>${over > 0 ? (r.counts ? ` <span class="dim">(${over} over cap)</span>` : ' <span class="dim">(all over cap)</span>') : ''}</span>`);
+      }
+      return out.join(' ');
+    };
+    const allNone = res.rows.every((x) => x.none || x.failed);
+    return `<div class="dim small">What each line adds to your build${res.where ? ` (in ${R.esc(res.where)})` : ''}, worked out by Path of Building without that line. Lines don't add up to the whole item: resistances stop at the cap and damage bonuses multiply.</div>
+      <table class="rows mod-break">${res.rows.map((x) => `<tr class="${x.none || x.failed ? 'unweighted' : ''}"><td>${text(x)}</td><td class="r">${worth(x)}</td></tr>`).join('')}</table>
+      ${res.charm && allNone ? '<div class="dim small">Path of Building counts a charm\'s mods only while the charm is active.</div>' : ''}`;
+  };
+  // the "What each mod does" toggle: loads the breakdown the first time it opens, keeps it for redraws
+  //   el: the card; key: the item shown; onResize: the popup's resize; itemText: Check an item's text (else the popup's item)
+  window.bindModBreak = function (el, key, onResize, itemText) {
+    const box = el.querySelector('#modsBox');
+    if (!box) return;
+    const body = box.querySelector('#modsBreak');
+    const resize = () => onResize && onResize();
+    const load = async () => {
+      if (el.__mods && el.__mods.key === key) { body.innerHTML = el.__mods.res ? window.modBreakHtml(el.__mods.res) : '<div class="dim small"><span class="spinner"></span> Path of Building is trying the item without each mod…</div>'; resize(); return; }
+      el.__mods = { key };
+      body.innerHTML = '<div class="dim small"><span class="spinner"></span> Path of Building is trying the item without each mod…</div>';
+      resize();
+      let res;
+      try { res = await window.api.modBreakdown(itemText || undefined); } catch (err) { res = { ok: false, error: (err && err.message) || String(err) }; }
+      if (!el.__mods || el.__mods.key !== key) return; // another item is shown now
+      el.__mods.res = res;
+      const b = el.querySelector('#modsBreak');
+      if (b) { b.innerHTML = window.modBreakHtml(res); resize(); }
+    };
+    box.addEventListener('toggle', () => { if (box.open) load(); else resize(); });
+    if (box.open) load();
+  };
+
   // Path of Building's verdict: what the item really does to your build
   //   p: pobverdict.judge() output; opts: { pending, error, compact }
   window.pobBlock = function (p, opts) {

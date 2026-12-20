@@ -109,9 +109,11 @@
         ${window.sellHtml(r)}
         ${r.priceNote ? `<div class="note">${R.esc(r.priceNote)}</div>` : ''}
         ${/tablet/i.test(it.itemClass || '') ? '<div class="actions"><button class="find" id="tradeWorth" title="What tablets like this sell for on the trade site">What\'s it worth?</button></div><div class="note" id="findMsg"></div>' : ''}
+        ${/^relics?$/i.test(it.itemClass || '') && (it.lines || []).some((l) => /^(explicit|implicit)$/.test(l.tag || '')) ? '<details class="decision-disclosure" data-disclosure="mods" id="modsBox"><summary title="Relics only work in the Trial of the Sekhemas">What each mod does</summary><div id="modsBreak"></div></details>' : ''}
         ${r.links && r.links.length ? `<div class="actions">${linksHtml(r.links)}</div>` : ''}
       </div>`;
     bindLinks(el);
+    window.bindModBreak(el, String(it.id || it.name || ''), opts.onResize, opts.itemText);
     window.bindTradeWorth(el, it, opts);
     window.bindSell(el, r);
     const c = el.querySelector('#closeBtn');
