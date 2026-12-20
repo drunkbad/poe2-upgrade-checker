@@ -118,7 +118,7 @@
     const allNone = res.rows.every((x) => x.none || x.failed);
     return `<div class="dim small">What each line adds to your build${res.where ? ` (in ${R.esc(res.where)})` : ''}, worked out by Path of Building without that line. Lines don't add up to the whole item: resistances stop at the cap and damage bonuses multiply.</div>
       <table class="rows mod-break">${res.rows.map((x) => `<tr class="${x.none || x.failed ? 'unweighted' : ''}"><td>${text(x)}</td><td class="r">${worth(x)}</td></tr>`).join('')}</table>
-      ${res.charm && allNone ? '<div class="dim small">Path of Building counts a charm\'s mods only while the charm is active.</div>' : ''}`;
+      ${res.charm && allNone ? '<div class="dim small">Path of Building doesn\'t count a charm\'s charge and duration mods, and counts its buff only while the charm is active.</div>' : ''}`;
   };
   // the "What each mod does" toggle: loads the breakdown the first time it opens, keeps it for redraws
   //   el: the card; key: the item shown; onResize: the popup's resize; itemText: Check an item's text (else the popup's item)

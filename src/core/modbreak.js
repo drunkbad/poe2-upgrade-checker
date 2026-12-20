@@ -24,7 +24,12 @@ function withoutLine(raw, text) {
   // mods come after the first separator: a property line with the same words is never the one removed
   const first = lines.findIndex((l) => /^-{4,}\s*$/.test(l));
   for (let i = Math.max(0, first); i < lines.length; i++) {
-    if (lines[i].trim() === want) return [...lines.slice(0, i), ...lines.slice(i + 1)].join('\n');
+    if (lines[i].trim() !== want) continue;
+    // advanced copy: a "{ Prefix Modifier … }" header with nothing left under it goes too (a
+    // hybrid mod's header stays for its other line)
+    const head = (l) => /^\{.*\}\s*$/.test(String(l || '').trim());
+    const lone = i > 0 && head(lines[i - 1]) && (i + 1 >= lines.length || head(lines[i + 1]) || /^-{4,}\s*$/.test(lines[i + 1]) || !lines[i + 1].trim());
+    return [...lines.slice(0, lone ? i - 1 : i), ...lines.slice(i + 1)].join('\n');
   }
   return null;
 }

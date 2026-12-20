@@ -66,3 +66,18 @@ test('modbreak: rows mark lines that change nothing and copies that failed', () 
   assert.strictEqual(rows[1].none, true);
   assert.strictEqual(rows[2].failed, true);
 });
+
+test('modbreak: advanced copy: a mod goes with its header, a hybrid mod keeps it for its other line', () => {
+  const ADV = 'Item Class: Jewels\nRarity: Rare\nStorm Spark\nRuby\n--------\nItem Level: 84\n--------\n{ Prefix Modifier "Hale" (Tier: 2) — Life }\n7(6-8)% increased maximum Life\n{ Suffix Modifier "of the Kiln" (Tier: 3) — Fire, Resistance }\n+15(13-17)% to Fire Resistance\n{ Prefix Modifier "Hybrid" (Tier: 1) — Damage }\n10(8-12)% increased Global Physical Damage\n+20(15-25) to Accuracy Rating\n';
+  const v = M.variants(parseItem(ADV));
+  assert.strictEqual(v.length, 4);
+  const life = v.find((x) => /Life/.test(x.text));
+  assert.doesNotMatch(life.raw, /Hale/);
+  assert.match(life.raw, /of the Kiln/);
+  const fire = v.find((x) => /Fire/.test(x.text));
+  assert.doesNotMatch(fire.raw, /of the Kiln/);
+  const phys = v.find((x) => /Physical/.test(x.text));
+  assert.match(phys.raw, /"Hybrid"[^\n]*\n\+20\(15-25\) to Accuracy Rating/);
+  const acc = v.find((x) => /Accuracy/.test(x.text));
+  assert.match(acc.raw, /"Hybrid"[^\n]*\n10\(8-12\)% increased Global Physical Damage$/);
+});
