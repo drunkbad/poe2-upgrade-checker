@@ -2,6 +2,7 @@
 
 // A loot filter section from your build, saved as a copy of your own filter:
 //  - the guide's uniques you don't have yet, and the best runes for your sockets (Best runes)
+//  - every unique in four steps by its poe.ninja price, the most valuable loudest
 //  - identified rares with the mods your build values most (PoE1: affix names)
 //  - better bases of the kinds you wear (Path of Building's base data), and your own bases
 // The app remembers the file it wrote for each character, says when your gear or build has changed
@@ -66,17 +67,40 @@ module.exports = function (C) {
     const uniques = ((src && src.uniques) || []).filter((u) => !worn.has(u.name));
     const runes = C.runePicks ? C.runePicks() : [];
     const prof = C.store.listProfiles().find((x) => x.active);
-    return { plan, opts: { game, name: prof && prof.name, level, uniques, runes } };
+    // every unique by price (poe.ninja), only when the file is written: prices change all day, so
+    // they aren't part of what says the filter is out of date
+    let valueTiers = []; let prices = null;
+    if (withMods) {
+      try {
+        const league = await C.ninjaLeague();
+        const answers = []; const types = filterLib.tierTypes(game);
+        for (const t of types) {
+          try { answers.push(await C.ninjaGet(C.ninjaLib.itemUrls(league, t, game))); } catch (err) { C.log(`filter: poe.ninja ${t}: ${err.message}`); }
+        }
+        valueTiers = filterLib.uniqueTiers(answers, game);
+        prices = { league, when: new Date().toISOString().slice(0, 10), missing: types.length - answers.length, of: types.length };
+      } catch (err) { C.log('filter: unique prices: ' + err.message); prices = { missing: 1, of: 1 }; }
+      if (!C.sameGame()) return null;
+    }
+    return { plan, opts: { game, name: prof && prof.name, level, uniques, runes, valueTiers, prices } };
   }
   const sigOf = (made) => filterLib.signature(made.plan.map((p) => ({ ...p, affixes: [] })), made.opts);
-  const messageOf = (file, section) => {
+  const messageOf = (file, section, made) => {
     const bits = [];
     if (section.uniques) bits.push(`${section.uniques} unique${section.uniques === 1 ? '' : 's'} your build uses`);
+    if (section.tierBases) bits.push(`${section.tierBases} unique base${section.tierBases === 1 ? '' : 's'} ranked by price`);
     if (section.runes) bits.push(`${section.runes} rune${section.runes === 1 ? '' : 's'} for your sockets`);
     if (section.modBlocks) bits.push(`${section.modBlocks} slot${section.modBlocks === 1 ? '' : 's'} of mod highlights`);
     if (section.better) bits.push(`${section.better} better base${section.better === 1 ? '' : 's'}`);
     if (section.bases) bits.push(`your ${section.bases} base${section.bases === 1 ? '' : 's'} (item level ${section.minIlvl}+)`);
-    return `Saved "${path.basename(file)}" with ${bits.join(', ')}.`;
+    return `Saved "${path.basename(file)}" with ${bits.join(', ')}.${pricesNote(made)}`;
+  };
+  // poe.ninja didn't answer for some unique lists: those uniques aren't ranked in this file
+  const pricesNote = (made) => {
+    const p = made && made.opts.prices;
+    if (!p || !p.missing) return '';
+    return p.missing >= p.of ? " Unique prices weren't ranked: poe.ninja couldn't be reached. Click Remake later to add them."
+      : ` Some uniques weren't ranked: poe.ninja didn't answer for ${p.missing} of ${p.of} unique lists. Click Remake later to add them.`;
   };
   async function writeFilter(file, source, made) {
     const section = filterLib.build(made.plan, made.opts);
@@ -111,7 +135,7 @@ module.exports = function (C) {
     if (source && path.resolve(save.filePath) === path.resolve(source)) return { ok: false, error: 'Save it under a new name: your own filter stays as it is.' };
     const r = await writeFilter(save.filePath, source, made);
     if (!r.ok) return r;
-    return { ok: true, file: r.file, message: `${messageOf(r.file, r.section)} In the game: Options → Game → Item Filter, pick it, then reload. The app tells you here when your gear or build changes, so you can make it again in one click.` };
+    return { ok: true, file: r.file, message: `${messageOf(r.file, r.section, made)} In the game: Options → Game → Item Filter, pick it, then reload. The app tells you here when your gear or build changes, so you can make it again in one click.` };
   }));
 
   // the filter you made: still matching your gear and build?
@@ -134,7 +158,7 @@ module.exports = function (C) {
     if (!made) return C.SWITCHED();
     const r = await writeFilter(lf.file, lf.source && fs.existsSync(lf.source) ? lf.source : null, made);
     if (!r.ok) return r;
-    return { ok: true, file: r.file, message: `${messageOf(r.file, r.section)} Reload it in the game (Options → Game → Item Filter → reload).` };
+    return { ok: true, file: r.file, pricesNote: pricesNote(made), message: `${messageOf(r.file, r.section, made)} Reload it in the game (Options → Game → Item Filter → reload).` };
   }
   // your gear or build changed and the filter you made no longer matches: one notification per change,
   // click to make it again in place
@@ -159,7 +183,7 @@ module.exports = function (C) {
       const n = new Notification({ title: `Your loot filter is out of date`, body: `${path.basename(lf.file)} was made for your old gear or build. Click to make it again.`, icon: C.ICON });
       n.on('click', async () => {
         const r = await remake();
-        if (Notification.isSupported()) { const m = new Notification({ title: r.ok ? 'Loot filter made again' : 'Loot filter not made', body: r.ok ? `${path.basename(r.file)}: reload it in the game (Options → Game → Item Filter).` : r.error, icon: C.ICON }); C.keepNotification(m); m.show(); }
+        if (Notification.isSupported()) { const m = new Notification({ title: r.ok ? 'Loot filter made again' : 'Loot filter not made', body: r.ok ? `${path.basename(r.file)}: reload it in the game (Options → Game → Item Filter).${r.pricesNote || ''}` : r.error, icon: C.ICON }); C.keepNotification(m); m.show(); }
         C.notifySettings('settings:changed');
       });
       C.keepNotification(n);
