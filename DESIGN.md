@@ -1,4 +1,8 @@
-# Game-native
+# Slate
+
+The main window, popup and trade results load [theme.css](src/ui/css/theme.css) last. Use its slate surfaces, system type and gold actions for these windows. Preserve item rarity and warning colours.
+
+## Original game-native foundation
 
 The design language of PoE Upgrade Checker. It's built the way Path of Exile's own item tooltips and panels are: a warm near-black ground, rarity-tinted centred headers, thin separators, grey labels with white values, mod text in the games' blue, and small caps instead of spaced capitals. It borrows the games' visual grammar, not GGG's property: no logos, artwork or game fonts, everything drawn in CSS.
 

@@ -11,6 +11,7 @@ let state = null;
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.tabs button').forEach((x) => { x.classList.toggle('active', x === b); if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.id === 'tab-' + b.dataset.tab));
+  document.querySelector('.nav-more').open = false;
 }));
 
 let accountAt = 0; // when the sign-in status was last checked
@@ -45,6 +46,12 @@ async function load() {
   $('#popupPosition').value = state.settings.popupPosition || 'cursor';
   $('#uiScale').value = String(state.settings.uiScale || 1);
   $('#popupDetail').value = state.settings.popupDetail || 'compact';
+  ['showPriorities', 'showResistances', 'showLootFilter'].forEach((key) => {
+    const enabled = !!state.settings[key];
+    $('#' + key).checked = enabled;
+    const panel = document.querySelector(`[data-setting-panel="${key}"]`);
+    if (panel) panel.classList.toggle('hidden', !enabled || (key === 'showResistances' && state.pobOn));
+  });
   $('#colorblind').checked = !!state.settings.colorblind;
   document.body.classList.toggle('cb', !!state.settings.colorblind);
   if (document.activeElement !== $('#resultsHotkey')) $('#resultsHotkey').value = state.settings.resultsHotkey || 'Ctrl+Shift+D';
@@ -86,6 +93,14 @@ async function load() {
   const le = $('#loadError');
   if (le) { le.classList.toggle('hidden', !state.loadError); if (state.loadError) le.textContent = `Your settings file couldn't be read (${state.loadError}), so the app started with defaults. The old file was kept next to it as poe2-upgrade-checker.json.unreadable-…`; }
 }
+
+['showPriorities', 'showResistances', 'showLootFilter'].forEach((key) => $('#' + key).addEventListener('change', async () => {
+  const enabled = $('#' + key).checked;
+  await window.api.setSetting(key, enabled);
+  state.settings[key] = enabled;
+  const panel = document.querySelector(`[data-setting-panel="${key}"]`);
+  if (panel) panel.classList.toggle('hidden', !enabled || (key === 'showResistances' && state.pobOn));
+}));
 
 function summary(item) {
   const top = (item.lines || []).filter((l) => l.key).slice(0, 4).map((l) => l.text).join(' · ');

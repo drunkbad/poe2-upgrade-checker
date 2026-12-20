@@ -7,7 +7,7 @@ const SETTABLE = new Set([
   'advancedCopy', 'alertEvery', 'autoHideSeconds', 'autoRate', 'autoSwitchChar', 'autoUpdate', 'autoUpdateGear',
   'betaUpdates', 'budget', 'build', 'buildTweaks', 'colorblind', 'divineRate', 'league', 'leveling', 'noCorrupted', 'valueBands',
   'openSettingsOnStart', 'paused', 'pobDamageWeight', 'popupDetail', 'popupPosition', 'resultsHotkey', 'setupHidden',
-  'soldCheck', 'startWithWindows', 'status', 'uiScale', 'usageStats', 'watchClipboard', 'wizardDone',
+  'showLootFilter', 'showPriorities', 'showResistances', 'soldCheck', 'startWithWindows', 'status', 'uiScale', 'usageStats', 'watchClipboard', 'wizardDone',
 ]);
 
 const settable = (key) => typeof key === 'string' && SETTABLE.has(key);
