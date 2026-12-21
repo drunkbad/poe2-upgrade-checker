@@ -426,6 +426,45 @@ local function mainSkillName(g)
   return n or g.displayLabel or nil
 end
 
+-- PoE2: Path of Building 0.27 has the campaign quest rewards as passive tree nodes instead of
+-- Configuration settings. A build saved before that (or an export without them) has none, so it
+-- would be judged with 0 Spirit from quests and lower resistances. A build with no quest node at all
+-- gets the ones its level is past, the same nine rewards the settings had (levels from Path of
+-- Building 0.26's QuestRewards.lua). Rewards you choose between (tattoos, lessons) and the 1.0
+-- campaign's new boons aren't guessed. A build with any quest node is left as it is.
+local QUEST_NODES = {
+  { id = 34570, level = 2 },  -- Head of the Winter Wolf: +10% to Cold Resistance (Act 1, Beira)
+  { id = 14354, level = 11 }, -- Gemrot Skull: +30 to Spirit (Act 1, King in the Mists)
+  { id = 17386, level = 15 }, -- Candlemass' Essence: +20 to maximum Life (Act 1)
+  { id = 49308, level = 30 }, -- Sisters of Garukhan: +10% to Lightning Resistance (Act 2)
+  { id = 46213, level = 36 }, -- Gembloom Skull: +30 to Spirit (Act 3, Ignagduk)
+  { id = 49123, level = 37 }, -- The Flame Core: +10% to Fire Resistance (Act 3, Blackjaw)
+  { id = 9654, level = 51 },  -- Eye of Hinekora: 5% increased maximum Mana (Act 4)
+  { id = 48343, level = 61 }, -- Mysterious Vial: 5% increased maximum Life (Interlude 2)
+  { id = 55625, level = 61 }, -- Gemcrust Skull: +40 to Spirit (Interlude 3, Lythara)
+}
+local function addQuestRewards()
+  if GAME ~= "poe2" then return nil end
+  local spec = build and build.spec
+  if not (spec and spec.nodes and spec.allocNodes) then return nil end
+  for _, node in pairs(spec.allocNodes) do if node.isQuestReward then return nil end end
+  local level = tonumber(build.characterLevel) or 1
+  local added = {}
+  for _, q in ipairs(QUEST_NODES) do
+    local node = spec.nodes[q.id]
+    if node and node.isQuestReward and q.level <= level then
+      node.alloc = true
+      node.allocMode = 0
+      spec.allocNodes[q.id] = node
+      added[#added + 1] = table.concat(node.sd or {}, ", ")
+    end
+  end
+  if #added == 0 then return nil end
+  spec:BuildAllDependsAndPaths()
+  if build.buildFlag ~= nil then build.buildFlag = true end
+  return added
+end
+
 local function summary()
   local o = build.calcsTab.mainOutput
   local okk, kind = pcall(skillKind)
@@ -630,7 +669,7 @@ local function sheet()
     local key, asc, notables, points = {}, {}, {}, 0
     for _, node in pairs(build.spec.allocNodes or {}) do
       local t = node.type
-      if t ~= "ClassStart" and t ~= "AscendClassStart" then
+      if t ~= "ClassStart" and t ~= "AscendClassStart" and not node.isFreeAllocate then
         if node.ascendancyName then
           if t == "Notable" or node.isNotable then asc[#asc + 1] = node.dn end
         else
@@ -1086,6 +1125,8 @@ while true do
         return { ok = false, error = "Path of Building couldn't load this build: " .. msg }
       end
       if not (build and build.spec and build.calcsTab and build.calcsTab.mainOutput) then return { ok = false, error = "Path of Building couldn't load this build." } end
+      local okq, quests = pcall(addQuestRewards)
+      if not okq then quests = nil end
       do local st = skillState(); pcall(addDefaultAttack); pcall(restoreSkills, st) end
       -- one full pass with everything in place: a build with no skills (or a hand-made one) can be
       -- left on PoB's first, level 1 pass, and every comparison would then start from that
@@ -1093,6 +1134,7 @@ while true do
       local r = summary()
       if converted then r.treeConverted = { from = converted, to = latestTreeVersion, newer = newer or nil } end
       if timeless then r.timelessRemoved = timeless end
+      if quests then r.questsAdded = quests end
       return r
     elseif req.cmd == "equip" then
       local st = skillState()

@@ -20,7 +20,7 @@ const ROOT = path.join(__dirname, '..');
 // update the commit together with a test run against a real build (npm test runs PoB's own test builds)
 const TARGETS = [
   {
-    name: 'Path of Building (PoE2)', repo: 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git', tag: 'v0.26.0', commit: '3d6df1a6600976d50131baa5698e606f31e51db5',
+    name: 'Path of Building (PoE2)', repo: 'https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2.git', tag: 'v0.27.0', commit: 'fe64d19f40608af7595d4a737441c7651aa33e2f',
     dest: path.join(ROOT, 'vendor', 'pob'),
     paths: ['/src/**/*.lua', '/src/**/*.json', '!/src/Export/',
       '/runtime/lua/', '/runtime/lua51.dll', '/runtime/lua-utf8.dll', '/runtime/zlib1.dll', '/runtime/vcruntime140.dll', '/LICENSE.md', '/manifest.xml'],
