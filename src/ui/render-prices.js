@@ -136,6 +136,24 @@
   };
   // how far to trust a price: a small chip, the reason in its tooltip
   const CONF = { solid: ['solid price', 'conf-solid'], rough: ['rough price', 'conf-rough'], guess: ['a guess', 'conf-guess'] };
+  // Plot each seller once, after the same stale and bait exclusions as the estimate.
+  window.priceChart = function (summary) {
+    const prices = summary?.samples;
+    if (!prices || prices.length < 3) return '';
+    const low = prices[0], high = prices[prices.length - 1];
+    const bins = Array(high === low ? 1 : 12).fill(0);
+    const step = (high - low) / bins.length;
+    for (const price of prices) bins[step ? Math.min(11, Math.floor((price - low) / step)) : 0]++;
+    const peak = Math.max(...bins);
+    const label = n => R.esc(Number(n.toPrecision(4)) + ' ' + summary.unit);
+    const bars = bins.map((count, i) => {
+      const range = step ? label(low + i * step) + ' – ' + label(low + (i + 1) * step) : label(low);
+      return `<rect x="${i * 10}" y="${24 - count / peak * 24}" width="9" height="${count / peak * 24}"><title>${range} · ${count} sellers</title></rect>`;
+    }).join('');
+    return `<div class="price-chart"><svg role="img" aria-label="Asking prices by seller" viewBox="0 0 ${bins.length * 10} 24" preserveAspectRatio="none">${bars}</svg>
+      <div>${label(low)}<span>${prices.length} asks</span>${label(high)}</div></div>`;
+  };
+
   window.confHtml = function (c) {
     if (!c || !CONF[c.grade]) return '';
     const [t, cls] = CONF[c.grade];
@@ -191,7 +209,7 @@
         <div class="name ${R.esc((it.rarity || '').toLowerCase())}">${R.esc(it.name || '')}</div>
         ${base ? `<div class="meta">${R.esc(base)}</div>` : ''}
         ${opts.closable ? '<button class="x" id="closeBtn" title="Close">×</button>' : ''}
-        ${body}
+        ${body}${window.priceChart(t)}
         ${window.weaponDpsHtml(r)}
       </div>`;
     const c = el.querySelector('#closeBtn');

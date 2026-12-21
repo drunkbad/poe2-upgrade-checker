@@ -103,3 +103,11 @@ test('price: loose matches far apart give a range, not one made-up number (the C
   // loose matches that agree (2x apart) still give a price
   assert.strictEqual(tooWide(priceStats([335, 400, 520, 684].map((ex) => L(ex)), { now: NOW })), false);
 });
+
+test('price histogram uses sorted seller minima after stale and bait exclusions', () => {
+  const listings = [105, 100, 110, 103, 1].map((priceEx, i) => ({ priceEx, account: String(i) }));
+  listings.push({ priceEx: 190, account: '0' }, { priceEx: 80, account: 'old', indexed: '2000-01-01' });
+  const stats = priceStats(listings, { now: Date.UTC(2026, 11, 20) });
+  assert.deepStrictEqual(stats.samples, [100, 103, 105, 110]);
+  assert.strictEqual(stats.samples.length, stats.count);
+});

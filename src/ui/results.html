@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/native.css">
   <link rel="stylesheet" href="css/results-trade.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/market.css">
 </head>
 <body class="results">
   <header class="res-top">
@@ -28,6 +29,7 @@
         <option value="gear">Best gear score</option>
         <option value="near" title="Listings within 80% of the best upgrade in your budget, cheapest first; then the rest by upgrade">Near-best, cheapest</option>
         <option value="value" title="The upgrade, less a little for each tenfold of the price: Path of Building's way of weighing value">Best value for the price</option>
+        <option value="efficiency">Gain per divine</option>
         <option value="price">Cheapest</option>
         <option value="site">Trade site order</option>
       </select></label>
@@ -40,6 +42,9 @@
       </div>
     </div>
     <div class="toolbar res-actions">
+      <button id="library" aria-expanded="false" aria-controls="libraryPanel">Searches</button>
+      <button id="compare" aria-pressed="false">Compare</button>
+      <label><input id="compact" type="checkbox"> Compact</label>
       <button id="site">Open on trade site</button>
       <button id="save" title="Save this search so you can re-run it later">Save search</button>
       <span class="grow"></span>
@@ -48,6 +53,10 @@
     </div>
     <div id="gsHelp" class="gs-panel hidden"></div>
   </div>
+  <section id="libraryPanel" class="hidden">
+    <div class="market-tabs"><button data-library="saved">Saved</button><button data-library="history">History</button><button data-library="stars">Bookmarks</button></div>
+    <div id="libraryStatus" role="status"></div><div id="libraryRows"></div>
+  </section>
   <main id="list" class="res-list"></main>
   <div class="row center"><button id="more">Load 10 more</button><span id="moreMsg" class="note"></span></div>
   <script src="icons.js"></script>
@@ -58,6 +67,7 @@
   <script src="render-blocks.js"></script>
   <script src="render-prices.js"></script>
   <script src="render-cards.js"></script>
+  <script src="market.js"></script>
   <script src="results.js"></script>
 </body>
 </html>

@@ -132,7 +132,7 @@
       : `${r.replacing.length && !flask ? `<button class="find" id="quickFind" title="Listings that score higher for your build than your equipped ${R.esc(r.targetSlot)}">Find upgrades${R.esc(budget)}</button>`
         : `<button class="find" id="likeFind" title="Listings with this item's stats">Find items like this${R.esc(budget)}</button>`}
          <button id="priceFind" title="What similar items sell for">What's it worth?</button>
-         <button class="link" id="pricePick" title="Choose which stats the price check matches, and their minimums">Price by chosen stats…</button>`;
+         <button class="link" id="pricePick" title="Choose which stats the price check matches, and their roll ranges">Price by chosen stats…</button>`;
 
     const lossRows = r.isEquipped ? [] : r.pob ? (r.pob.resLoss || []) : ((r.character && r.character.res) || []).filter((x) => x.from != null && x.delta < 0 && x.under && (x.el !== 'chaos' || !x.wasUnder));
     const dmgLoss = !r.isEquipped && r.pob ? r.pob.dmgLoss : null;
@@ -284,7 +284,9 @@
     if (pp) pp.addEventListener('click', async () => {
       const box = el.querySelector('#pricePickBox');
       if (!box.classList.contains('hidden')) { box.classList.add('hidden'); resize(); return; }
-      const f = await window.api.findRows(ref);
+      if (box.hasChildNodes()) { box.classList.remove('hidden'); resize(); return; }
+      const f = await window.api.findRows(ref).catch(() => null);
+      if (!box.isConnected) return;
       const rows = ((f && f.rows) || []).filter((x) => x.source !== 'base' || /^\[(Base|Weapon)\]/.test(x.key));
       if (!rows.length) { msgEl().textContent = 'No stats to choose from.'; resize(); return; }
       // the trade site's totals: one "total elemental resistance" counts fire, cold, lightning and all-res mods alike
@@ -299,10 +301,11 @@
         if (/all Elemental Resistances/i.test(k)) x.inTotal = true;
       }
       if (resRows >= 2 && resSum > 0) rows.unshift({ key: 'Total elemental resistance', id: 'pseudo.pseudo_total_elemental_resistance', idType: 'pseudo', value: resSum, total: true });
-      box.innerHTML = `<div class="dim small">Match these stats (at least the value shown):</div>
+      box.innerHTML = `<div class="dim small">Match selected stats · minimum / maximum</div>
         <div class="pp-presets"><span class="dim small">Minimums:</span> <button class="link" data-pct="0.8">80%</button> <button class="link" data-pct="0.9">90%</button> <button class="link" data-pct="1">100%</button></div>
         ${rows.map((x, i) => `<label class="pp-row"><input type="checkbox" data-i="${i}" ${x.source === 'socket' || x.inTotal ? '' : 'checked'}> <span title="${R.esc(x.key)}">${x.total ? `<b>${R.esc(x.key)}</b> (%)` : `${R.esc(R.statName(x.key))}${/#%/.test(x.key) ? ' (%)' : ''}`}</span>
-          <input type="number" class="num pp-min" data-i="${i}" value="${R.esc(Math.floor(Number(x.value) * 10) / 10)}" step="any"></label>`).join('')}
+          <input type="number" aria-label="Minimum for ${R.esc(x.key)}" placeholder="Min" class="num pp-min" data-i="${i}" value="${R.esc(Math.floor(Number(x.value) * 10) / 10)}" step="any">
+          <input type="number" class="num pp-max" aria-label="Maximum for ${R.esc(x.key)}" placeholder="Max" data-i="${i}" step="any"></label>`).join('')}
         <div class="actions"><button class="find" id="pricePickGo">Price with these</button></div>`;
       box.classList.remove('hidden');
       box.querySelectorAll('[data-pct]').forEach((b) => b.addEventListener('click', () => {
@@ -310,8 +313,16 @@
       }));
       resize();
       run(box.querySelector('#pricePickGo'), () => {
-        const picks = rows.map((x, i) => ({ x, on: box.querySelector(`input[type=checkbox][data-i="${i}"]`).checked, min: box.querySelector(`.pp-min[data-i="${i}"]`).value }))
-          .filter((p) => p.on).map((p) => ({ key: p.x.key, min: p.min === '' ? null : Number(p.min), source: p.x.source, id: p.x.id, idType: p.x.idType }));
+        const picks = [];
+        for (const [i, x] of rows.entries()) {
+          if (!box.querySelector(`input[type=checkbox][data-i="${i}"]`).checked) continue;
+          const min = box.querySelector(`.pp-min[data-i="${i}"]`);
+          const max = box.querySelector(`.pp-max[data-i="${i}"]`);
+          if (!min.validity.valid || !max.validity.valid) return Promise.resolve({ ok: false, error: 'Enter a number or leave the limit blank.' });
+          picks.push({ key: x.key, min: min.value === '' ? null : min.valueAsNumber,
+            max: max.value === '' ? null : max.valueAsNumber, source: x.source, id: x.id, idType: x.idType });
+        }
+        if (picks.some(p => p.max != null && p.min != null && p.max < p.min)) return Promise.resolve({ ok: false, error: 'Maximum must be at least the minimum.' });
         if (!picks.length) return Promise.resolve({ ok: false, error: 'Tick at least one stat.' });
         return withWorth(window.api.priceCheck(ref, picks));
       }, 'Checking prices…');

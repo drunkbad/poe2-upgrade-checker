@@ -36,6 +36,16 @@ The whole setup, step by step (build import from Path of Building or poe.ninja, 
 
 ## Features
 
+### In-game evaluation and market
+
+- On gear, **F2** opens Build and **F3** opens Price. Switch views without copying again. Open **Craft** when affix information is available, or **Market** to search. For eligible items, choose modifiers, set minimum and optional maximum rolls, and press **Price with these**. Editing alone sends no search.
+- The chart shows the asking prices used for the estimate, one per seller after exclusions. Hover a bar for its range and count.
+- In results, open **Searches** to rerun saved or recent searches and manage alerts. Type the same folder name on several saved searches to group them. Clear the name to unfile a search.
+- **Save item** bookmarks a price snapshot and the original search locally. **Compare** shows bookmarked listings from the currently loaded results against your equipped gear, including any hidden by filters. **All listings** restores your filters. Bookmarks do not guarantee availability.
+- **Compact** reduces listing height. **Gain per divine** sorts by score gained per divine, keeping the existing priority for availability and build losses.
+
+### Other features
+
 - **Slate theme** with high contrast labels and gold actions across the main window, item popup and trade results.
 
 - **Judged by Path of Building, for any build:**

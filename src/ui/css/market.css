@@ -1,0 +1,78 @@
+/* Shared overlay surfaces. Keep rarity, warning and colour-blind overrides. */
+body.popup, body.results {
+  --void: #101214;
+  --abyss: #191c20;
+  --abyss-2: #22262b;
+  --iron: #48423a;
+  --iron-lo: #343330;
+  --rail: color-mix(in srgb, var(--gold) 35%, var(--abyss));
+  line-height: 1.36;
+}
+body.popup .card, body.results .listing.tt-row, #libraryPanel {
+  background: var(--abyss);
+  border-radius: 5px;
+  border-color: var(--iron);
+}
+body.popup .card > .name { border-radius: 4px 4px 0 0; }
+body.popup button:not(.link,.x), body.results button:not(.link) { border-radius: 4px; }
+.market-tabs {
+  display: flex;
+  gap: 2px;
+  margin-block: 8px;
+  border-block: 1px solid var(--rail);
+  -webkit-app-region: no-drag;
+}
+body .market-tabs button {
+  flex: 1;
+  padding: 7px 3px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ash);
+  font-size: 13px;
+}
+body .market-tabs button:hover, body .market-tabs button[aria-pressed=true],
+body.results button[aria-pressed=true], #library[aria-expanded=true] {
+  background: var(--abyss-2);
+  border-color: var(--gold);
+  color: var(--gold-hi);
+}
+.cmp[data-panel=market] :is(.decision-impact,.decision-changes,[data-disclosure=craft],[data-disclosure=mods]),
+.cmp[data-panel=craft] :is(.decision-impact,.decision-changes,.decision-price,#pricePickBox,#pricePick),
+.cmp[data-panel=build] :is([data-disclosure=craft],#pricePickBox) { display: none; }
+.price-pick .pp-row { border-bottom: 1px solid var(--iron-lo); padding-block: 4px; }
+.price-pick .pp-row:hover { background: var(--abyss-2); }
+.price-pick .pp-row span { min-width: 0; overflow-wrap: anywhere; }
+.price-pick .pp-row input.num { width: 60px; padding: 4px; font-variant-numeric: tabular-nums; }
+.price-chart { max-width: 360px; margin: 8px auto; color: var(--ash); font-size: 12px; }
+.price-chart svg { width: 100%; height: 38px; display: block; fill: var(--gold); border-bottom: 1px solid var(--rail); }
+.price-chart rect:hover { fill: var(--gold-hi); }
+.price-chart div { display: flex; justify-content: space-between; margin-top: 3px; }
+body.results .res-title { font-size: 22px; }
+body.results .res-head { border-bottom-color: var(--rail); }
+body.results .res-actions { flex-wrap: wrap; gap: 6px; }
+body.results .res-actions button, body.results .star { padding: 4px 8px; font-size: 13px; }
+body.results .listing.tt-row:hover { outline: 1px solid var(--rail); }
+body.results .tt { background: var(--void); min-width: 0; overflow-wrap: anywhere; }
+body.results .star { align-self: flex-start; }
+#libraryPanel { padding: 4px 12px 12px; margin-top: 8px; border: 1px solid var(--rail); }
+#libraryRows { max-height: 38vh; overflow: auto; }
+#libraryRows summary { padding: 8px; color: var(--gold); cursor: pointer; }
+#libraryRows div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 5px; border-top: 1px solid var(--iron); }
+#libraryRows span { flex: 1 1 140px; overflow-wrap: anywhere; }
+#libraryRows input { width: 124px; }
+#list { grid-template-columns: 1fr; scroll-margin-top: 180px; }
+#list.comparing { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px),1fr)); gap: 10px; }
+body.results .comparing .tt-grid { grid-template-columns: 1fr; }
+body.results.dense .tt-side, body.results.dense .tt-side .actions { flex-direction: row; align-items: center; flex-wrap: wrap; }
+body.results.dense .tt-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+body.results.dense .listing.tt-row { margin-block: 4px; padding: 7px; }
+body.results.dense .tt-ask { display: none; }
+body.results.dense .tt-side .actions button { padding: 4px; font-size: 12px; }
+@media (max-width: 620px) {
+  body.results.dense .tt-grid { grid-template-columns: 1fr; }
+  body.results .res-head { position: static; }
+}
+.cmp[data-panel=market] .equip-row,
+.cmp[data-panel=market]:has(#pricePickGo) #pricePick { display: none; }
+.cmp[data-panel=market] .more-searches { padding-top: 8px; border-top: 1px solid var(--iron); }

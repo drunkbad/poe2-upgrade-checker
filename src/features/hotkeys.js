@@ -20,7 +20,7 @@ module.exports = function (C) {
   const quickKey = (item) => `${C.tg()}|${C.store.settings.league || ''}|${String(item.raw || '').replace(/\s+$/, '')}`;
   async function showQuickPrice(item, force) {
     quickLast = item;
-    const r = { ok: true, kind: 'quickprice', item: { name: item.name, baseType: item.baseType, itemClass: item.itemClass, rarity: item.rarity, id: item.id }, pending: true };
+    const r = { ok: true, kind: 'quickprice', item: { slot: item.slot, name: item.name, baseType: item.baseType, itemClass: item.itemClass, rarity: item.rarity, id: item.id }, pending: true };
     const key = quickKey(item);
     const hit = quickCache.get(key);
     if (!force && hit && Date.now() - hit.at < QUICK_TTL) {
@@ -45,7 +45,7 @@ module.exports = function (C) {
         else if (t.fallback || t.total == null) r.error = "The trade site didn't answer. Try again in a moment.";
         else if (!t.total) r.error = 'Nothing like it is listed right now.';
         else if (t.summary && t.summary.typical) {
-          r.trade = { typical: t.summary.typical, range: t.summary.range, sellers: t.summary.sellers, total: t.total, confidence: t.summary.confidence, baits: t.summary.baits || 0, caseId: t.summary.caseId || null, sold: t.summary.sold || null };
+          r.trade = { samples: t.summary.samples, unit: t.summary.unit, typical: t.summary.typical, range: t.summary.range, sellers: t.summary.sellers, total: t.total, confidence: t.summary.confidence, baits: t.summary.baits || 0, caseId: t.summary.caseId || null, sold: t.summary.sold || null };
           r.source = `trade site, ${t.league}`;
           quickCache.set(key, { at: Date.now(), r: { trade: r.trade, source: r.source } });
           if (quickCache.size > 300) quickCache.delete(quickCache.keys().next().value);

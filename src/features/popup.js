@@ -161,12 +161,20 @@ module.exports = function (C) {
   let popupItem = null;
   let popupSeq = 0; // bumped by every new render; a late PoB answer for an older one is dropped
   let popupResult = null; // the comparison on show (a refresh replaces it; its price carries over)
+  ipcMain.handle('popup:view', C.inGame(async (event, id, view) => {
+    if (event.sender !== C.popup?.webContents || !popupItem?.slot || popupItem.id !== id || popupItem.game !== C.tg()) return false;
+    if (view === 'price') await C.showQuickPrice(popupItem);
+    else if (view === 'build') showResult(C.evaluate(popupItem));
+    else return false;
+    return true;
+  }));
   function showResult(result) {
+    const sameItem = popupItem?.id && popupItem.id === result?.item?.id;
     const seq = ++popupSeq;
     popupItem = result && result.item ? C.recentItems.get(result.item.id) || result.item : null;
     popupResult = result;
     if (!C.popup) createPopup();
-    pendingShow = true; // every new copy re-positions the popup at the cursor
+    pendingShow = !sameItem || !C.popup.isVisible(); // keep tab changes under the pointer
     const withPob = result && result.ok && result.kind !== 'price' && result.kind !== 'map' && result.kind !== 'quickprice' && !result.isEquipped && result.item && C.pobOn() && C.pobCanJudge(result.item, result.targetSlot);
     if (withPob) result.pobPending = true;
     // an F2 press that led here (not a refresh of the popup): time it
