@@ -3,6 +3,11 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
+  setLauncherHotkey: key => ipcRenderer.invoke('launcher:key', key),
+  launcherAction: action => ipcRenderer.send('launcher:action', action),
+  onLauncher: cb => ipcRenderer.on('launcher:show', (_e, state) => cb(state)),
+  purchaseDraft: id => ipcRenderer.send('launcher:purchase', id),
+  ledger: request => ipcRenderer.invoke('launcher:ledger', request),
   // popup
   onResult: (cb) => ipcRenderer.on('popup:result', (_e, r) => cb(r)),
   resize: (h) => ipcRenderer.send('popup:resize', h),

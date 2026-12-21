@@ -66,7 +66,7 @@ function toAccelerator(e) {
   return [...parts, key].join('+');
 }
 // Save shows only once a new key is in the box, and Turn off only when a key is set
-const HOTKEY_BOXES = ['hotkey', 'priceHotkey', 'equipHotkey', 'stringsHotkey', 'filterHotkey', 'regexHotkey', 'resultsHotkey'];
+const HOTKEY_BOXES = ['launcherHotkey', 'hotkey', 'priceHotkey', 'equipHotkey', 'stringsHotkey', 'filterHotkey', 'regexHotkey', 'resultsHotkey'];
 function syncHotkeyButtons() {
   for (const id of HOTKEY_BOXES) {
     const inp = $('#' + id);
@@ -111,6 +111,19 @@ const savePriceKey = async (k) => {
 };
 $('#priceHotkeySave').addEventListener('click', () => savePriceKey($('#priceHotkey').value.trim()));
 // "Save as equipped": hover an item you wear and press it (off until you pick a key)
+const launcherKeyNow = () => state.settings.launcherHotkey ?? 'Ctrl+Shift+Space';
+$('#launcherHotkey').addEventListener('keydown', e => {
+  if (captureKeys(e, $('#launcherHotkey'), launcherKeyNow, $('#launcherHotkeyMsg'))) return;
+  const key = toAccelerator(e);
+  if (key) { $('#launcherHotkey').value = key; $('#launcherHotkeyMsg').textContent = 'Click Save to use it.'; }
+});
+async function saveLauncherKey(key) {
+  const res = await window.api.setLauncherHotkey(key);
+  await load();
+  $('#launcherHotkeyMsg').textContent = res.ok ? (key ? 'Saved. Active: ' + key : 'Turned off. Use the tray menu.') : res.error;
+}
+$('#launcherHotkeySave').onclick = () => saveLauncherKey($('#launcherHotkey').value);
+$('#launcherHotkeyOff').onclick = () => saveLauncherKey('');
 const equipKeyNow = () => (state && state.settings.equipHotkey) || '';
 $('#equipHotkey').addEventListener('keydown', (e) => {
   if (captureKeys(e, $('#equipHotkey'), equipKeyNow, $('#equipHotkeyMsg'))) return;

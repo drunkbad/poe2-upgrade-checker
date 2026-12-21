@@ -207,6 +207,7 @@ function card(x) {
         <div class="actions">
           ${x.instant ? `<button class="primary gilded" data-hideout="${esc(x.id)}" title="${data.signedIn ? 'Asks the trade site to take you to the seller\'s hideout, straight from here' : 'Takes you to the seller\'s hideout from here – you sign in to pathofexile.com once the first time'}">Travel to hideout</button>` : ''}
           ${x.whisper ? `<button class="${offline ? '' : 'primary gilded'}" data-whisper="${esc(x.id)}" title="${offline ? 'The seller is offline: they won\'t see a whisper until they come back' : 'Copies the seller\'s whisper – paste it in game chat with Enter, Ctrl+V'}">${offline ? 'Copy whisper (seller offline)' : 'Copy whisper'}</button>` : ''}
+          <button class="link" data-purchase="${esc(x.id)}" title="Review and confirm the actual price in Trades">Record purchase</button>
           <button class="link" data-listing="${esc(x.id)}" title="Opens the trade site in your browser on just this seller's listing">on trade site ↗</button>
         </div>
       </aside>
@@ -282,6 +283,9 @@ function render() {
   $('#site').disabled = !data.url;
   $('#save').classList.toggle('hidden', !!data.error);
   if (window.bindGearWhy) window.bindGearWhy(document);
+  document.querySelectorAll('[data-purchase]').forEach(b => {
+    b.onclick = () => window.api.purchaseDraft(b.dataset.purchase);
+  });
   document.querySelectorAll('[data-whisper]').forEach((b) => b.addEventListener('click', () => {
     const x = data.listings.find((l) => l.id === b.dataset.whisper);
     window.api.copyText(x.whisper);

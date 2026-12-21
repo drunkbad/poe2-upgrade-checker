@@ -137,6 +137,7 @@ module.exports = function (C) {
       { id: 'results', what: 'Results window', key: C.resultsHotkey || '' },
       { id: 'price', what: 'Price only', key: priceHotkey || '' },
       { id: 'equip', what: 'Save as equipped', key: equipHotkey || '' },
+      { id: 'launcher', what: 'Overlay launcher', key: f('launcherHotkeyActive') },
       { id: 'strings', what: 'Search strings', key: f('stringsHotkeyActive') },
       { id: 'filter', what: 'Loot filter editor', key: f('filterHotkeyActive') },
       { id: 'regex', what: 'Search string builder', key: f('regexHotkeyActive') },
@@ -180,6 +181,7 @@ module.exports = function (C) {
     if (wantPrice && !priceHotkey) out.push({ what: 'Price only', key: wantPrice, tab: 'options' });
     const wantEquip = C.store.settings.equipHotkey || '';
     if (wantEquip && !equipHotkey) out.push({ what: 'Save as equipped', key: wantEquip, tab: 'options' });
+    if (C.launcherWanted && !C.launcherHotkeyActive()) out.push({ what: 'Overlay launcher', key: C.launcherWanted, tab: 'options' });
     const wantStrings = C.store.settings.stringsHotkey || '';
     if (wantStrings && C.stringsHotkeyActive && !C.stringsHotkeyActive()) out.push({ what: 'Search strings', key: wantStrings, tab: 'options' });
     const wantFilter = C.store.settings.filterHotkey || '';

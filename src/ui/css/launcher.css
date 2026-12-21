@@ -1,0 +1,29 @@
+body { background: var(--night); color: var(--bone); margin: 0; padding: 0; font-size: 14px; }
+[hidden] { display: none !important; }
+nav { position: sticky; top: 0; z-index: 1; background: var(--night); height: 74px; box-sizing: border-box; display: flex; align-items: stretch; border: 1px solid var(--iron-hi); -webkit-app-region: drag; }
+.grip { width: 14px; margin: 20px 10px; border-inline: 2px dotted var(--iron-hi); }
+nav button { -webkit-app-region: no-drag; flex: 1; padding: 4px; display: grid; justify-items: center; align-content: center; gap: 4px; color: var(--stone); font-size: 13px; background: transparent; border: 0; border-radius: 0; border-bottom: 2px solid transparent; }
+nav button:last-child { flex: .45; font-size: 21px; }
+nav button:hover, nav button[aria-expanded=true] { background: var(--abyss-2); color: var(--gold-hi); border-color: var(--gold); }
+nav i { color: var(--gold); }
+nav .ico { width: 19px; height: 19px; }
+#tools, header, #history > div { display: flex; align-items: center; gap: 10px; }
+#tools { padding: 8px; justify-content: center; }
+main { padding: 12px 18px; }
+header { margin-bottom: 10px; }
+h1, h2 { margin: 0; font-size: 20px; color: var(--bone); }
+h2 { margin: 16px 0 4px; font-size: 15px; }
+#league, #message, label, time, th { color: var(--ash); font-size: 13px; }
+#league, #history span { flex: 1; overflow-wrap: anywhere; }
+form { display: grid; grid-template-columns: 1fr 1.7fr .9fr 1fr auto; gap: 7px; align-items: end; }
+label { min-width: 0; }
+form input, form select { width: 100%; margin-top: 4px; }
+form input, form select, form button { height: 34px; box-sizing: border-box; padding: 5px 7px; font-size: 14px; }
+#message { margin: 8px 0 12px; }
+table { width: 100%; background: var(--abyss); border-collapse: collapse; }
+td, th { padding: 5px 10px; text-align: right; overflow-wrap: anywhere; }
+td:first-child, th:first-child { text-align: left; }
+#history > div { border-top: 1px solid var(--iron); padding: 7px 0; }
+#history b { max-width: 40%; overflow-wrap: anywhere; }
+.gain { color: var(--up); }
+.cost { color: var(--down); }
