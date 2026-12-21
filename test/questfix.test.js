@@ -5,45 +5,29 @@ const fs = require('fs');
 const path = require('path');
 const Q = require('../src/core/questfix');
 
-const VENDOR = path.join(__dirname, '..', 'vendor', 'pob', 'src', 'Data', 'QuestRewards.lua');
-test('questfix: the list matches the bundled Path of Building', { skip: !fs.existsSync(VENDOR) }, () => {
-  const lua = fs.readFileSync(VENDOR, 'utf8').replace(/\r/g, ''); // Windows checkouts have CRLF line ends
-  const got = [];
-  for (const b of lua.match(/\{[^{}]*\}/g)) {
-    const f = Object.fromEntries([...b.matchAll(/\["(\w+)"\] = "?([^",\n]*)"?/g)].map((m) => [m[1], m[2]]));
-    if (f.useConfig === 'true' && f.Stat) got.push({ key: `quest${f.Description}${f.Area}${f.Info}`, level: Number(f.AreaLevel), stat: f.Stat });
+const ROOT = path.join(__dirname, '..');
+const TREE = path.join(ROOT, 'vendor', 'pob', 'src', 'TreeData', '1_0', 'tree.lua');
+
+test('questfix: the engine adds the same quest nodes as questfix.js lists', () => {
+  const lua = fs.readFileSync(path.join(ROOT, 'pob', 'server.lua'), 'utf8');
+  const block = lua.match(/local QUEST_NODES = \{([\s\S]*?)\n\}/)[1];
+  const got = [...block.matchAll(/\{ id = (\d+), level = (\d+), stat = "([^"]+)" \}/g)].map((m) => ({ id: Number(m[1]), level: Number(m[2]), stat: m[3] }));
+  assert.deepStrictEqual(got, Q.QUESTS);
+});
+
+test('questfix: each one is a quest reward node with that stat in the bundled tree', { skip: !fs.existsSync(TREE) }, () => {
+  const lua = fs.readFileSync(TREE, 'utf8').replace(/\r/g, '');
+  for (const q of Q.QUESTS) {
+    const start = lua.indexOf(`\n\t\t[${q.id}]={`);
+    assert.ok(start > 0, `node ${q.id} is in the tree`);
+    const body = lua.slice(start, lua.indexOf('\n\t\t},', start));
+    assert.match(body, /isQuestReward=true/, `node ${q.id} is a quest reward`);
+    assert.ok(body.includes(`"${q.stat}"`), `node ${q.id} gives ${q.stat}`);
   }
-  assert.deepStrictEqual(got, Q.QUESTS.map(({ key, level, stat }) => ({ key, level, stat })));
 });
 
-const build = (level, states) => `<?xml version="1.0"?>\n<PathOfBuilding2>\n<Build level="${level}" className="Shadow"/>\n<Config><ConfigSet id="1">\n${Q.QUESTS.map((q, i) => `<Input boolean="${states[i] ? 'true' : 'false'}" name="${q.key.replace(/'/g, '&apos;')}"/>`).join('\n')}\n</ConfigSet></Config>\n</PathOfBuilding2>`;
-const onIn = (xml) => Q.QUESTS.filter((q) => new RegExp(`boolean="true" name="${q.key.replace(/'/g, '&apos;')}"`).test(xml)).length;
-
-test('questfix: an all-off export gets the quests its level is past back on', () => {
-  const r = Q.fix(build(68, Array(9).fill(false)));
-  assert.strictEqual(r.on.length, 9);
-  assert.strictEqual(onIn(r.xml), 9);
-  assert.strictEqual(Q.summary(r.on), '+100 Spirit, +10% to each elemental resistance, more life');
-  const r30 = Q.fix(build(30, Array(9).fill(false)));
-  assert.deepStrictEqual(r30.on.map((q) => q.level), [2, 11, 15, 30]);
-  assert.strictEqual(onIn(r30.xml), 4);
-});
-test('questfix: a build with any quest on, a PoE1 build or a missing quest is left alone', () => {
-  const mixed = build(68, [true, false, false, false, false, false, false, false, false]);
-  assert.deepStrictEqual(Q.fix(mixed), { xml: mixed, on: [] });
-  const poe1 = build(68, Array(9).fill(false)).replace(/PathOfBuilding2/g, 'PathOfBuilding');
-  assert.strictEqual(Q.fix(poe1).on.length, 0);
-  const short = build(68, Array(9).fill(false)).replace(/<Input[^>]*Lythara"\/>/, '');
-  assert.strictEqual(Q.fix(short).on.length, 0);
-});
-
-test('questfix: each configuration set is fixed on its own', () => {
-  const one = build(68, Array(9).fill(false));
-  const set = one.match(/<ConfigSet[\s\S]*?<\/ConfigSet>/)[0];
-  const mixed = set.replace('id="1"', 'id="3"').replace('boolean="false"', 'boolean="true"');
-  const two = one.replace(set, `${set}\n${set.replace('id="1"', 'id="2"')}\n${mixed}`);
-  const r = Q.fix(two);
-  assert.strictEqual(r.on.length, 9);
-  const sets = r.xml.match(/<ConfigSet[\s\S]*?<\/ConfigSet>/g);
-  assert.deepStrictEqual(sets.map(onIn), [9, 9, 1]); // the set with one quest on is left as it was
+test('questfix: summary of what the engine added', () => {
+  assert.strictEqual(Q.summary(Q.QUESTS.map((q) => q.stat)), '+100 Spirit, +10% to each elemental resistance, more life');
+  assert.strictEqual(Q.summary(Q.QUESTS.filter((q) => q.level <= 30).map((q) => q.stat)), '+30 Spirit, +10% to 2 resistances, more life');
+  assert.strictEqual(Q.summary([]), '');
 });

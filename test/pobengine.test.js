@@ -324,3 +324,28 @@ test('PoB2: what each mod does on a weapon in set II is worked out with that set
   assert.ok(rows.find((r) => /Physical Damage/.test(r.text)).worth.dps > 0);
   assert.ok(rows.find((r) => /Attack Speed/.test(r.text)).worth.dps > 0);
 });
+
+test('PoB2: a tree without quest rewards gets the ones its level is past; one with them is left alone', { skip: skip2, timeout: 120000 }, async () => {
+  // a 1.0 build with a passive tree (every real build has one), at a level, with extra nodes
+  const BP = require('../src/core/buildplanner');
+  const base = BP.toPob(BP.parse(JSON.stringify({ name: 'Quests', ascendancy: 'Shadow2', passives: [{ id: 'attack_speed2_' }], skills: [] })), {}).xml;
+  const xml = (level, nodes) => base.replace(/(<Build\b[^>]*\blevel=")\d+/, `$1${level}`).replace(/(<Spec\b[^>]*\bnodes=")([^"]*)/, (m, a, n) => `${a}${n}${nodes ? ',' + nodes : ''}`);
+  const sheet = async (x) => { const r = await e2.loadBuild(x); const s = await e2.sheet(); return { r, spirit: s.player.Spirit, res: Object.fromEntries(s.res.map((x) => [x.el, x.total])) }; };
+  const at90 = await sheet(xml(90));
+  assert.strictEqual(at90.r.questsAdded.length, 9);
+  assert.strictEqual(at90.spirit, 100);
+  assert.deepStrictEqual([at90.res.Fire, at90.res.Cold, at90.res.Lightning], [-50, -50, -50]);
+  const at20 = await sheet(xml(20));
+  assert.strictEqual(at20.spirit, 30);
+  assert.deepStrictEqual([at20.res.Fire, at20.res.Cold], [-60, -50]);
+  const own = await sheet(xml(90, '14354'));
+  assert.strictEqual(own.r.questsAdded, undefined);
+  assert.strictEqual(own.spirit, 30);
+  // a tree from before 1.0: Path of Building moves it to 1.0, and it gets them too (a fresh engine:
+  // that move starts from the spec loaded before)
+  e2.stop();
+  const old = await sheet(`<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build level="90" className="Sorceress" ascendClassName="None" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classId="3" ascendClassId="0" nodes=""/></Tree></PathOfBuilding2>`);
+  assert.strictEqual(old.r.questsAdded.length, 9);
+  assert.strictEqual(old.spirit, 100);
+  assert.deepStrictEqual([old.res.Fire, old.res.Cold, old.res.Lightning], [-50, -50, -50]);
+});
