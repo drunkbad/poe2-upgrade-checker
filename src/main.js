@@ -421,10 +421,10 @@ app.whenReady().then(() => {
   M.strings.register();
   M.filterEditor.registerHotkey();
   M.regexBuilder.registerHotkey();
-  M.launcher.register();
   // a hotkey another program holds: said once now, not only in the log
   setTimeout(() => M.hotkeys.warnHotkeyProblems(), 3000);
   routeFeature.start();
+  M.launcher.register();
   M.sold.start();
   buildTrayMenu();
   setInterval(C.pollClipboard, 250);

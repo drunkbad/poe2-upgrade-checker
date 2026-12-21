@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Overlay launcher and trade history.** Open the launcher with Ctrl+Shift+Space or from the tray. Confirm purchases and sales in Trades to track your balance by league and currency.
 - **Compare listings and check prices.** Move between Build and Price on the same item. Set roll limits in Market, inspect the spread of asking prices and compare bookmarked listings against your gear.
 - **Valuable uniques stand out in your loot filter.** *Make loot filter…* now ranks every unique by its poe.ninja price in four steps: 5+ divine (largest text, white background, red beam and sound), 1 to 5 divine (orange background, orange beam and a softer sound), a quarter divine to 1 (brown border and a short beam), and a twentieth of a divine to a quarter (slightly larger text, no beam or sound). Cheaper uniques keep your own filter's look. A unique drops unidentified, so the filter can only see its base: each base takes the step of the most valuable unique on it. Prices count only uniques with at least 5 listings, and leave out corrupted and 5- or 6-link copies. They're fetched when the filter is made, so use **Remake** to refresh them. The uniques your build uses still get their own look first.
 

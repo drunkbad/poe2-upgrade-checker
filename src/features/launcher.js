@@ -7,8 +7,9 @@ const ledger = require('../core/ledger');
 
 module.exports = function (C, tools) {
   let win, active = '', current;
-  const wanted = () => C.store.settings.launcherHotkey ?? 'Ctrl+Shift+Space';
-  function register(key = wanted()) {
+  // An unclaimed default stays off for this session. Only explicit bindings warn.
+  const wanted = () => C.store.settings.launcherHotkey ?? active;
+  function register(key = C.store.settings.launcherHotkey ?? 'Ctrl+Shift+Space') {
     if (active === key) return { ok: true };
     const error = C.keyClash(key, 'launcher');
     if (error) return { ok: false, error };
@@ -46,7 +47,8 @@ module.exports = function (C, tools) {
   }
   function context() {
     const game = C.store.activeGame();
-    const league = C.shownLeague() || 'Unspecified league';
+    const league = C.shownLeague();
+    if (!league) return { scope: null, label: C.G(game).short + ' · Select a league' };
     return { scope: JSON.stringify([game, league]), label: C.G(game).short + ' · ' + league };
   }
   function show(view = 'bar', draft = null) {
@@ -105,6 +107,7 @@ module.exports = function (C, tools) {
     if (event.sender !== win?.webContents || !current || request.scope !== current.scope || context().scope !== current.scope) {
       return { error: 'Game or league changed. Close and reopen the launcher.' };
     }
+    if (!current.scope) return { error: 'Choose a league in Find upgrades and reopen Trades.' };
     const previous = C.store.data.ledger;
     if (previous != null && !Array.isArray(previous)) return { error: 'Cannot read the saved trade history.' };
     const entries = [...(previous || [])];

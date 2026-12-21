@@ -21,14 +21,14 @@ window.api.onLauncher(state => {
   ++version;
   scope = state.scope;
   form.reset();
-  form.querySelector('button').disabled = false;
+  form.querySelector('button').disabled = !scope;
   get('league').textContent = state.label;
   get('history').replaceChildren();
   get('totals').replaceChildren();
   get('count').textContent = 'History';
   message.textContent = state.draft?.warning || 'Confirm completed trades only. Prices are recorded in the original currency.';
   if (state.draft?.side) {
-    for (const key of ['side', 'item', 'amount', 'currency']) fields[key].value = state.draft[key] ?? '';
+    for (const key of ['side', 'item', 'amount', 'currency']) fields.namedItem(key).value = state.draft[key] ?? '';
     message.textContent = 'Check the price you paid before confirming this purchase.';
   }
   select(state.view);
@@ -84,12 +84,12 @@ async function update(change = {}) {
     if (result.error) { message.textContent = result.error; return; }
     if (change.add) {
       message.textContent = 'Recorded ' + change.add.item + '.';
-      fields.item.value = fields.amount.value = '';
+      fields.namedItem('item').value = fields.namedItem('amount').value = '';
     }
     if (change.remove) message.textContent = 'Trade removed.';
     render(result);
   } catch (err) { if (version === request) message.textContent = err.message; }
-  finally { if (version === request) form.querySelector('button').disabled = false; }
+  finally { if (version === request) form.querySelector('button').disabled = !scope; }
 }
 get('period').onchange = () => update();
 form.onsubmit = event => {
