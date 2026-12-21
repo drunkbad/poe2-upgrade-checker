@@ -108,7 +108,7 @@ module.exports = function (C) {
     weights: C.store.weights,
     equipped: C.store.equipped,
     seenStats: Object.keys(C.store.data.seenStats),
-    settings: C.store.settings,
+    settings: { ...C.store.settings, launcherHotkey: C.launcherWanted },
     liveResists: C.liveResists(),
     slots: SLOTS,
     lastItem: C.lastItem,

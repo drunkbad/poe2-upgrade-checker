@@ -192,6 +192,8 @@ const C = {
   get registerEquipHotkey() { return M.hotkeys.registerEquipHotkey; },
   get hotkeyProblems() { return M.hotkeys.hotkeyProblems; },
   get forSaleSearch() { return M.forsale && M.forsale.rememberSearch; },
+  get launcherHotkeyActive() { return M.launcher?.active; },
+  get launcherWanted() { return M.launcher.wanted(); },
   get filterHotkeyActive() { return M.filterEditor && M.filterEditor.active; },
   get regexHotkeyActive() { return M.regexBuilder && M.regexBuilder.active; },
   get stringsHotkeyActive() { return M.strings && M.strings.active; },
@@ -288,6 +290,7 @@ require('./features/craft')(C);
 require('./features/modbreak')(C);
 M.strings = require('./features/strings')(C);
 M.forsale = require('./features/forsale')(C);
+M.launcher = require('./features/launcher')(C, M);
 M.filterEditor = require('./features/filtereditor')(C);
 M.regexBuilder = require('./features/regexbuilder')(C);
 const usage = require('./features/stats')(C);
@@ -362,6 +365,7 @@ function buildTrayMenu() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: C.hotkeyStatus.ok ? `Hotkey: ${C.hotkeyStatus.accelerator}` : 'Hotkey not set (see Settings)', enabled: false },
     { label: `${C.G(store.activeGame()).short}${C.G(store.activeGame()).beta ? ' (beta)' : ''} · Character: ${(store.listProfiles().find((p) => p.active) || {}).name || '—'}`, enabled: false },
+    { label: `Overlay launcher${M.launcher.active() ? ' (' + M.launcher.active() + ')' : ''}`, click: M.launcher.toggle },
     { label: `Show / hide results${C.resultsHotkey ? ` (${C.resultsHotkey})` : ''}`, click: C.toggleResults, enabled: !!C.resultsState },
     ...(updates.upd.state === 'ready' ? [{ label: `Restart to update to ${updates.upd.version}`, click: () => updates.updater() && updates.updater().quitAndInstall(true, true) }] : []),
     { label: 'Settings && gear…', click: openSettings },
@@ -420,6 +424,7 @@ app.whenReady().then(() => {
   // a hotkey another program holds: said once now, not only in the log
   setTimeout(() => M.hotkeys.warnHotkeyProblems(), 3000);
   routeFeature.start();
+  M.launcher.register();
   M.sold.start();
   buildTrayMenu();
   setInterval(C.pollClipboard, 250);

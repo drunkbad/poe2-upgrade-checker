@@ -54,6 +54,7 @@ async function load() {
   });
   $('#colorblind').checked = !!state.settings.colorblind;
   document.body.classList.toggle('cb', !!state.settings.colorblind);
+  if (document.activeElement !== $('#launcherHotkey')) $('#launcherHotkey').value = state.settings.launcherHotkey ?? 'Ctrl+Shift+Space';
   if (document.activeElement !== $('#resultsHotkey')) $('#resultsHotkey').value = state.settings.resultsHotkey || 'Ctrl+Shift+D';
   renderSetup();
   renderProfiles();

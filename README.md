@@ -36,6 +36,14 @@ The whole setup, step by step (build import from Path of Building or poe.ninja, 
 
 ## Features
 
+### Overlay launcher and trade history
+
+Press **Ctrl+Shift+Space** or choose **Overlay launcher** in the tray. Drag the left grip to move the toolbar. Escape hides it. If the default shortcut is taken, use the tray. Change or disable the shortcut under **Settings → Hotkeys**.
+
+- **Evaluate** opens the item text checker. F2 and F3 still check a hovered item. **Market** opens the last results or Find upgrades if no search is open. **Tools** includes the loot filter editor and search string builder.
+- **Trades** records completed purchases and sales manually. **Record purchase** on a listing fills in its asking price. Check the amount you paid and press **Confirm**. Traveling, copying a whisper and listing an item never count as completed trades.
+- History is local and shared by characters in the same game and league. If the league is unknown, choose one in **Find upgrades** and reopen Trades before recording. Totals show earned, spent and net per currency for today, the last seven days or all time. Net is sales minus purchases in that currency, with no exchange-rate conversion.
+
 ### In-game evaluation and market
 
 - On gear, **F2** opens Build and **F3** opens Price. Switch views without copying again. Open **Craft** when affix information is available, or **Market** to search. For eligible items, choose modifiers, set minimum and optional maximum rolls, and press **Price with these**. Editing alone sends no search.
@@ -122,6 +130,8 @@ The whole setup, step by step (build import from Path of Building or poe.ninja, 
 </table>
 
 ## Fair play and privacy
+
+Confirmed trades and the launcher position stay in your local settings file.
 
 Bookmarks, search folders and display preferences are saved locally.
 

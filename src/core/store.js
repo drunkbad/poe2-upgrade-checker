@@ -334,7 +334,8 @@ class Store {
           const until = Date.now() + 50 * (i + 1); while (Date.now() < until) { /* wait */ }
         }
       }
-    } catch (err) { if (this.onError) this.onError(err); }
+      return true;
+    } catch (err) { if (this.onError) this.onError(err); return false; }
   }
 
   get weights() { return this.data.weights; }
