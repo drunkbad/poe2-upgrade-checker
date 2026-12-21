@@ -53,11 +53,7 @@ const questFix = require('../core/questfix');
         if (!source) source = { type: 'build' };
         source = { ...source, planner: true, stages: stages.map((x) => ({ from: x.from, to: x.to, label: x.label })), stage: source.stage != null ? source.stage : follow ? 'level' : 100, title: plan.report.name, skillList: plan.report.skills, uniques: (plan.report.uniques || []).slice(0, 20) };
       }
-      let xml = pobLib.decodeCode(code);
-      // an export with every campaign quest reward switched off (poe.ninja's): back on up to your level
-      const quests = questFix.fix(xml);
-      xml = quests.xml;
-      if (quests.on.length) C.log(`pob import: switched on ${quests.on.length} quest rewards the build had off`);
+      const xml = pobLib.decodeCode(code);
       const r = pobLib.parsePob(xml);
       // the build says which game this character is for. A build for the other game goes into a new
       // character, unless this one is still empty.
@@ -125,7 +121,6 @@ const questFix = require('../core/questfix');
           + (rp.missing.length ? ` Not placed: ${rp.missing.join('; ')}.` : '')
           + (rp.notes.length ? ` ${rp.notes.join(' ')}` : '');
       }
-      if (quests.on.length) message += ` The build had every campaign quest reward switched off: switched on the ${quests.on.length} your level is past (${questFix.summary(quests.on)}).`;
       if (r.missingBase && C.tg() === 'poe2') message += ` PoB doesn't store base Armour/Energy Shield, so ${r.missingBase} armour piece${r.missingBase === 1 ? '' : 's'} score a bit low until you copy them in game once.`;
       C.log('pob import: ' + message);
       let engine = null;
@@ -133,8 +128,14 @@ const questFix = require('../core/questfix');
         try {
           const info = await C.pobEngine().ensureLoaded();
           fixPobWeapons(info);
-          // the build's saved resistances are from before the quest rewards: take Path of Building's own
-          if (quests.on.length && info && info.stats && !typed) {
+          // a tree without the campaign quest rewards: the engine added the ones your level is past
+          // (questfix.js), and the build's saved resistances are from before them: take PoB's own
+          const quests = (info && Array.isArray(info.questsAdded) && info.questsAdded) || [];
+          if (quests.length) {
+            message += ` The build had no campaign quest rewards on its passive tree: added the ${quests.length} your level is past (${questFix.summary(quests)}).`;
+            C.log(`pob import: added ${quests.length} quest rewards to the tree`);
+          }
+          if (quests.length && info && info.stats && !typed) {
             const st = info.stats; const res = {};
             for (const [k, el] of [['Fire', 'fire'], ['Cold', 'cold'], ['Lightning', 'lightning'], ['Chaos', 'chaos']]) {
               if (Number.isFinite(st[`${k}Resist`])) res[el] = st[`${k}Resist`] + (Number.isFinite(st[`${k}ResistOverCap`]) ? st[`${k}ResistOverCap`] : 0);

@@ -168,11 +168,11 @@ function createEngine({ log = () => {}, appPath, resourcesPath, packaged, game =
       r.pobGear = r.gear;
       if (overrides.length) {
         const e = await request({ cmd: 'equip', items: overrides }, 60000);
-        if (e.ok) { e.pobGear = r.gear; e.pobStats = r.stats; r = e; }
+        if (e.ok) { e.pobGear = r.gear; e.pobStats = r.stats; e.treeConverted = r.treeConverted; e.timelessRemoved = r.timelessRemoved; e.questsAdded = r.questsAdded; r = e; }
       }
       if (mainPick) {
         const m = await request({ cmd: 'setmain', pick: mainPick }, 60000);
-        if (m.ok) { m.pobGear = r.pobGear; m.pobStats = r.pobStats || r.stats; m.equipped = r.equipped; m.treeConverted = r.treeConverted; m.timelessRemoved = r.timelessRemoved; r = m; }
+        if (m.ok) { m.pobGear = r.pobGear; m.pobStats = r.pobStats || r.stats; m.equipped = r.equipped; m.treeConverted = r.treeConverted; m.timelessRemoved = r.timelessRemoved; m.questsAdded = r.questsAdded; r = m; }
       }
       if (myGen === gen) { buildInfo = r; infoGen = myGen; } // a newer build came in meanwhile: that one wins
       return r;
