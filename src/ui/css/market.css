@@ -1,10 +1,5 @@
 /* Shared overlay surfaces. Keep rarity, warning and colour-blind overrides. */
 body.popup, body.results {
-  --void: #101214;
-  --abyss: #191c20;
-  --abyss-2: #22262b;
-  --iron: #48423a;
-  --iron-lo: #343330;
   --rail: color-mix(in srgb, var(--gold) 35%, var(--abyss));
   line-height: 1.36;
 }
@@ -61,7 +56,7 @@ body.results .star { align-self: flex-start; }
 #libraryRows div { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 5px; border-top: 1px solid var(--iron); }
 #libraryRows span { flex: 1 1 140px; overflow-wrap: anywhere; }
 #libraryRows input { width: 124px; }
-#list { grid-template-columns: 1fr; scroll-margin-top: 180px; }
+#list { scroll-margin-top: 180px; }
 #list.comparing { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px),1fr)); gap: 10px; }
 body.results .comparing .tt-grid { grid-template-columns: 1fr; }
 body.results.dense .tt-side, body.results.dense .tt-side .actions { flex-direction: row; align-items: center; flex-wrap: wrap; }

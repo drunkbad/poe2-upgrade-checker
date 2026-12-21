@@ -57,14 +57,14 @@ function bindPanels(r, same, previousPicker) {
   (card.querySelector('.meta') || card.querySelector('.name')).after(tabs);
   const searches = card.querySelector('.more-searches');
   const originalParent = searches?.parentNode;
-  function select(view, openPicker = true) {
+  function select(view) {
     if (searches && view === 'market') card.querySelector('#findMsg').after(searches);
     else if (searches && searches.parentNode !== originalParent) originalParent.insertBefore(searches, originalParent.lastElementChild);
     panel = view;
     card.dataset.panel = view;
     for (const button of tabs.children) button.setAttribute('aria-pressed', String(button.dataset.view === view));
     if (craft && view === 'craft') craft.open = true;
-    if (openPicker && view === 'market' && picker?.classList.contains('hidden')) card.querySelector('#pricePick')?.click();
+    if (view === 'market' && picker?.classList.contains('hidden')) card.querySelector('#pricePick')?.click();
     report();
   }
   for (const [view, label] of Object.entries({ build: 'Build', price: 'Price', craft: 'Craft', market: 'Market' })) {
@@ -82,8 +82,10 @@ function bindPanels(r, same, previousPicker) {
     };
     tabs.append(button);
   }
-  card.querySelector('#pricePick')?.addEventListener('click', () => {
-    if (panel !== 'market') select('market', false);
+  card.querySelector('#pricePick')?.addEventListener('click', event => {
+    if (panel === 'market') return;
+    event.stopImmediatePropagation();
+    select('market');
   }, { capture: true });
   select(panel === 'craft' && !craft ? 'build' : panel);
 }
