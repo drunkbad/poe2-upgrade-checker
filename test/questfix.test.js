@@ -11,8 +11,8 @@ const TREE = path.join(ROOT, 'vendor', 'pob', 'src', 'TreeData', '1_0', 'tree.lu
 test('questfix: the engine adds the same quest nodes as questfix.js lists', () => {
   const lua = fs.readFileSync(path.join(ROOT, 'pob', 'server.lua'), 'utf8');
   const block = lua.match(/local QUEST_NODES = \{([\s\S]*?)\n\}/)[1];
-  const got = [...block.matchAll(/\{ id = (\d+), level = (\d+) \}/g)].map((m) => ({ id: Number(m[1]), level: Number(m[2]) }));
-  assert.deepStrictEqual(got, Q.QUESTS.map(({ id, level }) => ({ id, level })));
+  const got = [...block.matchAll(/\{ id = (\d+), level = (\d+), stat = "([^"]+)" \}/g)].map((m) => ({ id: Number(m[1]), level: Number(m[2]), stat: m[3] }));
+  assert.deepStrictEqual(got, Q.QUESTS);
 });
 
 test('questfix: each one is a quest reward node with that stat in the bundled tree', { skip: !fs.existsSync(TREE) }, () => {

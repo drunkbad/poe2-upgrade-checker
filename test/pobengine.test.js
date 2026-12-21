@@ -341,4 +341,11 @@ test('PoB2: a tree without quest rewards gets the ones its level is past; one wi
   const own = await sheet(xml(90, '14354'));
   assert.strictEqual(own.r.questsAdded, undefined);
   assert.strictEqual(own.spirit, 30);
+  // a tree from before 1.0: Path of Building moves it to 1.0, and it gets them too (a fresh engine:
+  // that move starts from the spec loaded before)
+  e2.stop();
+  const old = await sheet(`<?xml version="1.0" encoding="UTF-8"?><PathOfBuilding2><Build level="90" className="Sorceress" ascendClassName="None" mainSocketGroup="1"/><Tree activeSpec="1"><Spec treeVersion="0_5" classId="3" ascendClassId="0" nodes=""/></Tree></PathOfBuilding2>`);
+  assert.strictEqual(old.r.questsAdded.length, 9);
+  assert.strictEqual(old.spirit, 100);
+  assert.deepStrictEqual([old.res.Fire, old.res.Cold, old.res.Lightning], [-50, -50, -50]);
 });

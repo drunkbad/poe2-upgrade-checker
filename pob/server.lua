@@ -432,16 +432,18 @@ end
 -- gets the ones its level is past, the same nine rewards the settings had (levels from Path of
 -- Building 0.26's QuestRewards.lua). Rewards you choose between (tattoos, lessons) and the 1.0
 -- campaign's new boons aren't guessed. A build with any quest node is left as it is.
+-- A build on a tree from before 1.0 (0_5 and older) is moved to the 1.0 tree by Path of Building
+-- when it loads, so it gets them too.
 local QUEST_NODES = {
-  { id = 34570, level = 2 },  -- Head of the Winter Wolf: +10% to Cold Resistance (Act 1, Beira)
-  { id = 14354, level = 11 }, -- Gemrot Skull: +30 to Spirit (Act 1, King in the Mists)
-  { id = 17386, level = 15 }, -- Candlemass' Essence: +20 to maximum Life (Act 1)
-  { id = 49308, level = 30 }, -- Sisters of Garukhan: +10% to Lightning Resistance (Act 2)
-  { id = 46213, level = 36 }, -- Gembloom Skull: +30 to Spirit (Act 3, Ignagduk)
-  { id = 49123, level = 37 }, -- The Flame Core: +10% to Fire Resistance (Act 3, Blackjaw)
-  { id = 9654, level = 51 },  -- Eye of Hinekora: 5% increased maximum Mana (Act 4)
-  { id = 48343, level = 61 }, -- Mysterious Vial: 5% increased maximum Life (Interlude 2)
-  { id = 55625, level = 61 }, -- Gemcrust Skull: +40 to Spirit (Interlude 3, Lythara)
+  { id = 34570, level = 2, stat = "+10% to Cold Resistance" },      -- Head of the Winter Wolf (Act 1, Beira)
+  { id = 14354, level = 11, stat = "+30 to Spirit" },               -- Gemrot Skull (Act 1, King in the Mists)
+  { id = 17386, level = 15, stat = "+20 to maximum Life" },         -- Candlemass' Essence (Act 1)
+  { id = 49308, level = 30, stat = "+10% to Lightning Resistance" }, -- Sisters of Garukhan (Act 2)
+  { id = 46213, level = 36, stat = "+30 to Spirit" },               -- Gembloom Skull (Act 3, Ignagduk)
+  { id = 49123, level = 37, stat = "+10% to Fire Resistance" },     -- The Flame Core (Act 3, Blackjaw)
+  { id = 9654, level = 51, stat = "5% increased maximum Mana" },    -- Eye of Hinekora (Act 4)
+  { id = 48343, level = 61, stat = "5% increased maximum Life" },   -- Mysterious Vial (Interlude 2)
+  { id = 55625, level = 61, stat = "+40 to Spirit" },               -- Gemcrust Skull (Interlude 3, Lythara)
 }
 local function addQuestRewards()
   if GAME ~= "poe2" then return nil end
