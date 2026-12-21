@@ -161,12 +161,29 @@ module.exports = function (C) {
   let popupItem = null;
   let popupSeq = 0; // bumped by every new render; a late PoB answer for an older one is dropped
   let popupResult = null; // the comparison on show (a refresh replaces it; its price carries over)
+  let buildView = null;
+  ipcMain.handle('popup:view', C.inGame(async (event, id, view) => {
+    if (event.sender !== C.popup?.webContents || !popupItem?.slot || popupItem.id !== id || popupItem.game !== C.tg()) return false;
+    if (view === 'price') await C.showQuickPrice(popupItem);
+    else if (view === 'build') {
+      if (buildView?.item?.id === id) {
+        ++popupSeq; // ignore a late quick-price reply
+        popupResult = buildView;
+        event.sender.send('popup:result', serialise(buildView));
+      } else showResult(C.evaluate(popupItem));
+    }
+    else return false;
+    return true;
+  }));
   function showResult(result) {
+    const sameItem = popupItem?.id && popupItem.id === result?.item?.id;
     const seq = ++popupSeq;
     popupItem = result && result.item ? C.recentItems.get(result.item.id) || result.item : null;
+    if (!sameItem) buildView = null;
+    if (result?.ok && !result.kind && result.item?.slot) buildView = result;
     popupResult = result;
     if (!C.popup) createPopup();
-    pendingShow = true; // every new copy re-positions the popup at the cursor
+    pendingShow = !sameItem || !C.popup.isVisible(); // keep tab changes under the pointer
     const withPob = result && result.ok && result.kind !== 'price' && result.kind !== 'map' && result.kind !== 'quickprice' && !result.isEquipped && result.item && C.pobOn() && C.pobCanJudge(result.item, result.targetSlot);
     if (withPob) result.pobPending = true;
     // an F2 press that led here (not a refresh of the popup): time it
@@ -192,7 +209,7 @@ module.exports = function (C) {
       }).catch((err) => { result.pobPending = false; result.pobError = err.message; C.log('pob: ' + err.message); })
         .then(() => {
           if (timing && timing.seq === seq) { timing.verdict = Date.now(); logTiming(); }
-          if (seq === popupSeq && popupItem === item && C.popup && !C.popup.isDestroyed() && C.popup.isVisible()) C.popup.webContents.send('popup:result', serialise(result));
+          if (popupResult === result && popupItem === item && C.popup && !C.popup.isDestroyed() && C.popup.isVisible()) C.popup.webContents.send('popup:result', serialise(result));
         });
     }
     // uniques: poe.ninja's price next to the verdict
@@ -202,7 +219,7 @@ module.exports = function (C) {
         if (!p) return;
         result.ninja = p; result.sellNote = ninjaLib.sellNote(p);
         // a refresh (setting changed, gear set...) may have replaced the comparison meanwhile: price that one
-        const shown = popupItem === item ? popupResult : null;
+        const shown = popupItem === item && popupResult?.kind !== 'quickprice' ? popupResult : null;
         if (shown && shown !== result) { shown.ninja = p; shown.sellNote = result.sellNote; }
         if (shown && C.popup && !C.popup.isDestroyed() && C.popup.isVisible()) C.popup.webContents.send('popup:result', serialise(shown === result ? result : { ...shown, keepState: true }));
       }).catch((err) => C.log('poe.ninja: ' + err.message));
@@ -255,7 +272,8 @@ module.exports = function (C) {
     watchCursor,
     get popupItem() { return popupItem; }, set popupItem(v) { popupItem = v; },
     get popupSeq() { return popupSeq; }, set popupSeq(v) { popupSeq = v; },
-    get popupResult() { return popupResult; }, set popupResult(v) { popupResult = v; },
+    invalidateBuildView() { buildView = null; },
+    get popupResult() { return popupResult; }, set popupResult(v) { popupResult = v; buildView = v?.ok && !v.kind && v.item?.slot ? v : null; },
     showResult,
     shownLeague,
     serialise,

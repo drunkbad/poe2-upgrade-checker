@@ -104,6 +104,8 @@ module.exports = function (C) {
       out.range = `${fmtEx(s.lowEx)} – ${fmtEx(s.highEx)}`;
       out.verdict = `No one price: nothing listed is close enough to yours, and the cheapest ${n} similar listings ask ${out.range}.`;
     } else {
+      out.samples = s.samples;
+      out.unit = C.G().baseShort;
       out.typicalEx = s.typicalEx; out.typical = fmtEx(s.typicalEx);
       out.range = s.lowEx !== s.highEx ? `${fmtEx(s.lowEx)} – ${fmtEx(s.highEx)}` : null;
       out.verdict = `Worth about ${out.typical}${out.range ? ` (most ${out.range})` : ''}.`;

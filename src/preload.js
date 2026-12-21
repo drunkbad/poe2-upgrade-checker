@@ -43,6 +43,7 @@ contextBridge.exposeInMainWorld('api', {
   craftBest: () => ipcRenderer.invoke('craft:best'),
   modBreakdown: (text) => ipcRenderer.invoke('mods:breakdown', text),
   searchUnique: (name, base) => ipcRenderer.invoke('trade:unique', name, base),
+  popupView: (id, view) => ipcRenderer.invoke('popup:view', id, view),
   quickPriceRefresh: () => ipcRenderer.send('quickprice:refresh'),
   openLog: () => ipcRenderer.send('open:log'),
   testPopup: () => ipcRenderer.send('popup:test'),

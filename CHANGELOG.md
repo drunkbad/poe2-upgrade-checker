@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Compare listings and check prices.** Move between Build and Price on the same item. Set roll limits in Market, inspect the spread of asking prices and compare bookmarked listings against your gear.
+
 ## 1.0.10 - 2026-12-20
 - **From contributors:** Loot filter: rank every unique by poe.ninja price in four steps (thanks drunkbad, #33).
 - **From contributors:** Path of Building 0.27.0, with campaign quest rewards added to the tree (thanks drunkbad, #34).

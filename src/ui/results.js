@@ -4,6 +4,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n, d = 1) => { const r = Math.round(n * 10 ** d) / 10 ** d; return (r > 0 ? '+' : '') + r; };
 let data = null;
+const market = createMarket(render);
 const disclosureStates = new Map();
 let resetDisclosuresOnNextRender = false;
 
@@ -66,6 +67,12 @@ function valueRank(x) {
   const div = data && data.divineRate > 0 && x.priceEx > 0 ? x.priceEx / data.divineRate : null;
   return div ? g - 10 * Math.log10(Math.max(div, 0.01)) : g - 1e6;
 }
+// Cap the sorting advantage of extremely cheap listings. Display the actual ratio.
+function efficiencyRank(x) {
+  if (x.valuePerDiv == null) return -Infinity;
+  if (!(data.divineRate > 0 && x.priceEx > 0 && x.valuePerDiv > 0)) return x.valuePerDiv;
+  return x.valuePerDiv * Math.min(1, Math.max(1, x.priceEx) / (0.1 * data.divineRate));
+}
 function sorted(list) {
   const mode = $('#sort').value;
   const rank = (x) => (x.compare && x.compare.resRank) || 0;
@@ -78,6 +85,7 @@ function sorted(list) {
     // best value, Path of Building's way: the gain minus 10 points for each tenfold of the price in
     // divines (gain per divine put every 1-ex listing on top)
     value: (a, b) => (lost(a) - lost(b)) || (valueRank(b) - valueRank(a)),
+    efficiency: (a, b) => lost(a) - lost(b) || efficiencyRank(b) - efficiencyRank(a),
     price: (a, b) => ((a.priceEx != null ? a.priceEx : 1e15) - (b.priceEx != null ? b.priceEx : 1e15)),
     gear: (a, b) => ((b.gear && b.gear.score != null ? b.gear.score : -1) - (a.gear && a.gear.score != null ? a.gear.score : -1)),
     // Best value: within 80% of the best upgrade, cheapest first (core/nearbest.js)
@@ -190,6 +198,7 @@ function card(x) {
     <div class="tt-grid">
       ${tooltip(x, c, gearMode)}
       <aside class="tt-side">
+        <button class="star" data-star="${esc(x.id)}" aria-pressed="${market.marked(x)}" aria-label="Bookmark ${esc(x.item?.name)}">${window.ICON.star} ${market.marked(x) ? 'Saved' : 'Save item'}</button>
         ${c ? `<div class="verdict ${vc}"><span class="badge">${vt}</span><span class="score">${score}</span></div>
         <div class="dim small">vs ${esc((c.replacing || []).join(' + ') || c.targetSlot)}${c.scoreMode === 'gear' && x.gearEquippedDetail && x.gearEquippedDetail.unique ? ' <span title="Your equipped unique is scored on its stats only, not its special effects">(unique, stats only)</span>' : ''}${value ? ` · ${value}` : ''}</div>` : ''}
         ${x.gear && x.gear.score != null && !(c && c.pob) ? `<div class="gear"><span class="gs g-${esc(x.gear.grade)}" title="Gear score: how good it is for your build in this slot, 0–100">${x.gear.score} ${esc(x.gear.grade)}</span> <span>Gear score${x.gear.unique ? ' <span class="dim" title="Its stats only, not its special effects">(stats only)</span>' : ''}${x.gearEquipped != null ? ` · yours ${x.gearEquipped} <b class="${x.gear.score > x.gearEquipped ? 'pos' : x.gear.score < x.gearEquipped ? 'neg' : ''}">(${x.gear.score - x.gearEquipped > 0 ? '+' : ''}${x.gear.score - x.gearEquipped})</b>` : ''}</span>${x.gear.missing && x.gear.missing.length ? `<div class="dim small">missing ${esc(x.gear.missing.join(', '))}</div>` : ''}</div>
@@ -259,17 +268,21 @@ function render() {
         <div class="pb-spread">${ps.range ? `Most <b>${esc(ps.range)}</b> · ` : ''}cheapest <b>${esc(ps.cheapest)}</b></div>`
       : `<div class="pb-main"><b class="pb-price">${esc(ps.verdict || 'No price')}</b></div>`)
       + `<div class="dim small">Each seller's cheapest: ${ps.sellers} seller${ps.sellers === 1 ? '' : 's'} in ${ps.total} listings loaded${ps.notes && ps.notes.length ? ` · ${esc(ps.notes.join(' · '))}` : ''}</div>`;
+    $('#priceBanner').insertAdjacentHTML('beforeend', window.priceChart(ps));
     const cpn = $('#copyPriceNote');
     if (cpn) cpn.addEventListener('click', () => { window.api.copyText(cpn.dataset.note); cpn.textContent = 'Copied'; });
   } else $('#priceBanner').classList.add('hidden');
   $('#save').textContent = data.saved ? 'Saved' : 'Save search';
   $('#save').disabled = !!data.saved;
   const all = data.listings || [];
-  const list = sorted(all);
+  const list = market.listings(data) || sorted(all);
   pickBest(list);
   // a failed search or fetch must not leave the previous search's listings on screen
   $('#list').innerHTML = data.error ? `<div class="note">${esc(data.error)}</div>`
     : list.map(card).join('') || `<div class="res-empty">${!all.length && data.total ? 'The listings couldn\'t be loaded. Use Open on trade site to see them in your browser.' : !all.length ? `Nobody has this listed${data.league ? ` in ${esc(data.league)}` : ''} right now. <b>Open on trade site</b> to loosen the search there.` : `None of the ${all.length} loaded listings ${$('#onlyUp').checked ? 'is an upgrade' : 'is left'}. Untick ${[$('#onlyUp').checked && '<b>Upgrades only</b>', $('#noCorrupt').checked && '<b>Hide corrupted</b>', $('#noDmgLoss').checked && '<b>No damage loss</b>', $('#hideOffline').checked && '<b>Hide offline sellers</b>'].filter(Boolean).join(' or ')}${data.more ? ', or load more' : ''}.`}</div>`;
+  document.querySelectorAll('[data-star]').forEach(button => {
+    button.onclick = () => market.toggle(all.find(x => x.id === button.dataset.star), data);
+  });
   bindDisclosures(document);
   $('#more').classList.toggle('hidden', !data.more || !!data.error);
   $('#site').disabled = !data.url;
@@ -314,13 +327,14 @@ window.api.onResults((d) => {
   $('#moreMsg').textContent = '';
   // price checks read best cheapest-first; upgrade searches best-upgrade-first
   $('#sort').value = data.mode === 'price' ? 'price' : data.valueMode ? 'near' : data.resFirst ? 'res' : 'upgrade';
+  market.start(data);
   render();
   window.scrollTo(0, 0);
 });
 // the same search with more worked out (each weapon's other skills): keep the sort and the place
 if (window.api.onResultsUpdate) window.api.onResultsUpdate((d) => { if (!d || !data || d.url !== data.url) return; const y = window.scrollY; data = d; render(); window.scrollTo(0, y); });
 $('#sort').addEventListener('change', render);
-$('#onlyUp').addEventListener('change', render);
+
 // remembered in this window only (per computer): a convenience, not a setting
 try { $('#noCorrupt').checked = localStorage.getItem('noCorrupt') === '1'; } catch (_) { /* ignore */ }
 try { $('#noDmgLoss').checked = localStorage.getItem('noDmgLoss') === '1'; } catch (_) { /* ignore */ }
@@ -333,7 +347,7 @@ $('#noDmgLoss').addEventListener('change', () => { try { localStorage.setItem('n
 $('#site').addEventListener('click', () => data && window.api.openUrl(data.url));
 $('#save').addEventListener('click', async () => {
   const r = await window.api.saveSearch(data.title);
-  if (r && r.ok) { data.saved = true; render(); }
+  if (r && r.ok) { data.saved = true; render(); if (!$('#libraryPanel').classList.contains('hidden')) market.load(); }
 });
 $('#more').addEventListener('click', async () => {
   $('#more').disabled = true; $('#moreMsg').textContent = 'Loading…';

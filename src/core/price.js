@@ -76,7 +76,7 @@ function priceStats(listings, opts = {}) {
   const highEx = p[Math.min(4, n - 1)];
   const priced = all.filter((x) => x.price).length;
   return {
-    cheapestEx: p[0], typicalEx, lowEx, highEx,
+    samples: p, cheapestEx: p[0], typicalEx, lowEx, highEx,
     count: n, sellers: bySeller.size, baits, baitPrices, stalePrices, stale, staleKept, unconvertible, noPrice, total: all.length,
     few: n < 3, // not enough listings to judge
     spread: n >= 2 && highEx / p[0] > 3, // prices vary a lot

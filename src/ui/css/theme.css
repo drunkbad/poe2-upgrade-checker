@@ -87,3 +87,12 @@ button:is(.primary,.find):hover:not(:disabled,.link,.x) {
   #slots .slot-actions { flex-wrap: wrap; }
   #slots th:last-child, #slots td.slot-actions-cell { width: 128px; }
 }
+
+/* Overlay palette */
+body.popup, body.results {
+  --void: #101214;
+  --abyss: #191c20;
+  --abyss-2: #22262b;
+  --iron: #48423a;
+  --iron-lo: #343330;
+}
