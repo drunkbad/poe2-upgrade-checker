@@ -39,10 +39,12 @@ module.exports = function (C) {
   }
 
   function refreshAll() {
+    // A gear/settings change invalidates the build behind a quick-price view.
+    if (C.popupResult?.kind === 'quickprice') C.invalidateBuildView();
     // a price card (currency, gems...) or map check isn't a comparison: it stays as it is
     if (C.popupItem && C.popupItem.slot && C.popup && C.popup.isVisible() && !(C.popupResult && C.popupResult.kind === 'quickprice')) {
       const r = C.evaluate(C.popupItem);
-      const seq = ++C.popupSeq;
+      ++C.popupSeq;
       // the unique's poe.ninja price stays (it doesn't depend on your settings)
       if (C.popupResult && C.popupResult.item && r && r.item && C.popupResult.item.id === r.item.id) { r.ninja = C.popupResult.ninja; r.sellNote = C.popupResult.sellNote; }
       C.popupResult = r;
@@ -57,7 +59,7 @@ module.exports = function (C) {
           r.pobPending = false;
           if (j) C.applyPob(r, j); else r.pobError = C.pobErrorOf(res, 0);
         }).catch((err) => { r.pobPending = false; r.pobError = err.message; C.log('pob: ' + err.message); })
-          .then(() => { if (seq === C.popupSeq && C.popupItem === item && C.popup && !C.popup.isDestroyed() && C.popup.isVisible()) C.popup.webContents.send('popup:result', C.serialise({ ...r, keepState: true })); });
+          .then(() => { if (C.popupResult === r && C.popupItem === item && C.popup && !C.popup.isDestroyed() && C.popup.isVisible()) C.popup.webContents.send('popup:result', C.serialise({ ...r, keepState: true })); });
       }
     }
     if (C.settingsWin && !C.settingsWin.isDestroyed()) C.settingsWin.webContents.send('settings:changed');

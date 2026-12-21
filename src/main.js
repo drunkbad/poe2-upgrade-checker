@@ -178,6 +178,7 @@ const C = {
   get popup() { return popup; }, set popup(v) { popup = v; },
   get popupHovered() { return popupHovered; }, set popupHovered(v) { popupHovered = v; },
   get popupItem() { return M.popup.popupItem; }, set popupItem(v) { M.popup.popupItem = v; },
+  get invalidateBuildView() { return M.popup.invalidateBuildView; },
   get popupResult() { return M.popup.popupResult; }, set popupResult(v) { M.popup.popupResult = v; },
   get popupSeq() { return M.popup.popupSeq; }, set popupSeq(v) { M.popup.popupSeq = v; },
   get preload() { return preload; },

@@ -67,6 +67,12 @@ function valueRank(x) {
   const div = data && data.divineRate > 0 && x.priceEx > 0 ? x.priceEx / data.divineRate : null;
   return div ? g - 10 * Math.log10(Math.max(div, 0.01)) : g - 1e6;
 }
+// Cap the sorting advantage of extremely cheap listings. Display the actual ratio.
+function efficiencyRank(x) {
+  if (x.valuePerDiv == null) return -Infinity;
+  if (!(data.divineRate > 0 && x.priceEx > 0 && x.valuePerDiv > 0)) return x.valuePerDiv;
+  return x.valuePerDiv * Math.min(1, Math.max(1, x.priceEx) / (0.1 * data.divineRate));
+}
 function sorted(list) {
   const mode = $('#sort').value;
   const rank = (x) => (x.compare && x.compare.resRank) || 0;
@@ -79,7 +85,7 @@ function sorted(list) {
     // best value, Path of Building's way: the gain minus 10 points for each tenfold of the price in
     // divines (gain per divine put every 1-ex listing on top)
     value: (a, b) => (lost(a) - lost(b)) || (valueRank(b) - valueRank(a)),
-    efficiency: (a, b) => lost(a) - lost(b) || (b.valuePerDiv ?? -Infinity) - (a.valuePerDiv ?? -Infinity),
+    efficiency: (a, b) => lost(a) - lost(b) || efficiencyRank(b) - efficiencyRank(a),
     price: (a, b) => ((a.priceEx != null ? a.priceEx : 1e15) - (b.priceEx != null ? b.priceEx : 1e15)),
     gear: (a, b) => ((b.gear && b.gear.score != null ? b.gear.score : -1) - (a.gear && a.gear.score != null ? a.gear.score : -1)),
     // Best value: within 80% of the best upgrade, cheapest first (core/nearbest.js)

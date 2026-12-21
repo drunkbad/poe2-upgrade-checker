@@ -131,16 +131,20 @@ function createMarket(refresh) {
   };
   panel.querySelectorAll('[data-library]').forEach(b => b.onclick = () => { tab = b.dataset.library; load(); });
   get('compare').onclick = () => { comparing = !comparing; refresh(); get('list').scrollIntoView(); };
-  for (const id of ['compact', 'onlyUp']) {
-    get(id).checked = !!prefs.get(id);
-    get(id).addEventListener('change', () => { prefs.set(id, get(id).checked); save('market.prefs', prefs); refresh(); });
-  }
+  get('compact').checked = !!prefs.get('compact');
+  get('compact').addEventListener('change', () => {
+    prefs.set('compact', get('compact').checked);
+    save('market.prefs', prefs);
+    refresh();
+  });
+  get('onlyUp').addEventListener('change', refresh);
   let sortKey;
   get('sort').addEventListener('change', () => { prefs.set(sortKey, get('sort').value); save('market.prefs', prefs); });
   function start(data) {
     scope = JSON.stringify([data.game, data.league]) + ':';
     comparing = false;
-    sortKey = data.mode === 'price' ? 'priceSort' : 'upgradeSort';
+    if (data.mode === 'price') get('onlyUp').checked = false;
+    sortKey = get('sort').value + 'Sort';
     if (prefs.has(sortKey)) get('sort').value = prefs.get(sortKey);
     if (!panel.classList.contains('hidden')) get('library').click();
   }

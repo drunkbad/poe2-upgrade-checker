@@ -50,7 +50,7 @@ Press **Ctrl+Shift+Space** or choose **Overlay launcher** in the tray. Drag the 
 - The chart shows the asking prices used for the estimate, one per seller after exclusions. Hover a bar for its range and count.
 - In results, open **Searches** to rerun saved or recent searches and manage alerts. Type the same folder name on several saved searches to group them. Clear the name to unfile a search.
 - **Save item** bookmarks a price snapshot and the original search locally. **Compare** shows bookmarked listings from the currently loaded results against your equipped gear, including any hidden by filters. **All listings** restores your filters. Bookmarks do not guarantee availability.
-- **Compact** reduces listing height. **Gain per divine** sorts by score gained per divine, keeping the existing priority for availability and build losses.
+- **Compact** reduces listing height. **Gain per divine** ranks prices below 0.1 divine as 0.1 for sorting only, keeping the existing priority for availability and build losses.
 
 ### Other features
 
@@ -130,6 +130,8 @@ Press **Ctrl+Shift+Space** or choose **Overlay launcher** in the tray. Drag the 
 </table>
 
 ## Fair play and privacy
+
+Bookmarks, search folders and display preferences are saved locally.
 
 - **Nothing touches the game:**
   - It never reads game memory or the game's data files, and never injects anything.
