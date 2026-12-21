@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-21
+- **From contributors:** Add item evaluation tabs, price histograms and market comparisons (thanks drunkbad, #35).
+- **From contributors:** Add a configurable overlay launcher and trade ledger (thanks drunkbad, #36).
 - **Overlay launcher and trade history.** Open the launcher with Ctrl+Shift+Space or from the tray. Confirm purchases and sales in Trades to track your balance by league and currency.
 - **Compare listings and check prices.** Move between Build and Price on the same item. Set roll limits in Market, inspect the spread of asking prices and compare bookmarked listings against your gear.
 
