@@ -273,7 +273,7 @@ module.exports = function (C) {
     get popupItem() { return popupItem; }, set popupItem(v) { popupItem = v; },
     get popupSeq() { return popupSeq; }, set popupSeq(v) { popupSeq = v; },
     invalidateBuildView() { buildView = null; },
-    get popupResult() { return popupResult; }, set popupResult(v) { popupResult = v; buildView = v?.kind ? null : v; },
+    get popupResult() { return popupResult; }, set popupResult(v) { popupResult = v; buildView = v?.ok && !v.kind && v.item?.slot ? v : null; },
     showResult,
     shownLeague,
     serialise,
