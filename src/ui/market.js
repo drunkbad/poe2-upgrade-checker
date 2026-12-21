@@ -137,13 +137,21 @@ function createMarket(refresh) {
     save('market.prefs', prefs);
     refresh();
   });
-  get('onlyUp').addEventListener('change', refresh);
+  let priceMode = false;
+  get('onlyUp').addEventListener('change', () => {
+    if (!priceMode) {
+      prefs.set('onlyUp', get('onlyUp').checked);
+      save('market.prefs', prefs);
+    }
+    refresh();
+  });
   let sortKey;
   get('sort').addEventListener('change', () => { prefs.set(sortKey, get('sort').value); save('market.prefs', prefs); });
   function start(data) {
     scope = JSON.stringify([data.game, data.league]) + ':';
     comparing = false;
-    if (data.mode === 'price') get('onlyUp').checked = false;
+    priceMode = data.mode === 'price';
+    get('onlyUp').checked = !priceMode && !!prefs.get('onlyUp');
     sortKey = get('sort').value + 'Sort';
     if (prefs.has(sortKey)) get('sort').value = prefs.get(sortKey);
     if (!panel.classList.contains('hidden')) get('library').click();
