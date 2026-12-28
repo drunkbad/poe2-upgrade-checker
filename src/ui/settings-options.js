@@ -66,7 +66,7 @@ function toAccelerator(e) {
   return [...parts, key].join('+');
 }
 // Save shows only once a new key is in the box, and Turn off only when a key is set
-const HOTKEY_BOXES = ['launcherHotkey', 'hotkey', 'priceHotkey', 'equipHotkey', 'stringsHotkey', 'filterHotkey', 'regexHotkey', 'resultsHotkey'];
+const HOTKEY_BOXES = ['launcherHotkey', 'hotkey', 'priceHotkey', 'equipHotkey', 'craftHotkey', 'stringsHotkey', 'filterHotkey', 'regexHotkey', 'resultsHotkey'];
 function syncHotkeyButtons() {
   for (const id of HOTKEY_BOXES) {
     const inp = $('#' + id);
@@ -139,6 +139,42 @@ const saveEquipKey = async (k) => {
 $('#equipHotkeySave').addEventListener('click', () => saveEquipKey($('#equipHotkey').value.trim()));
 $('#equipHotkeyOff').addEventListener('click', () => saveEquipKey(''));
 $('#priceHotkeyOff').addEventListener('click', () => savePriceKey(''));
+// the craft check: its hotkey (off until you pick one), your API key and the model
+const craftKeyNow = () => (state && state.settings.craftHotkey) || '';
+$('#craftHotkey').addEventListener('keydown', (e) => {
+  if (captureKeys(e, $('#craftHotkey'), craftKeyNow, $('#craftHotkeyMsg'))) return;
+  const acc = toAccelerator(e);
+  if (acc) { $('#craftHotkey').value = acc; $('#craftHotkeyMsg').textContent = 'Click Save to use it.'; }
+  else if (!['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) $('#craftHotkeyMsg').textContent = 'Use a modifier (Ctrl/Alt) plus a key, or an F-key.';
+});
+const saveCraftKey = async (k) => {
+  const res = await window.api.setCraftHotkey(k);
+  await load();
+  $('#craftHotkeyMsg').textContent = res.ok ? (res.accelerator ? `Saved. Hover an item and press ${res.accelerator}.${res.hasKey ? '' : ' Add your API key below first.'}` : 'Turned off.') : res.error;
+};
+$('#craftHotkeySave').addEventListener('click', () => saveCraftKey($('#craftHotkey').value.trim()));
+$('#craftHotkeyOff').addEventListener('click', () => saveCraftKey(''));
+async function showCraftCheckState(msg) {
+  const s = await window.api.craftCheck();
+  $('#aiModel').innerHTML = s.models.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+  $('#aiModel').value = s.model;
+  $('#aiKey').placeholder = s.hasKey ? 'A key is saved' : 'sk-ant-…';
+  $('#aiKeyRemove').classList.toggle('hidden', !s.hasKey);
+  $('#aiMsg').textContent = msg || (s.hasKey ? 'Key saved, encrypted on this PC.' : 'No key yet.');
+}
+$('#aiKeySave').addEventListener('click', async () => {
+  const key = $('#aiKey').value.trim();
+  if (!key) { $('#aiMsg').textContent = 'Paste your API key first.'; return; }
+  $('#aiKeySave').disabled = true; $('#aiMsg').textContent = 'Checking the key…';
+  try {
+    const res = await window.api.setCraftCheckKey(key);
+    if (res.ok) $('#aiKey').value = '';
+    await showCraftCheckState(res.ok ? res.note : res.error);
+  } finally { $('#aiKeySave').disabled = false; }
+});
+$('#aiKeyRemove').addEventListener('click', async () => { const res = await window.api.setCraftCheckKey(''); await showCraftCheckState(res.ok ? 'Key removed.' : res.error); });
+$('#aiModel').addEventListener('change', async () => { await window.api.setCraftCheckModel($('#aiModel').value); await showCraftCheckState('Model saved.'); });
+showCraftCheckState();
 // search strings in game: copies a search string for Ctrl+F (off until you pick a key)
 const stringsKeyNow = () => (state && state.settings.stringsHotkey) || '';
 $('#stringsHotkey').addEventListener('keydown', (e) => {

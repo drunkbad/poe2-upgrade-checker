@@ -73,6 +73,7 @@
     const ui = (r && r.ui) || {};
     document.body.classList.toggle('cb', !!ui.colorblind);
     if (r && r.kind === 'price') return window.renderPriceCard(el, r, opts);
+    if (r && r.kind === 'aitriage') return window.renderCraftCheck(el, r, opts);
     if (r && r.kind === 'quickprice') return window.renderQuickPrice(el, r, opts);
     if (r && r.kind === 'map' && window.renderMapCard) return window.renderMapCard(el, r, opts);
     if (!r || !r.ok) {

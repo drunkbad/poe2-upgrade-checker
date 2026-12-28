@@ -218,6 +218,36 @@
     if (rf) rf.addEventListener('click', () => { rf.disabled = true; window.api.quickPriceRefresh(); });
     window.bindPriceFeedback(el, opts.onResize);
   };
+  // the craft check: craft on it, look up its price, or vendor it, and why
+  const TRIAGE = { craft: ['CRAFT', 'new'], price: ['PRICE CHECK', 'up'], vendor: ['VENDOR', 'down'] };
+  window.renderCraftCheck = function (el, r, opts) {
+    opts = opts || {};
+    const it = r.item || {};
+    const a = r.answer;
+    const base = it.baseType && it.baseType !== it.name ? it.baseType : it.itemClass || '';
+    let body;
+    if (r.pending) body = '<div class="dim"><span class="spinner"></span> Asking Claude about this item…</div>';
+    else if (a) {
+      const [word, cls] = TRIAGE[a.verdict] || TRIAGE.price;
+      const cents = r.cost == null ? '' : r.cost < 0.001 ? 'under 0.1 cent' : `${(r.cost * 100).toFixed(1)} cents`;
+      body = `<div class="verdict ${cls}"><span class="badge">${word}</span></div>
+        <div>${R.esc(a.reason)}</div>
+        ${a.steps && a.steps.length ? `<ol class="triage-steps">${a.steps.map((s) => `<li>${R.esc(s)}</li>`).join('')}</ol>` : ''}
+        ${a.goodMods && a.goodMods.length ? `<div class="dim small">Worth having: ${a.goodMods.map(R.esc).join(' · ')}</div>` : ''}
+        ${a.verdict === 'price' && r.priceKey ? `<div class="small">Press ${R.esc(r.priceKey)} on it for its price.</div>` : ''}
+        <div class="dim small">${r.model ? `${R.esc(r.model)}${a.confidence ? `, ${R.esc(a.confidence)} confidence` : ''}${r.again ? ' · asked before, no new cost' : cents ? ` · ${cents}` : ''}` : 'From the item\'s tiers. Nothing was sent.'}</div>`;
+    } else body = `<div class="dim">${R.esc(r.error || 'No answer.')}</div>${r.setup ? '<button id="triageSetup">Open Settings</button>' : ''}`;
+    el.innerHTML = `<div class="card price-card craft-check">
+        <div class="name ${R.esc((it.rarity || '').toLowerCase())}">${R.esc(it.name || '')}</div>
+        ${base ? `<div class="meta">${R.esc(base)}</div>` : ''}
+        ${opts.closable ? '<button class="x" id="closeBtn" title="Close">×</button>' : ''}
+        ${body}
+      </div>`;
+    const c = el.querySelector('#closeBtn');
+    if (c) c.addEventListener('click', () => window.api.close());
+    const s = el.querySelector('#triageSetup');
+    if (s) s.addEventListener('click', () => window.api.openSettingsTab('options'));
+  };
   // a gem: what the same gem in your build would do at this level and quality
   const pct = (v) => (v == null || Math.abs(v) < 0.05 ? null : `${v > 0 ? '+' : ''}${v}%`);
   const gemLq = (l, q) => `level ${l}${q ? ` / ${q}% quality` : ''}`;

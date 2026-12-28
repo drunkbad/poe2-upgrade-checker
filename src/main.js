@@ -232,6 +232,8 @@ const C = {
   get shownGame() { return M.items.shownGame; }, set shownGame(v) { M.items.shownGame = v; },
   get shownLeague() { return M.popup.shownLeague; },
   get showPriceCard() { return showPriceCard; },
+  get showCraftCheck() { return M.aiTriage.showCraftCheck; },
+  get craftHotkeyActive() { return M.aiTriage && M.aiTriage.active; },
   get showQuickPrice() { return M.hotkeys.showQuickPrice; },
   get showResult() { return M.popup.showResult; },
   get showResults() { return M.results.showResults; },
@@ -289,6 +291,7 @@ require('./features/backup')(C);
 require('./features/craft')(C);
 require('./features/modbreak')(C);
 M.strings = require('./features/strings')(C);
+M.aiTriage = require('./features/aitriage')(C);
 M.forsale = require('./features/forsale')(C);
 M.launcher = require('./features/launcher')(C, M);
 M.filterEditor = require('./features/filtereditor')(C);
@@ -419,6 +422,7 @@ app.whenReady().then(() => {
   C.registerPriceHotkey();
   C.registerEquipHotkey();
   M.strings.register();
+  M.aiTriage.register();
   M.filterEditor.registerHotkey();
   M.regexBuilder.registerHotkey();
   // a hotkey another program holds: said once now, not only in the log
