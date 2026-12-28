@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-27
+- **From contributors:** Craft check hotkey: craft, price check or vendor (thanks drunkbad, #37).
 - **Craft check with Claude (PoE2).** Press a hotkey on an identified magic or rare item and the popup says **CRAFT**, **PRICE CHECK** or **VENDOR**, with the reason and, for CRAFT, which orb or bone to use and which mods to hope for. The app works out the open slots, how good each mod's tier is and what can still roll with its odds, and Claude judges whether that's worth the currency. Low-tier corrupted or full items are answered on your PC without asking. It's off until you pick a key under *Settings → More hotkeys* and save your own Anthropic API key under *Craft check with Claude*. Anthropic bills you per check, and the popup shows what each one cost. It never guesses a sale price: use F3 for that.
 
 ## 1.1.0 - 2026-12-21
