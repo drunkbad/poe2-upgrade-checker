@@ -184,7 +184,7 @@ module.exports = function (C) {
     popupResult = result;
     if (!C.popup) createPopup();
     pendingShow = !sameItem || !C.popup.isVisible(); // keep tab changes under the pointer
-    const withPob = result && result.ok && result.kind !== 'price' && result.kind !== 'map' && result.kind !== 'quickprice' && !result.isEquipped && result.item && C.pobOn() && C.pobCanJudge(result.item, result.targetSlot);
+    const withPob = result && result.ok && result.kind !== 'price' && result.kind !== 'map' && result.kind !== 'quickprice' && result.kind !== 'aitriage' && !result.isEquipped && result.item && C.pobOn() && C.pobCanJudge(result.item, result.targetSlot);
     if (withPob) result.pobPending = true;
     // an F2 press that led here (not a refresh of the popup): time it
     const t = C.hotkeyTiming; C.hotkeyTiming = null;
@@ -213,7 +213,7 @@ module.exports = function (C) {
         });
     }
     // uniques: poe.ninja's price next to the verdict
-    if (result && result.ok && result.kind !== 'price' && result.kind !== 'quickprice' && result.item && /unique/i.test(result.item.rarity || '')) {
+    if (result && result.ok && result.kind !== 'price' && result.kind !== 'quickprice' && result.kind !== 'aitriage' && result.item && /unique/i.test(result.item.rarity || '')) {
       const item = popupItem;
       C.ninjaPrice(result.item).then((p) => {
         if (!p) return;

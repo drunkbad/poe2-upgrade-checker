@@ -1,0 +1,87 @@
+[
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Sceptres\nRarity: Rare\nHate Cry\nStoic Sceptre\n--------\nSpirit: 100\n--------\nRequires: Level 63, 12 Int\n--------\nItem Level: 81\n--------\nGrants Skill: Level 18 Discipline\n--------\n{ Prefix Modifier \"Slavedriver's\" (Tier: 1) — Minion, Gem }\n+4 to Level of all Minion Skills\n{ Prefix Modifier \"Mazarine\" (Tier: 2) — Mana }\n+142(125-149) to maximum Mana\n{ Suffix Modifier \"of Nirvana\" (Tier: 1) — Mana }\n69(60-69)% increased Mana Regeneration Rate\n{ Suffix Modifier \"of the Virtuoso\" (Tier: 1) — Attribute }\n+31(31-33) to Intelligence"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Body Armours\nRarity: Rare\nRage Cloak\nCorsair Coat\n--------\nEvasion Rating: 916 (augmented)\n--------\nRequires: Level 80, 121 (unmet) Dex\n--------\nItem Level: 82\n--------\n{ Implicit Modifier — Speed }\n5% increased Movement Speed\n--------\n{ Prefix Modifier \"Virile\" (Tier: 6) — Life }\n+124(120-139) to maximum Life\n{ Prefix Modifier \"Illusion's\" (Tier: 1) — Evasion }\n103(101-110)% increased Evasion Rating\n{ Suffix Modifier \"of Warping\" (Tier: 1) — Evasion }\nGain Deflection Rating equal to 26(24-26)% of Evasion Rating\n{ Suffix Modifier \"of Ephij\" (Tier: 1) — Elemental, Lightning, Resistance }\n+43(41-45)% to Lightning Resistance"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Gloves\nRarity: Rare\nCataclysm Nails\nSirenscale Gloves\n--------\nEnergy Shield: 54\n--------\nRequires: Level 80, 101 Int\n--------\nSockets: S\n--------\nItem Level: 82\n--------\n{ Prefix Modifier \"Athlete's\" (Tier: 1) — Life }\n+153(140-159) to maximum Life\n{ Suffix Modifier \"of Bameth\" (Tier: 1) — Chaos, Resistance }\n+26(24-27)% to Chaos Resistance\n{ Suffix Modifier \"of the Vampire\" (Tier: 1) — Life, Physical, Attack }\nLeech 9.07(9-9.9)% of Physical Attack Damage as Life\n{ Suffix Modifier \"of the Desperate\" (Tier: 1) — Mana, Physical, Attack }\nLeech 8.79(8-8.9)% of Physical Attack Damage as Mana"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Gloves\nRarity: Rare\nSorrow Hold\nSecured Wraps\n--------\nEvasion Rating: 131 (augmented)\nEnergy Shield: 40 (augmented)\n--------\nRequires: Level 80, 55 Dex, 55 Int\n--------\nItem Level: 82\n--------\n{ Prefix Modifier \"Maestro's\" (Tier: 1) — Life, Evasion, Energy Shield }\n39(39-42)% increased Evasion and Energy Shield\n+46(42-49) to maximum Life\n{ Suffix Modifier \"of Dueling\" (Tier: 1) — Attack }\n+2 to Level of all Melee Skills\n{ Suffix Modifier \"of Enveloping\" (Tier: 5) — Mana }\nGain 13(10-14) Mana per enemy killed\n{ Suffix Modifier \"of the Remora\" (Tier: 3) — Life, Physical, Attack }\nLeech 7.04(7-7.9)% of Physical Attack Damage as Life"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Quivers\nRarity: Rare\nVortex Bolt\nVisceral Quiver\n--------\nRequires: Level 64\n--------\nItem Level: 82\n--------\n{ Implicit Modifier — Attack, Critical }\n30(20-30)% increased Critical Hit Chance for Attacks\n--------\n{ Prefix Modifier \"Impaling\" (Tier: 1) — Damage }\n44(41-45)% increased Damage with Bow Skills\n{ Prefix Modifier \"Quick\" (Tier: 3) — Speed }\n29(26-30)% increased Projectile Speed\n{ Prefix Modifier \"Polar\" (Tier: 1) — Damage, Elemental, Cold, Attack }\nAdds 16(16-20) to 26(25-31) Cold damage to Attacks\n{ Suffix Modifier \"of Conquest\" (Tier: 3) — Life }\nGain 27(19-28) Life per enemy killed\n{ Suffix Modifier \"of Mastery\" (Tier: 2) — Attack, Speed }\n11(11-13)% increased Attack Speed\n--------\nCan only be equipped if you are wielding a Bow."
+ },
+ {
+  "expect": [
+   "vendor"
+  ],
+  "text": "Item Class: Rings\nRarity: Rare\nCorpse Hold\nUnset Ring\n--------\nRequires: Level 63\n--------\nItem Level: 82\n--------\n{ Implicit Modifier }\nGrants 1 additional Skill Slot\n--------\n{ Prefix Modifier \"Crystalline\" (Tier: 1) — Damage, Elemental, Cold }\n37(35-40)% increased Cold Damage\n{ Suffix Modifier \"of the Lion\" (Tier: 5) — Attribute }\n+20(17-20) to Strength\n{ Suffix Modifier \"of the Virtuoso\" (Tier: 1) — Attribute }\n+33(31-33) to Intelligence\n{ Suffix Modifier \"of Nirvana\" (Tier: 1) — Mana }\n67(60-69)% increased Mana Regeneration Rate"
+ },
+ {
+  "expect": [
+   "craft",
+   "vendor"
+  ],
+  "text": "Item Class: Gloves\nRarity: Rare\nVortex Caress\nPolished Bracers\n--------\nEvasion Rating: 386 (augmented)\n--------\nRequires: Level 80, 101 (unmet) Dex\n--------\nItem Level: 82\n--------\n{ Prefix Modifier \"Mirage's\" (Tier: 1) — Evasion }\n100(92-100)% increased Evasion Rating\n{ Prefix Modifier \"Discharging\" (Tier: 2) — Damage, Elemental, Lightning, Attack }\nAdds 1(1-3) to 52(48-59) Lightning damage to Attacks\n{ Prefix Modifier \"Ram's\" (Tier: 3) — Life, Evasion }\n27(27-32)% increased Evasion Rating\n+27(26-32) to maximum Life\n{ Suffix Modifier \"of Flexure\" (Tier: 1) — Evasion }\nGain Deflection Rating equal to 23(21-23)% of Evasion Rating"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Wands\nRarity: Rare\nVictory Song\nDueling Wand\n--------\nRequires: Level 64, 91 (augmented) Int\n--------\nItem Level: 82\n--------\nGrants Skill: Level 19 Spellslinger\n--------\n{ Prefix Modifier \"Flamebound\" (Tier: 1) — Damage, Elemental, Fire }\nGain 28(28-30)% of Damage as Extra Fire Damage\n{ Prefix Modifier \"Opalescent\" (Tier: 5) — Mana }\n+86(80-89) to maximum Mana\n{ Prefix Modifier \"Frostbound\" (Tier: 1) — Damage, Elemental, Cold }\nGain 29(28-30)% of Damage as Extra Cold Damage\n{ Suffix Modifier \"of the Worthy\" (Tier: 5) }\n15% reduced Attribute Requirements\n{ Suffix Modifier \"of Hording\" (Tier: 1) — Elemental }\n+2 to maximum number of Elemental Infusions"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Foci\nRarity: Rare\nGrim Barrier\nTasalian Focus\n--------\nEnergy Shield: 147 (augmented)\n--------\nRequires: Level 80, 115 Int\n--------\nItem Level: 82\n--------\n{ Prefix Modifier \"Blazing\" (Tier: 4) — Energy Shield }\n+56(48-60) to maximum Energy Shield\n{ Prefix Modifier \"Mage's\" (Tier: 1) — Caster, Gem }\n+1 to Level of all Spell Skills\n{ Suffix Modifier \"of Nirvana\" (Tier: 1) — Mana }\n63(60-69)% increased Mana Regeneration Rate\n{ Suffix Modifier \"of Legerdemain\" (Tier: 2) — Caster, Speed }\n23(22-24)% increased Cast Speed\n{ Suffix Modifier \"of Ephij\" (Tier: 1) — Elemental, Lightning, Resistance }\n+45(41-45)% to Lightning Resistance"
+ },
+ {
+  "expect": [
+   "craft"
+  ],
+  "text": "Item Class: Wands\nRarity: Rare\nGhoul Gnarl\nAttuned Wand\n--------\nRequires: Level 63\n--------\nSockets: S\n--------\nItem Level: 82\n--------\nGrants Skill: Level 19 Mana Drain\n--------\n{ Prefix Modifier \"Chalybeous\" (Tier: 3) — Mana }\n+110(105-124) to maximum Mana\n{ Suffix Modifier \"of the Thunderbolt\" (Tier: 1) — Elemental, Lightning, Ailment }\n96(91-100)% increased chance to Shock\n{ Suffix Modifier \"of the Skilled\" (Tier: 2) }\n30% reduced Attribute Requirements\n{ Suffix Modifier \"of Hording\" (Tier: 1) — Elemental }\n+2 to maximum number of Elemental Infusions"
+ },
+ {
+  "expect": [
+   "vendor"
+  ],
+  "text": "Item Class: Wands\nRarity: Rare\nGloom Branch\nDueling Wand\n--------\nRequires: Level 61, 108 Int\n--------\nItem Level: 82\n--------\nGrants Skill: Level 18 Spellslinger\n--------\n{ Prefix Modifier \"Mazarine\" (Tier: 2) — Mana }\n+139(125-149) to maximum Mana\n{ Suffix Modifier \"of Decline\" (Tier: 2) — Elemental, Fire, Cold, Lightning }\n35(25-40)% increased Exposure Effect\n{ Suffix Modifier \"of Euphoria\" (Tier: 2) — Mana }\n50(50-59)% increased Mana Regeneration Rate\n{ Suffix Modifier \"of Sortilege\" (Tier: 4) — Caster, Speed }\n20(19-21)% increased Cast Speed"
+ },
+ {
+  "expect": [
+   "price"
+  ],
+  "text": "Item Class: Body Armours\nRarity: Rare\nRage Cloak\nCorsair Coat\n--------\nQuality: +20% (augmented)\nEvasion Rating: 2128 (augmented)\n--------\nRequires: Level 80, 121 (unmet) Dex\n--------\nSockets: S S\n--------\nItem Level: 82\n--------\n36% increased Armour, Evasion and Energy Shield (rune)\n--------\n{ Implicit Modifier — Speed }\n5% increased Movement Speed\n--------\n{ Prefix Modifier \"Virile\" (Tier: 6) — Life }\n+124(120-139) to maximum Life\n{ Prefix Modifier \"Illusion's\" (Tier: 1) — Evasion }\n103(101-110)% increased Evasion Rating\n{ Prefix Modifier \"Fugitive\" (Tier: 1) — Evasion }\n+291(262-300) to Evasion Rating\n{ Suffix Modifier \"of Warping\" (Tier: 1) — Evasion }\nGain Deflection Rating equal to 26(24-26)% of Evasion Rating\n{ Suffix Modifier \"of Ephij\" (Tier: 1) — Elemental, Lightning, Resistance }\n+43(41-45)% to Lightning Resistance\n{ Desecrated Suffix Modifier \"of Amanamu\" (Tier: 1) — Elemental, Fire, Chaos, Resistance }\n+15(13-17)% to Fire and Chaos Resistances\n--------"
+ },
+ {
+  "expect": [
+   "price"
+  ],
+  "text": "Item Class: Foci\nRarity: Rare\nGrim Barrier\nTasalian Focus\n--------\nEnergy Shield: 147 (augmented)\n--------\nRequires: Level 80, 115 Int\n--------\nItem Level: 82\n--------\n{ Prefix Modifier \"Blazing\" (Tier: 4) — Energy Shield }\n+56(48-60) to maximum Energy Shield\n{ Prefix Modifier \"Mage's\" (Tier: 1) — Caster, Gem }\n+1 to Level of all Spell Skills\n{ Desecrated Prefix Modifier \"Kurgal's\" (Tier: 1) }\nInvocated Spells deal 24(17-25)% more Damage\n{ Suffix Modifier \"of Nirvana\" (Tier: 1) — Mana }\n63(60-69)% increased Mana Regeneration Rate\n{ Suffix Modifier \"of Legerdemain\" (Tier: 2) — Caster, Speed }\n23(22-24)% increased Cast Speed\n{ Suffix Modifier \"of Ephij\" (Tier: 1) — Elemental, Lightning, Resistance }\n+45(41-45)% to Lightning Resistance"
+ },
+ {
+  "expect": [
+   "price"
+  ],
+  "text": "Item Class: Wands\nRarity: Rare\nVictory Song\nDueling Wand\n--------\nQuality: +20% (augmented)\n--------\nRequires: Level 64, 91 (augmented) Int\n--------\nItem Level: 82\n--------\nGrants Skill: Level 19 Spellslinger\n--------\n{ Prefix Modifier \"Flamebound\" (Tier: 1) — Damage, Elemental, Fire }\nGain 28(28-30)% of Damage as Extra Fire Damage\n{ Prefix Modifier \"Opalescent\" (Tier: 5) — Mana }\n+86(80-89) to maximum Mana\n{ Prefix Modifier \"Frostbound\" (Tier: 1) — Damage, Elemental, Cold }\nGain 29(28-30)% of Damage as Extra Cold Damage\n{ Suffix Modifier \"of the Worthy\" (Tier: 5) }\n15% reduced Attribute Requirements\n{ Suffix Modifier \"of Hording\" (Tier: 1) — Elemental }\n+2 to maximum number of Elemental Infusions\n{ Desecrated Suffix Modifier \"of the Storms\" (Tier: 1) — Elemental, Fire, Cold, Lightning }\n51(41-55)% increased Exposure Effect"
+ }
+]

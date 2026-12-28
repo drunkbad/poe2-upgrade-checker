@@ -10,6 +10,9 @@ This program is distributed in the hope that it will be useful, but WITHOUT ANY 
 even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
 General Public License for more details.
 
+The PoE2 mod lists in `src/data/craft-poe2.json` (names, tiers, item levels and weights) were read off
+[poe2db.tw](https://poe2db.tw). The mods themselves are Grinding Gear Games'.
+
 ## What this means in plain words
 
 You may fork, change and share this app, including versions you build and release yourself, as

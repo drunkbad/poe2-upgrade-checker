@@ -70,6 +70,7 @@ async function load() {
   if (document.activeElement !== $('#hotkey')) $('#hotkey').value = state.settings.hotkey || 'F2';
   if (document.activeElement !== $('#priceHotkey')) $('#priceHotkey').value = priceKeyNow() || '';
   if (document.activeElement !== $('#equipHotkey')) $('#equipHotkey').value = state.settings.equipHotkey || '';
+  if (document.activeElement !== $('#craftHotkey')) $('#craftHotkey').value = state.settings.craftHotkey || '';
   if (document.activeElement !== $('#stringsHotkey')) $('#stringsHotkey').value = state.settings.stringsHotkey || '';
   if (document.activeElement !== $('#filterHotkey')) $('#filterHotkey').value = state.settings.filterHotkey || '';
   if (document.activeElement !== $('#regexHotkey')) $('#regexHotkey').value = state.settings.regexHotkey || '';

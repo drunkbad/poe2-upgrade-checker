@@ -79,6 +79,10 @@ contextBridge.exposeInMainWorld('api', {
   lfPickFolder: (reset) => ipcRenderer.invoke('lf:pickFolder', !!reset),
   lfWindow: () => ipcRenderer.send('lf:window'),
   lfHide: () => ipcRenderer.send('lf:hide'),
+  setCraftHotkey: (accel) => ipcRenderer.invoke('hotkey:setCraft', accel),
+  craftCheck: () => ipcRenderer.invoke('aitriage:state'),
+  setCraftCheckKey: (key) => ipcRenderer.invoke('aitriage:key', key),
+  setCraftCheckModel: (id) => ipcRenderer.invoke('aitriage:model', id),
   setFilterHotkey: (accel) => ipcRenderer.invoke('hotkey:setFilter', accel),
   // search string builder
   rxData: () => ipcRenderer.invoke('rx:data'),

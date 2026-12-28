@@ -31,7 +31,9 @@
       "package.json",
       "LICENSE",
       "NOTICE.md",
-      "CHANGELOG.md"
+      "CHANGELOG.md",
+      "!node_modules/@anthropic-ai/sdk/src/**",
+      "!node_modules/@anthropic-ai/sdk/**/*.{map,mjs,mts,ts}"
     ],
     "win": {
       "icon": "assets/icon.png",
@@ -129,6 +131,7 @@
     }
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "electron-updater": "6.8.11"
   },
   "author": {

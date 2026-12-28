@@ -139,6 +139,7 @@ module.exports = function (C) {
       { id: 'equip', what: 'Save as equipped', key: equipHotkey || '' },
       { id: 'launcher', what: 'Overlay launcher', key: f('launcherHotkeyActive') },
       { id: 'strings', what: 'Search strings', key: f('stringsHotkeyActive') },
+      { id: 'craft', what: 'Craft check', key: f('craftHotkeyActive') },
       { id: 'filter', what: 'Loot filter editor', key: f('filterHotkeyActive') },
       { id: 'regex', what: 'Search string builder', key: f('regexHotkeyActive') },
       { id: 'route', what: 'Route overlay', key: f('routeHotkeyActive') },
@@ -184,6 +185,8 @@ module.exports = function (C) {
     if (C.launcherWanted && !C.launcherHotkeyActive()) out.push({ what: 'Overlay launcher', key: C.launcherWanted, tab: 'options' });
     const wantStrings = C.store.settings.stringsHotkey || '';
     if (wantStrings && C.stringsHotkeyActive && !C.stringsHotkeyActive()) out.push({ what: 'Search strings', key: wantStrings, tab: 'options' });
+    const wantCraft = C.store.settings.craftHotkey || '';
+    if (wantCraft && C.craftHotkeyActive && !C.craftHotkeyActive()) out.push({ what: 'Craft check', key: wantCraft, tab: 'options' });
     const wantFilter = C.store.settings.filterHotkey || '';
     if (wantFilter && C.filterHotkeyActive && !C.filterHotkeyActive()) out.push({ what: 'Loot filter editor', key: wantFilter, tab: 'options' });
     const wantRegex = C.store.settings.regexHotkey || '';

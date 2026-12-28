@@ -373,6 +373,9 @@
           <span class="k" title="Copies a search string for the game's search box (Ctrl+F): vendors and stash, maps without your dangerous mods, your own saved strings. Press again for the next.">Search strings</span>
           <span class="v"><input id="stringsHotkey" class="hotkey" readonly placeholder="Off: click to set" aria-label="Search strings hotkey"><button id="stringsHotkeySave">Save</button><button class="link" id="stringsHotkeyOff" title="No search strings hotkey">Turn off</button></span>
           <span id="stringsHotkeyMsg" class="note"></span>
+          <span class="k" title="Asks Claude whether the item is worth crafting on, worth selling or vendor trash. Needs your own Anthropic API key, below.">Craft check</span>
+          <span class="v"><input id="craftHotkey" class="hotkey" readonly placeholder="Off: click to set" aria-label="Craft check hotkey"><button id="craftHotkeySave">Save</button><button class="link" id="craftHotkeyOff" title="No craft check hotkey">Turn off</button></span>
+          <span id="craftHotkeyMsg" class="note"></span>
           <span class="k" title="Shows or hides the loot filter editor over the game">Loot filter editor</span>
           <span class="v"><input id="filterHotkey" class="hotkey" readonly placeholder="Off: click to set" aria-label="Loot filter editor hotkey"><button id="filterHotkeySave">Save</button><button class="link" id="filterHotkeyOff" title="No loot filter editor hotkey">Turn off</button></span>
           <span id="filterHotkeyMsg" class="note"></span>
@@ -389,6 +392,13 @@
           <div class="help">Use this only if you need item prefix and suffix information for crafting tools.</div>
           <div class="row"><label><input type="checkbox" id="advancedCopy"> Use advanced copy (Ctrl+Alt+C), which shows prefixes and suffixes</label></div>
         </details>
+      </div>
+      <div class="card-p" id="craftCheckCard">
+        <h3>Craft check with Claude <span class="dim small">optional, PoE2</span></h3>
+        <div class="help">Press the <b>Craft check</b> hotkey (under More hotkeys) on an item: Claude says whether to craft on it, look up its price, or vendor it. It needs your own Anthropic API key from platform.claude.com, and Anthropic bills you for each check. The item&rsquo;s text is sent to Anthropic; your name, character and gear aren&rsquo;t.</div>
+        <div class="row"><input type="password" id="aiKey" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" aria-label="Anthropic API key"><button id="aiKeySave">Save key</button><button class="link" id="aiKeyRemove">Remove key</button></div>
+        <div class="row"><label>Model <select id="aiModel" aria-label="Claude model for the craft check"></select></label></div>
+        <div class="note" id="aiMsg"></div>
       </div>
       <div class="card-p">
         <h3>Trade site account <span class="dim small">optional</span></h3>

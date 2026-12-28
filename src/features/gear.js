@@ -42,7 +42,7 @@ module.exports = function (C) {
     // A gear/settings change invalidates the build behind a quick-price view.
     if (C.popupResult?.kind === 'quickprice') C.invalidateBuildView();
     // a price card (currency, gems...) or map check isn't a comparison: it stays as it is
-    if (C.popupItem && C.popupItem.slot && C.popup && C.popup.isVisible() && !(C.popupResult && C.popupResult.kind === 'quickprice')) {
+    if (C.popupItem && C.popupItem.slot && C.popup && C.popup.isVisible() && !(C.popupResult && /^(quickprice|aitriage)$/.test(C.popupResult.kind || ''))) {
       const r = C.evaluate(C.popupItem);
       ++C.popupSeq;
       // the unique's poe.ninja price stays (it doesn't depend on your settings)

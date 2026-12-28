@@ -71,3 +71,5 @@ body.results.dense .tt-side .actions button { padding: 4px; font-size: 12px; }
 .cmp[data-panel=market] .equip-row,
 .cmp[data-panel=market]:has(#pricePickGo) #pricePick { display: none; }
 .cmp[data-panel=market] .more-searches { padding-top: 8px; border-top: 1px solid var(--iron); }
+.triage-steps { margin: 6px 0; padding-left: 20px; }
+.triage-steps li { margin: 2px 0; }

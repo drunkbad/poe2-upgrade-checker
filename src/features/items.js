@@ -148,6 +148,11 @@ module.exports = function (C) {
       C.showQuickPrice(item).catch((err) => C.log('quick price: ' + (err.stack || err)));
       return true;
     }
+    // the craft check: craft on it, sell it or vendor it (features/aitriage.js)
+    if (mode === 'craft') {
+      C.showCraftCheck(item).catch((err) => C.log('craft check: ' + (err.stack || err)));
+      return true;
+    }
     // a map or waystone: what its mods mean for your build
     if (mapLib.isMap(item)) { try { C.showMapCard(item); } catch (err) { C.log('popup failed: ' + err.stack); } return true; }
     // not gear (currency, a gem, a divination card...): its price
@@ -176,14 +181,14 @@ module.exports = function (C) {
 
   // Why a hotkey press found no item, in words you can act on. sent: the key sender's answer
   // ("fg=<process that got the keystroke>;over=<process under the mouse>[;refocused|;refocus-failed]")
-  function noItemReason(sent, text) {
+  function noItemReason(sent, text, mode) {
     if (!sent) return (keys && keys.unavailable) || 'Couldn\'t send Ctrl+C to the game (the key sender didn\'t start). Press Ctrl+C on the item yourself, or see Tray → Open log.';
     const s = String(sent);
     const fg = (s.match(/fg=([^;]*)/) || [])[1] || ''; const over = (s.match(/over=([^;]*)/) || [])[1] || '';
     const isGame = (n) => /^PathOfExile/i.test(n);
     const me = path.basename(process.execPath, '.exe').toLowerCase();
     const isMe = (n) => n && (n === 'self' || n.toLowerCase() === me || /^electron$/i.test(n));
-    const hk = C.store.settings.hotkey || C.DEFAULT_HOTKEY;
+    const hk = (mode === 'craft' && C.store.settings.craftHotkey) || C.store.settings.hotkey || C.DEFAULT_HOTKEY;
     if (/game-admin/.test(s)) return `${C.G(C.store.data.lastGame || C.tg()).name} is running as administrator, so Windows blocks the Ctrl+C this app sends it. Start the game normally (not "Run as administrator"), or start this app as administrator too.`;
     if (/hotkey-held/.test(s) && !text) return `${hk} was still held down when the copy was sent, so the game didn't see it. Tap ${hk} (press and let go quickly) while hovering the item.`;
     if (isMe(over)) return `Your mouse was over this app's window, not the game. Hover the item in game, then press ${hk}.`;
@@ -224,9 +229,10 @@ module.exports = function (C) {
         const c = screen.getCursorScreenPoint(); const b = C.popup.getBounds();
         if (c.x >= b.x - 4 && c.x <= b.x + b.width + 4 && c.y >= b.y - 4 && c.y <= b.y + b.height + 4) { C.popup.hide(); C.popupHovered = false; nudge = true; } // hidden from under the mouse: no mouse-leave comes
       }
+      // (the craft check always needs the advanced copy: it says which mods are prefixes and suffixes)
       // send the copy before anything appears on screen: a window popping up first can make
       // the game drop its tooltip (then nothing gets copied). One Ctrl+C per press, never more.
-      const sent = await keys.copy(!!C.store.settings.advancedCopy, { nudge });
+      const sent = await keys.copy(mode === 'craft' || !!C.store.settings.advancedCopy, { nudge });
       const sentAt = Date.now();
       if (!sent) C.log('hotkey: could not send Ctrl+C to the game');
       else if (sent !== true && !/^fg=PathOfExile[^;]*;over=PathOfExile/i.test(sent)) C.log('hotkey: sent to ' + sent);
@@ -242,7 +248,7 @@ module.exports = function (C) {
       await clipWrite(before || '');
       C.lastClip = before || '';
       C.log(`hotkey: no item text (${sent ? `sent: ${sent}` : 'not sent'}, got ${text ? 'non-item text' : 'nothing'})`);
-      const reason = noItemReason(sent, text);
+      const reason = noItemReason(sent, text, mode);
       C.showResult({ ok: false, reason });
       // the setup guide's last step says why too, while it waits for your first item
       C.notifySettings('hotkey:miss', { reason, admin: /game-admin/.test(String(sent || '')) });
