@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Fix: price checks blocked for minutes after one search.** The trade site also reports how many searches you made in the last 6 hours, and the app counted all of those as made just now. After about 30 searches in 6 hours (in the app, your browser or another tool), restarting the app and searching once could lock you out for 5 minutes. They're now counted at the age the site gives them. The site's own limits are still kept, with one search spare.
+
 ## 1.2.0 - 2026-12-27
 - **From contributors:** Craft check hotkey: craft, price check or vendor (thanks drunkbad, #37).
 - **Craft check with Claude (PoE2).** Press a hotkey on an identified magic or rare item and the popup says **CRAFT**, **PRICE CHECK** or **VENDOR**, with the reason and, for CRAFT, which orb or bone to use and which mods to hope for. The app works out the open slots, how good each mod's tier is and what can still roll with its odds, and Claude judges whether that's worth the currency. Low-tier corrupted or full items are answered on your PC without asking. It's off until you pick a key under *Settings → More hotkeys* and save your own Anthropic API key under *Craft check with Claude*. Anthropic bills you per check, and the popup shows what each one cost. It never guesses a sale price: use F3 for that.
