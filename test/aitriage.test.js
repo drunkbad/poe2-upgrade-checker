@@ -110,3 +110,22 @@ test('craft check: the API key stays out of the settings (pages and backups see 
   assert.doesNotMatch(src, /setSetting\('[^']*[kK]ey[^']*',\s*key/);
   assert.ok(!require('../src/core/settable').settable('aiTriageModel'));
 });
+
+test('craft check: a magic item counts the slots it has once it is rare', () => {
+  const it = low('');
+  const magic = parseItem(it.raw.replace('Rarity: Rare', 'Rarity: Magic').replace('Bad Loop\n', ''));
+  assert.equal(T.instant(magic, 'poe2'), null); // 1 prefix, 1 suffix: full as magic, not as rare
+  assert.deepEqual(T.facts(magic).open, { prefix: 2, suffix: 2 });
+  assert.match(T.describe(magic, {}), /once a Regal Orb makes it rare/);
+});
+
+test('craft check: below item level 35 the odds are for a plain Exalted Orb', () => {
+  const it = parseItem(low('').raw.replace('Item Level: 82', 'Item Level: 20'));
+  assert.match(T.describe(it, {}), /What an Exalted Orb can add/);
+  assert.ok(T.facts(it).canRoll.some((x) => x.tiers > 1));
+});
+
+test('craft check: a rare jewel has two prefixes and two suffixes', () => {
+  assert.deepEqual(T.facts(parseItem('Item Class: Jewels\nRarity: Rare\nX\nRuby\n--------\nItem Level: 82\n--------\n{ Prefix Modifier "A" (Tier: 1) }\n10% increased Fire Damage')).open, { prefix: 1, suffix: 2 });
+  assert.match(T.SYSTEM, /rare jewels 2 and 2/);
+});

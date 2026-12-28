@@ -106,8 +106,10 @@ module.exports = function (C) {
   // ---------- settings ----------
   ipcMain.handle('aitriage:state', () => ({ hasKey: !!readKey(), model: triage.modelId(C.store.settings.aiTriageModel), models: Object.entries(triage.MODELS).map(([id, m]) => ({ id, name: `${m.name} ($${m.input} in / $${m.output} out per million tokens)` })) }));
   ipcMain.handle('aitriage:model', (_e, id) => { C.store.setSetting('aiTriageModel', triage.modelId(id)); return true; });
+  let keyEdit = 0; // removing or saving a key overrules a save that's still being checked
   ipcMain.handle('aitriage:key', async (_e, value) => {
     const key = typeof value === 'string' ? value.trim() : '';
+    const edit = ++keyEdit;
     if (!key) {
       try { fs.rmSync(keyFile(), { force: true }); return { ok: true }; } catch (err) { return { ok: false, error: `Couldn't remove the key: ${err.message}` }; }
     }
@@ -120,6 +122,7 @@ module.exports = function (C) {
       if (err instanceof A.AuthenticationError) return { ok: false, error: 'Anthropic doesn\'t accept this key. Copy it again from platform.claude.com.' };
       note = `Key saved, but it couldn't be checked: ${explain(err).error}`;
     }
+    if (edit !== keyEdit) return { ok: false, error: 'Not saved: the key was changed or removed meanwhile.' };
     try { fs.writeFileSync(keyFile(), safeStorage.encryptString(key), { mode: 0o600 }); } catch (err) { return { ok: false, error: `Couldn't save the key: ${err.message}` }; }
     C.log('craft check: API key saved');
     return { ok: true, note };

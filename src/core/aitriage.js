@@ -90,16 +90,20 @@ function readMods(item, page) {
 const isLow = (m) => m.of >= 3 && m.tier != null && m.tier > m.of / 2;
 
 // ---------- what can still be added ----------
+// Greater orbs can't be used on items below their minimum level: those get the plain orb
+const orbFor = (item) => ((item.itemLevel || 100) < GREATER_MIN ? 'Exalted Orb' : 'Greater Exalted Orb');
+const isMagic = (item) => /^magic$/i.test(item.rarity || '');
 function canRoll(item, page, mods, open) {
   if (!page) return { list: [], unknownWeights: false };
   const taken = new Set(mods.flatMap((m) => m.fams));
   const ilvl = item.itemLevel || 100;
+  const min = orbFor(item) === 'Exalted Orb' ? 0 : GREATER_MIN;
   const list = [];
   for (const g of groupsOf(page)) {
     if (!(g.type === 'p' ? open.prefix : open.suffix) || g.fams.some((f) => taken.has(f))) continue;
     const fits = g.tiers.filter((t) => t.level <= ilvl);
     if (!fits.length) continue;
-    const greater = fits.filter((t) => t.level >= GREATER_MIN);
+    const greater = fits.filter((t) => t.level >= min);
     const tiers = greater.length ? greater : fits.slice(0, 1); // a kind of mod is never shut out altogether
     list.push({ type: g.type, best: tiers[0].text, tiers: tiers.length, weight: tiers.reduce((a, t) => a + t.weight, 0) });
   }
@@ -123,7 +127,11 @@ function facts(item) {
   const page = pageFor(item);
   const mods = readMods(item, page);
   const a = item.affixes || {};
-  const open = locked(item) ? { prefix: 0, suffix: 0 } : { prefix: a.openPrefix || 0, suffix: a.openSuffix || 0 };
+  // a magic item's limit isn't the end: a Regal Orb makes it rare, so count the slots it has then
+  const max = item.slot === 'Jewel' ? 2 : 3;
+  const open = locked(item) ? { prefix: 0, suffix: 0 }
+    : isMagic(item) ? { prefix: Math.max(0, max - (a.prefixes || 0)), suffix: Math.max(0, max - (a.suffixes || 0)) }
+      : { prefix: a.openPrefix || 0, suffix: a.openSuffix || 0 };
   const roll = canRoll(item, page, mods, open);
   const hasDesecrated = mods.some((m) => /desecrated/.test(m.kind));
   const bone = !locked(item) && !hasDesecrated ? boneFor(item) : null;
@@ -170,8 +178,8 @@ How to judge
 - Use the odds given. Never state odds for a mod whose chance is unknown, and never give a sale price: you don't have trade listings.
 
 Crafting rules
-- Rare items have up to 3 prefixes and 3 suffixes; magic items 1 and 1, and a Regal Orb makes a magic item rare and adds a mod.
-- If one side is full, an added mod must land on the other side, so nothing good is at risk. An Exalted Orb never removes a mod. A Greater Exalted Orb only adds mods of level 35 or higher.
+- Rare items have up to 3 prefixes and 3 suffixes (rare jewels 2 and 2). Magic items have 1 and 1: a Regal Orb makes one rare and adds a mod, and only then can it take Exalted Orbs or a bone. The open slots given for a magic item are the ones it has once it's rare.
+- If one side is full, an added mod must land on the other side, so nothing good is at risk. An Exalted Orb never removes a mod. A Greater Exalted Orb only adds tiers of level 35 or higher, except that a kind of mod with no such tier can still roll at its best tier. It can't be used on items below item level 35: those take a plain Exalted Orb.
 - Desecrating (the bone named in the facts) adds one mod and lets you pick 1 of 3 at the Well of Souls. Only once per item, and only into an open slot: on a full item it removes a random mod.
 - The usual cheap craft with two open slots is a Greater Exalted Orb first, then the bone. With one open slot, use the bone if the item has no desecrated mod, else a Greater Exalted Orb.
 - Forgemarks (Incurable Hide for armour and belts, Sanguine Iron for weapons and quivers) replace a mod you choose with a random one. They're expensive: suggest one only for a single useless mod on an item whose other mods are all strong.
@@ -217,12 +225,12 @@ function describe(item, prices) {
   // the game's own text without a price note or anything a player typed
   const raw = String(item.raw || '').split('\n').filter((l) => !/^\s*Note:/i.test(l)).join('\n').replace(/\n(?:-{3,}\s*)+$/, '');
   const out = [`<item>\n${raw}\n</item>`, '', 'Facts'];
-  out.push(`- ${f.locked ? 'Its mods can\'t be changed.' : `Open slots: ${f.open.prefix} prefix, ${f.open.suffix} suffix.`}`);
+  out.push(`- ${f.locked ? 'Its mods can\'t be changed.' : `Open slots${isMagic(item) ? ' once a Regal Orb makes it rare' : ''}: ${f.open.prefix} prefix, ${f.open.suffix} suffix.`}`);
   for (const m of f.mods) out.push(`- ${side(m.type)}: ${m.text}${m.tier && m.of ? ` (tier ${m.tier} of ${m.of}, 1 is best)` : ''}${m.kind ? ` [${m.kind}]` : ''}`);
   if (f.hasDesecrated) out.push('- Already desecrated: it can\'t be desecrated again.');
   else if (f.bone) out.push(`- Bone to desecrate it with: ${f.bone}.`);
   if (f.canRoll.length) {
-    out.push('', `What a Greater Exalted Orb can add (best tier at this item level; chance of any tier of it${f.unknownWeights ? '; "?" = chance unknown, so the others are upper limits' : ''})`);
+    out.push('', `What ${orbFor(item) === 'Exalted Orb' ? 'an Exalted Orb' : 'a Greater Exalted Orb'} can add (best tier at this item level; chance of any tier of it${f.unknownWeights ? '; "?" = chance unknown, so the others are upper limits' : ''})`);
     for (const x of f.canRoll) out.push(`- ${side(x.type)}: ${x.best}: ${x.chance == null ? '?' : `${f.unknownWeights ? 'at most ' : ''}${x.chance}%`}`);
   } else if (!f.page && (f.open.prefix || f.open.suffix)) out.push('- The list of mods for this item class is missing: judge from what you know and lower your confidence.');
   if (f.wells.length) {
